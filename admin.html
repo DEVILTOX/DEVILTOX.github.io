@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>MPAL 2027 • Admin Control</title>
   <meta name="theme-color" content="#0b0f19" />
-  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="icon" type="image/png" href="./icon-192.png?v=2" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet" />
@@ -21,6 +21,7 @@
       --green: #10b981;
       --red: #ef4444;
       --blue: #38bdf8;
+      --purple: #a855f7;
       --text: #f1f5f9;
       --muted: #94a3b8;
     }
@@ -74,7 +75,7 @@
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 16px; padding: 18px; margin-bottom: 16px;
     }
-    .card-title { font-size: 15px; font-weight: 700; margin-bottom: 14px; color: var(--gold); display: flex; justify-content: space-between; align-items: center; }
+    .card-title { font-size: 15px; font-weight: 700; margin-bottom: 14px; color: var(--gold); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 
     .form-group { margin-bottom: 13px; }
     label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
@@ -86,6 +87,41 @@
     input:focus, select:focus { border-color: var(--gold); }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .row-3 { display: grid; grid-template-columns: 2fr 1fr 64px; gap: 10px; }
+
+    /* Photo & Logo Preview Box */
+    .media-preview-box {
+      display: flex; align-items: center; gap: 12px;
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 13px; padding: 11px; margin-bottom: 13px;
+    }
+    .preview-circle {
+      width: 64px; height: 64px; border-radius: 50%;
+      border: 2px solid var(--gold); background: var(--surface-2);
+      overflow: hidden; flex-shrink: 0; display: grid; place-items: center;
+    }
+    .preview-circle img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+    .media-controls { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+    .mini-btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .team-logo-wrap {
+      border-radius: 50%; border: 2px solid var(--gold);
+      background: var(--surface-2); overflow: hidden;
+      display: grid; place-items: center; flex-shrink: 0;
+      font-family: 'Rajdhani', sans-serif; font-weight: 700;
+    }
+    .team-logo-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .team-logo-wrap span { width: 100%; height: 100%; display: grid; place-items: center; }
+
+    .type-toggle {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 13px;
+    }
+    .type-btn {
+      padding: 9px 10px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--muted); font-family: inherit;
+      font-size: 13px; font-weight: 600; cursor: pointer; text-align: center;
+    }
+    .type-btn.active-capped { background: rgba(56,189,248,0.16); border-color: var(--blue); color: var(--blue); }
+    .type-btn.active-uncapped { background: rgba(168,85,247,0.18); border-color: var(--purple); color: #c084fc; }
 
     .check-row {
       display: flex; align-items: center; gap: 10px; padding: 10px 12px;
@@ -112,12 +148,18 @@
     /* List items */
     .list-item {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 12px; background: var(--bg); border: 1px solid var(--border);
+      padding: 11px; background: var(--bg); border: 1px solid var(--border);
       border-radius: 12px; margin-bottom: 9px;
     }
-    .item-title { font-size: 14px; font-weight: 600; }
+    .item-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .item-title { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .item-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+    .item-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .hist-avatar {
+      width: 40px; height: 40px; border-radius: 50%; overflow: hidden;
+      border: 2px solid rgba(245,185,66,0.4); background: var(--surface-2); flex-shrink: 0;
+    }
+    .hist-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
 
     .toast {
       position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px);
@@ -170,11 +212,11 @@
         <div class="row-2">
           <div class="form-group">
             <label>Player Name</label>
-            <input type="text" id="pName" placeholder="e.g. Virat Kohli" />
+            <input type="text" id="pName" placeholder="e.g. Virat Kohli" oninput="updatePlayerPreview()" />
           </div>
           <div class="form-group">
             <label>Category / Role</label>
-            <select id="pRole">
+            <select id="pRole" onchange="updatePlayerPreview()">
               <option value="BAT">BAT (Batsman)</option>
               <option value="BOWL">BOWL (Bowler)</option>
               <option value="AR">AR (All-Rounder)</option>
@@ -183,9 +225,33 @@
           </div>
         </div>
 
+        <!-- Capped vs Uncapped Switch -->
+        <label>Player Type</label>
+        <div class="type-toggle">
+          <button type="button" class="type-btn active-capped" id="btnTypeCapped" onclick="setPlayerType('CAPPED')">⭐ Famous / Capped</button>
+          <button type="button" class="type-btn" id="btnTypeUncapped" onclick="setPlayerType('UNCAPPED')">🎨 Uncapped (Cartoon)</button>
+        </div>
+
+        <!-- Player Photo Box -->
+        <div class="media-preview-box">
+          <div class="preview-circle" id="pPreviewWrap">
+            <img id="pPreviewImg" src="" alt="Preview" />
+          </div>
+          <div class="media-controls">
+            <div class="mini-btn-row" id="cappedPhotoBtns">
+              <button type="button" class="btn btn-block btn-sm" id="btnAutoFetch" onclick="autoFetchPlayerPhoto()">🔍 Auto Photo</button>
+              <button type="button" class="btn btn-muted btn-sm" onclick="document.getElementById('pPhotoFile').click()">📁 Gallery</button>
+              <button type="button" class="btn btn-muted btn-sm" onclick="clearPlayerPhoto()">🎨 Cartoon</button>
+              <input type="file" id="pPhotoFile" accept="image/*" style="display:none;" onchange="handlePlayerFileSelect(event)" />
+            </div>
+            <input type="text" id="pPhotoUrl" placeholder="Auto Photo dabao ya image link paste karo..." oninput="updatePlayerPreview()" style="padding:7px 10px;font-size:12px;" />
+            <div class="hint" id="pPhotoHint" style="margin-top:0;">Famous cricketer ka naam likh kar <strong>Auto Photo</strong> dabao — photo khud aa jayegi!</div>
+          </div>
+        </div>
+
         <div class="form-group">
           <label>Select Buying Team</label>
-          <select id="pTeam">
+          <select id="pTeam" onchange="updatePlayerPreview()">
             <option value="">-- Add teams in Teams tab first --</option>
           </select>
         </div>
@@ -222,30 +288,49 @@
     <!-- PANE 2: TEAMS MANAGER -->
     <div class="pane" id="pane-teams">
       <div class="card">
-        <div class="card-title">Add New Team</div>
+        <div class="card-title">
+          <span id="teamFormTitle">Add New Team</span>
+          <button class="btn btn-muted btn-sm" id="cancelEditTeamBtn" style="display:none;" onclick="cancelEditTeam()">Cancel Edit</button>
+        </div>
+
         <div class="row-3">
           <div class="form-group">
             <label>Team Name</label>
-            <input type="text" id="tName" placeholder="e.g. Royal Challengers" />
+            <input type="text" id="tName" placeholder="e.g. Royal Challengers" oninput="updateTeamLogoPreview()" />
           </div>
           <div class="form-group">
             <label>Short</label>
-            <input type="text" id="tShort" maxlength="5" placeholder="RCB" />
+            <input type="text" id="tShort" maxlength="5" placeholder="RCB" oninput="updateTeamLogoPreview()" />
           </div>
           <div class="form-group">
             <label>Color</label>
-            <input type="color" id="tColor" value="#ef4444" style="height:43px;padding:4px;" />
+            <input type="color" id="tColor" value="#ef4444" style="height:43px;padding:4px;" oninput="updateTeamLogoPreview()" />
           </div>
         </div>
+
+        <!-- Team Logo Picker -->
+        <label>Team Logo (Optional — Gallery ya Image URL)</label>
+        <div class="media-preview-box">
+          <div id="tLogoPreviewWrap"></div>
+          <div class="media-controls">
+            <div class="mini-btn-row">
+              <button type="button" class="btn btn-gold btn-sm" onclick="document.getElementById('tLogoFile').click()">📁 Gallery se Logo</button>
+              <button type="button" class="btn btn-muted btn-sm" onclick="clearTeamLogo()">Remove</button>
+              <input type="file" id="tLogoFile" accept="image/*" style="display:none;" onchange="handleTeamLogoFile(event)" />
+            </div>
+            <input type="text" id="tLogoUrl" placeholder="Ya team logo ka URL paste karo..." oninput="updateTeamLogoPreview()" style="padding:7px 10px;font-size:12px;" />
+          </div>
+        </div>
+
         <div class="form-group">
           <label>Starting Purse (leave blank for default)</label>
           <input type="number" step="0.5" id="tBudget" placeholder="e.g. 100" />
         </div>
-        <button class="btn btn-gold" onclick="addTeam()">+ Add Team</button>
+        <button class="btn btn-gold" id="saveTeamBtn" onclick="saveTeam()">+ Add Team</button>
       </div>
 
       <div class="card">
-        <div class="card-title">All Teams</div>
+        <div class="card-title">All Teams (Tap Edit to add/change Logo)</div>
         <div id="adminTeamsList"></div>
       </div>
     </div>
@@ -337,6 +422,8 @@
     };
     let teamsObj = {};
     let playersObj = {};
+    let currentPlayerType = "CAPPED";
+    let editingTeamId = null;
 
     function esc(str) {
       return String(str || "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
@@ -353,7 +440,294 @@
       t.textContent = msg;
       t.classList.add("show");
       clearTimeout(window._t);
-      window._t = setTimeout(() => t.classList.remove("show"), 3000);
+      window._t = setTimeout(() => t.classList.remove("show"), 3200);
+    }
+
+    
+    // Deterministic hash for unique cartoon look per player name
+    function hashName(str) {
+      let h = 0;
+      const s = String(str || "Player").toLowerCase().trim();
+      for (let i = 0; i < s.length; i++) {
+        h = ((h << 5) - h) + s.charCodeAt(i);
+        h |= 0;
+      }
+      return Math.abs(h);
+    }
+
+    // Generates a crisp cartoon cricketer avatar SVG data URI tailored by role & player name
+    function getCartoonAvatarUrl(name, role, accentColor) {
+      const h = hashName(name);
+      const skins = ["#f4c29f", "#e5a97c", "#d08b5b", "#c68642", "#8d5524"];
+      const hairs = ["#1e1b18", "#2d221c", "#3b2a20", "#111827", "#4a3222"];
+      const jerseys = ["#2563eb", "#dc2626", "#7c3aed", "#059669", "#d97706", "#0284c7", "#db2777"];
+      const bgPairs = [
+        ["#1e3a5f", "#0f172a"],
+        ["#3b1d5a", "#120d26"],
+        ["#164e63", "#0b192c"],
+        ["#4c1d3d", "#150e24"],
+        ["#1e293b", "#090f1d"]
+      ];
+
+      const skin = skins[h % skins.length];
+      const hair = hairs[(h >> 2) % hairs.length];
+      const jersey = accentColor && /^#[0-9a-f]{6}$/i.test(accentColor) ? accentColor : jerseys[(h >> 4) % jerseys.length];
+      const bg = bgPairs[(h >> 6) % bgPairs.length];
+      const hasBeard = (h % 3) !== 0;
+      const r = String(role || "BAT").toUpperCase();
+
+      // Headgear based on role
+      let headgear = "";
+      let badge = "";
+      if (r === "BAT") {
+        // Batting Helmet with peak & grille
+        headgear = `
+          <path d="M29 44 C29 22 71 22 71 44 L73 48 L27 48 Z" fill="${jersey}" stroke="#f5b942" stroke-width="2"/>
+          <path d="M26 45 Q50 38 74 45 L72 49 Q50 43 28 49 Z" fill="#0f172a"/>
+          <path d="M31 54 L69 54 M34 59 L66 59 M42 52 L42 63 M58 52 L58 63" stroke="#cbd5e1" stroke-width="1.5" stroke-linecap="round" opacity="0.85"/>
+        `;
+        badge = `<g transform="translate(72,72)"><circle r="13" fill="#0f172a" stroke="#f5b942" stroke-width="2"/><path d="M-4 6 L4 -6 M2 -7 L6 -3" stroke="#f5b942" stroke-width="2.5" stroke-linecap="round"/></g>`;
+      } else if (r === "BOWL") {
+        // Sports Cap + Cricket Ball badge
+        headgear = `
+          <path d="M30 40 C30 23 70 23 70 40 Z" fill="${jersey}" stroke="#fff" stroke-width="1.5"/>
+          <path d="M28 40 Q52 34 77 41 Q62 44 28 42 Z" fill="#0f172a"/>
+          <circle cx="50" cy="26" r="2.5" fill="#f5b942"/>
+        `;
+        badge = `<g transform="translate(72,72)"><circle r="13" fill="#0f172a" stroke="#ef4444" stroke-width="2"/><circle r="6.5" fill="#ef4444"/><path d="M-4 -4 Q0 0 4 4" stroke="#fff" stroke-width="1.2" stroke-dasharray="2 1.5" fill="none"/></g>`;
+      } else if (r === "WK") {
+        // Keeper Cap + Shades/Gloves badge
+        headgear = `
+          <path d="M30 40 C30 22 70 22 70 40 Z" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+          <path d="M25 40 Q48 34 72 40 Q52 43 25 42 Z" fill="${jersey}"/>
+          <rect x="36" y="45" width="11" height="5.5" rx="2.5" fill="#0f172a" stroke="#38bdf8" stroke-width="1.1"/>
+          <rect x="53" y="45" width="11" height="5.5" rx="2.5" fill="#0f172a" stroke="#38bdf8" stroke-width="1.1"/>
+          <line x1="47" y1="47.5" x2="53" y2="47.5" stroke="#38bdf8" stroke-width="1.2"/>
+        `;
+        badge = `<g transform="translate(72,72)"><circle r="13" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/><text x="0" y="4" text-anchor="middle" fill="#38bdf8" font-family="Arial,sans-serif" font-weight="800" font-size="9">WK</text></g>`;
+      } else {
+        // All-Rounder: Stylish spiky hair + sporty headband + star badge
+        headgear = `
+          <path d="M31 41 C30 24 44 21 50 24 C56 19 70 25 69 41 C63 34 37 34 31 41 Z" fill="${hair}"/>
+          <rect x="31" y="36" width="38" height="4.5" rx="2" fill="#f5b942"/>
+        `;
+        badge = `<g transform="translate(72,72)"><circle r="13" fill="#0f172a" stroke="#10b981" stroke-width="2"/><polygon points="0,-6 1.8,-1.8 6.5,-1.8 2.7,1 4.1,5.6 0,2.8 -4.1,5.6 -2.7,1 -6.5,-1.8 -1.8,-1.8" fill="#10b981"/></g>`;
+      }
+
+      const beardSvg = hasBeard
+        ? `<path d="M35 55 Q36 68 50 69 Q64 68 65 55 Q60 62 50 62 Q40 62 35 55 Z" fill="${hair}" opacity="0.88"/>`
+        : "";
+
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${bg[0]}"/>
+            <stop offset="100%" stop-color="${bg[1]}"/>
+          </linearGradient>
+        </defs>
+        <rect width="100" height="100" fill="url(#g)"/>
+        <circle cx="50" cy="48" r="44" fill="none" stroke="rgba(245,185,66,0.18)" stroke-width="2"/>
+        <!-- Shoulders / Jersey -->
+        <path d="M16 100 C18 76 32 71 50 71 C68 71 82 76 84 100 Z" fill="${jersey}"/>
+        <path d="M38 71 L50 84 L62 71" fill="none" stroke="#f5b942" stroke-width="2.5" stroke-linejoin="round"/>
+        <!-- Neck -->
+        <rect x="43" y="63" width="14" height="12" rx="5" fill="${skin}"/>
+        <!-- Ears -->
+        <circle cx="32" cy="50" r="4.5" fill="${skin}"/>
+        <circle cx="68" cy="50" r="4.5" fill="${skin}"/>
+        <!-- Face -->
+        <rect x="33" y="33" width="34" height="35" rx="16" fill="${skin}"/>
+        <!-- Eyes -->
+        <circle cx="43" cy="48" r="2.3" fill="#0f172a"/>
+        <circle cx="57" cy="48" r="2.3" fill="#0f172a"/>
+        <circle cx="43.8" cy="47.2" r="0.8" fill="#fff"/>
+        <circle cx="57.8" cy="47.2" r="0.8" fill="#fff"/>
+        <!-- Eyebrows -->
+        <path d="M39 43 Q43 41 47 43" stroke="${hair}" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+        <path d="M53 43 Q57 41 61 43" stroke="${hair}" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+        <!-- Beard & Smile -->
+        ${beardSvg}
+        <path d="M44 58 Q50 62 56 58" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/>
+        <!-- Headgear -->
+        ${headgear}
+        <!-- Role Badge -->
+        ${badge}
+      </svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg.replace(/\s+/g, " ").trim());
+    }
+
+    function getPlayerAvatar(player, teamColor) {
+      if (player && player.playerType !== "UNCAPPED" && player.photo && String(player.photo).trim()) {
+        return String(player.photo).trim();
+      }
+      return getCartoonAvatarUrl(player && (player.name || player.playerName), player && player.role, teamColor);
+    }
+
+    function renderTeamBadgeHtml(team, size = 38) {
+      const color = (team && team.color) || "#f5b942";
+      const short = esc((team && team.short) || "TM");
+      const name = esc((team && team.name) || "Team");
+      if (team && team.logo && String(team.logo).trim()) {
+        return `<div class="team-logo-wrap" style="width:${size}px;height:${size}px;border-color:${esc(color)};"><img src="${esc(team.logo)}" alt="${name}" onerror="this.style.display='none';this.nextElementSibling.style.display='grid';" /><span style="display:none;background:${esc(color)}22;color:#fff;font-size:${Math.max(10, Math.round(size*0.32))}px;">${short}</span></div>`;
+      }
+      return `<div class="team-logo-wrap" style="width:${size}px;height:${size}px;border-color:${esc(color)};background:${esc(color)}26;"><span style="color:#fff;font-size:${Math.max(10, Math.round(size*0.32))}px;">${short}</span></div>`;
+    }
+
+
+    // Compress uploaded gallery image into lightweight square data URI (~10-18KB) for Firebase RTDB
+    function compressImageFile(file, maxDim = 160, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("File read failed"));
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("Invalid image"));
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            canvas.width = maxDim;
+            canvas.height = maxDim;
+            const ctx = canvas.getContext("2d");
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = Math.max(0, (img.height - minSide) / 4); // bias slightly toward face/top
+            ctx.clearRect(0, 0, maxDim, maxDim);
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, maxDim, maxDim);
+            // Use WebP when supported for tiny size + transparency, fallback to JPEG
+            let dataUrl = canvas.toDataURL("image/webp", quality);
+            if (!dataUrl.startsWith("data:image/webp")) {
+              dataUrl = canvas.toDataURL("image/jpeg", quality);
+            }
+            resolve(dataUrl);
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // Player Photo / Type Controls
+    function setPlayerType(type) {
+      currentPlayerType = type;
+      const bCap = document.getElementById("btnTypeCapped");
+      const bUncap = document.getElementById("btnTypeUncapped");
+      const urlInput = document.getElementById("pPhotoUrl");
+      const btns = document.getElementById("cappedPhotoBtns");
+      const hint = document.getElementById("pPhotoHint");
+
+      if (type === "UNCAPPED") {
+        bCap.className = "type-btn";
+        bUncap.className = "type-btn active-uncapped";
+        urlInput.style.display = "none";
+        btns.style.display = "none";
+        hint.innerHTML = "🎨 <strong>Uncapped Mode ON:</strong> Automatic cartoon cricketer avatar dikhega (role ke hisaab se).";
+      } else {
+        bCap.className = "type-btn active-capped";
+        bUncap.className = "type-btn";
+        urlInput.style.display = "block";
+        btns.style.display = "flex";
+        hint.innerHTML = "Famous cricketer ka naam likh kar <strong>Auto Photo</strong> dabao — photo khud aa jayegi!";
+      }
+      updatePlayerPreview();
+    }
+
+    function updatePlayerPreview() {
+      const name = document.getElementById("pName").value.trim() || "Player";
+      const role = document.getElementById("pRole").value;
+      const teamId = document.getElementById("pTeam").value;
+      const teamColor = (teamsObj[teamId] && teamsObj[teamId].color) || "#f5b942";
+      const photo = currentPlayerType === "CAPPED" ? document.getElementById("pPhotoUrl").value.trim() : "";
+
+      const img = document.getElementById("pPreviewImg");
+      const fallback = getCartoonAvatarUrl(name, role, teamColor);
+      img.onerror = () => { img.onerror = null; img.src = fallback; };
+      img.src = photo || fallback;
+      document.getElementById("pPreviewWrap").style.borderColor = currentPlayerType === "UNCAPPED" ? "#a855f7" : teamColor;
+    }
+
+    function clearPlayerPhoto() {
+      document.getElementById("pPhotoUrl").value = "";
+      updatePlayerPreview();
+      showToast("🎨 Cartoon Avatar selected");
+    }
+
+    async function handlePlayerFileSelect(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const dataUrl = await compressImageFile(file, 160, 0.78);
+        document.getElementById("pPhotoUrl").value = dataUrl;
+        setPlayerType("CAPPED");
+        showToast("✅ Player Photo Ready!");
+      } catch (err) {
+        showToast("❌ Image load nahi hui, dusri try karo.");
+      }
+      e.target.value = "";
+    }
+
+    // Auto-fetch famous cricketer photo via Wikipedia API (CORS-friendly, free, no API key needed)
+    async function autoFetchPlayerPhoto() {
+      const rawName = document.getElementById("pName").value.trim();
+      if (!rawName) return showToast("Pehle Player ka naam likho!");
+      const btn = document.getElementById("btnAutoFetch");
+      btn.textContent = "⏳ Finding...";
+      btn.disabled = true;
+
+      async function queryWiki(searchTerm) {
+        const url = "https://en.wikipedia.org/w/api.php?action=query&origin=*&format=json&generator=search&gsrlimit=5&prop=pageimages&piprop=thumbnail&pithumbsize=320&gsrsearch=" + encodeURIComponent(searchTerm);
+        const res = await fetch(url);
+        const data = await res.json();
+        const pages = data && data.query && data.query.pages ? Object.values(data.query.pages) : [];
+        pages.sort((a, b) => (a.index || 99) - (b.index || 99));
+        for (const p of pages) {
+          if (p.thumbnail && p.thumbnail.source) return p.thumbnail.source;
+        }
+        return null;
+      }
+
+      try {
+        let imgUrl = await queryWiki(rawName + " cricketer");
+        if (!imgUrl) imgUrl = await queryWiki(rawName);
+        if (imgUrl) {
+          document.getElementById("pPhotoUrl").value = imgUrl;
+          setPlayerType("CAPPED");
+          showToast("📸 Photo mil gayi!");
+        } else {
+          showToast("Photo nahi mili — Gallery se laga lo ya Uncapped Cartoon use karo.");
+        }
+      } catch (err) {
+        showToast("Internet check karo ya Gallery se photo select karo.");
+      } finally {
+        btn.textContent = "🔍 Auto Photo";
+        btn.disabled = false;
+      }
+    }
+
+    // Team Logo Controls
+    function updateTeamLogoPreview() {
+      const name = document.getElementById("tName").value.trim() || "Team";
+      const short = (document.getElementById("tShort").value.trim() || name.slice(0, 3)).toUpperCase();
+      const color = document.getElementById("tColor").value || "#f5b942";
+      const logo = document.getElementById("tLogoUrl").value.trim();
+      document.getElementById("tLogoPreviewWrap").innerHTML = renderTeamBadgeHtml({ name, short, color, logo }, 60);
+    }
+
+    function clearTeamLogo() {
+      document.getElementById("tLogoUrl").value = "";
+      updateTeamLogoPreview();
+    }
+
+    async function handleTeamLogoFile(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const dataUrl = await compressImageFile(file, 140, 0.80);
+        document.getElementById("tLogoUrl").value = dataUrl;
+        updateTeamLogoPreview();
+        showToast("✅ Team Logo Ready!");
+      } catch (err) {
+        showToast("❌ Logo load nahi hua.");
+      }
+      e.target.value = "";
     }
 
     // PIN Unlock
@@ -388,28 +762,33 @@
     }
 
     // Push Notification Sender via OneSignal REST API
-    async function sendPushNotification(title, message) {
+    async function sendPushNotification(title, message, iconUrl) {
       const appId = (settings.oneSignalAppId || "").trim();
       const restKey = (localStorage.getItem("mpal_os_rest_key") || "").trim();
       if (!appId || !restKey) return { skipped: true };
 
-      const authHeader = restKey.startsWith("os_v2_") ? "Key " + restKey : "Basic " + restKey;
+      const cleanKey = restKey.replace(/^Os_v2_/i, "os_v2_");
+      const authHeader = cleanKey.startsWith("os_v2_") ? "Key " + cleanKey : "Basic " + cleanKey;
       const appUrl = window.location.href.replace(/admin\.html.*$/i, "index.html");
+      const validIcon = (iconUrl && iconUrl.startsWith("https://")) ? iconUrl : undefined;
 
       async function trySegment(segmentName) {
+        const payload = {
+          app_id: appId,
+          included_segments: [segmentName],
+          headings: { en: title },
+          contents: { en: message },
+          url: appUrl
+        };
+        if (validIcon) payload.chrome_web_icon = validIcon;
+
         const res = await fetch("https://api.onesignal.com/notifications", {
           method: "POST",
           headers: {
             "Content-Type": "application/json; charset=utf-8",
             "Authorization": authHeader
           },
-          body: JSON.stringify({
-            app_id: appId,
-            included_segments: [segmentName],
-            headings: { en: title },
-            contents: { en: message },
-            url: appUrl
-          })
+          body: JSON.stringify(payload)
         });
         return await res.json();
       }
@@ -431,12 +810,15 @@
       const name = document.getElementById("pName").value.trim();
       const role = document.getElementById("pRole").value;
       const base = Number(document.getElementById("pPrice").value || 0);
+      const photo = currentPlayerType === "CAPPED" ? document.getElementById("pPhotoUrl").value.trim() : "";
       if (!name) return showToast("Player ka naam likho pehle!");
 
       await db.ref("liveBanner").set({
         mode: "ON_BLOCK",
         playerName: name,
         role: role,
+        playerType: currentPlayerType,
+        photo: photo,
         price: base || 0,
         updatedAt: Date.now()
       });
@@ -448,6 +830,7 @@
       const role = document.getElementById("pRole").value;
       const teamId = document.getElementById("pTeam").value;
       const price = Number(document.getElementById("pPrice").value);
+      const photo = currentPlayerType === "CAPPED" ? document.getElementById("pPhotoUrl").value.trim() : "";
       const shouldNotify = document.getElementById("sendPushCheck").checked;
 
       if (!name) return showToast("Player ka naam daalo!");
@@ -466,6 +849,8 @@
         id: ref.key,
         name: name,
         role: role,
+        playerType: currentPlayerType,
+        photo: photo,
         status: "SOLD",
         teamId: team.id,
         teamName: team.name,
@@ -478,20 +863,25 @@
         mode: "SOLD",
         playerName: name,
         role: role,
+        playerType: currentPlayerType,
+        photo: photo,
         teamId: team.id,
         teamName: team.name,
         teamColor: team.color || "#f5b942",
+        teamLogo: team.logo || "",
         price: price,
         updatedAt: ts
       });
 
       document.getElementById("pName").value = "";
       document.getElementById("pPrice").value = "";
+      document.getElementById("pPhotoUrl").value = "";
+      updatePlayerPreview();
 
       if (shouldNotify) {
         const title = `🔨 SOLD! ${settings.leagueName || "MPAL 2027"}`;
         const msg = `${name} (${role}) sold to ${team.name} for ${fmtMoney(price)}!`;
-        const pushRes = await sendPushNotification(title, msg);
+        const pushRes = await sendPushNotification(title, msg, photo);
         if (pushRes && pushRes.skipped) {
           showToast("✅ SOLD Updated Live! (Push ke liye Settings mein OneSignal add karein)");
         } else if (pushRes && pushRes.id) {
@@ -507,6 +897,7 @@
     async function markUnsold() {
       const name = document.getElementById("pName").value.trim();
       const role = document.getElementById("pRole").value;
+      const photo = currentPlayerType === "CAPPED" ? document.getElementById("pPhotoUrl").value.trim() : "";
       if (!name) return showToast("Player ka naam daalo!");
 
       const ref = db.ref("players").push();
@@ -515,6 +906,8 @@
         id: ref.key,
         name: name,
         role: role,
+        playerType: currentPlayerType,
+        photo: photo,
         status: "UNSOLD",
         teamId: "",
         teamName: "",
@@ -525,12 +918,16 @@
         mode: "UNSOLD",
         playerName: name,
         role: role,
+        playerType: currentPlayerType,
+        photo: photo,
         price: 0,
         updatedAt: ts
       });
 
       document.getElementById("pName").value = "";
       document.getElementById("pPrice").value = "";
+      document.getElementById("pPhotoUrl").value = "";
+      updatePlayerPreview();
       showToast("❌ Marked UNSOLD!");
     }
 
@@ -545,25 +942,66 @@
       showToast("↩️ Entry Deleted & Purse Refunded!");
     }
 
-    // Teams Actions
-    async function addTeam() {
+    // Teams Add & Edit Actions
+    async function saveTeam() {
       const name = document.getElementById("tName").value.trim();
       const short = (document.getElementById("tShort").value.trim() || name.slice(0, 3)).toUpperCase();
       const color = document.getElementById("tColor").value || "#f5b942";
+      const logo = document.getElementById("tLogoUrl").value.trim();
       const budgetInput = document.getElementById("tBudget").value;
       const budget = budgetInput ? Number(budgetInput) : Number(settings.defaultPurse || 100);
 
       if (!name) return showToast("Team ka naam likho!");
-      const ref = db.ref("teams").push();
-      await ref.set({ id: ref.key, name, short, color, budget });
+
+      if (editingTeamId && teamsObj[editingTeamId]) {
+        await db.ref("teams/" + editingTeamId).set({
+          id: editingTeamId, name, short, color, logo, budget
+        });
+        showToast("✅ Team Updated: " + name);
+        cancelEditTeam();
+      } else {
+        const ref = db.ref("teams").push();
+        await ref.set({ id: ref.key, name, short, color, logo, budget });
+        showToast("🛡️ Team Added: " + name);
+        document.getElementById("tName").value = "";
+        document.getElementById("tShort").value = "";
+        document.getElementById("tBudget").value = "";
+        document.getElementById("tLogoUrl").value = "";
+        updateTeamLogoPreview();
+      }
+    }
+
+    function startEditTeam(id) {
+      const t = teamsObj[id];
+      if (!t) return;
+      editingTeamId = id;
+      document.getElementById("teamFormTitle").textContent = "Edit Team & Logo";
+      document.getElementById("cancelEditTeamBtn").style.display = "inline-block";
+      document.getElementById("saveTeamBtn").textContent = "💾 Update Team";
+      document.getElementById("tName").value = t.name || "";
+      document.getElementById("tShort").value = t.short || "";
+      document.getElementById("tColor").value = t.color || "#f5b942";
+      document.getElementById("tLogoUrl").value = t.logo || "";
+      document.getElementById("tBudget").value = t.budget != null ? t.budget : "";
+      updateTeamLogoPreview();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function cancelEditTeam() {
+      editingTeamId = null;
+      document.getElementById("teamFormTitle").textContent = "Add New Team";
+      document.getElementById("cancelEditTeamBtn").style.display = "none";
+      document.getElementById("saveTeamBtn").textContent = "+ Add Team";
       document.getElementById("tName").value = "";
       document.getElementById("tShort").value = "";
+      document.getElementById("tLogoUrl").value = "";
       document.getElementById("tBudget").value = "";
-      showToast("🛡️ Team Added: " + name);
+      updateTeamLogoPreview();
     }
 
     async function deleteTeam(id, name) {
       if (!confirm(`Delete team "${name}"?`)) return;
+      if (editingTeamId === id) cancelEditTeam();
       await db.ref("teams/" + id).remove();
       showToast("Team Deleted");
     }
@@ -585,10 +1023,11 @@
 
     async function saveNotificationSettings() {
       const appId = document.getElementById("setOsAppId").value.trim();
-      const restKey = document.getElementById("setOsRestKey").value.trim();
+      const restKey = document.getElementById("setOsRestKey").value.trim().replace(/^Os_v2_/i, "os_v2_");
       await db.ref("settings/oneSignalAppId").set(appId);
       if (restKey) {
         localStorage.setItem("mpal_os_rest_key", restKey);
+        document.getElementById("setOsRestKey").value = restKey;
       }
       showToast("🔔 Notification Keys Saved!");
     }
@@ -641,11 +1080,17 @@
           const st = getTeamStats(t);
           return `
             <div class="list-item">
-              <div>
-                <div class="item-title"><span class="dot" style="background:${esc(t.color || '#f5b942')};"></span>${esc(t.name)} (${esc(t.short)})</div>
-                <div class="item-sub">Left: <strong style="color:var(--gold);">${esc(fmtMoney(st.remaining))}</strong> / ${esc(fmtMoney(st.budget))} • Players: ${st.list.length}</div>
+              <div class="item-left">
+                ${renderTeamBadgeHtml(t, 40)}
+                <div style="min-width:0;">
+                  <div class="item-title">${esc(t.name)} (${esc(t.short)})</div>
+                  <div class="item-sub">Left: <strong style="color:var(--gold);">${esc(fmtMoney(st.remaining))}</strong> / ${esc(fmtMoney(st.budget))} • Players: ${st.list.length}</div>
+                </div>
               </div>
-              <button class="btn btn-unsold btn-sm" onclick="deleteTeam('${esc(t.id)}','${esc(t.name)}')">Delete</button>
+              <div class="item-actions">
+                <button class="btn btn-block btn-sm" onclick="startEditTeam('${esc(t.id)}')">Edit</button>
+                <button class="btn btn-unsold btn-sm" onclick="deleteTeam('${esc(t.id)}','${esc(t.name)}')">Del</button>
+              </div>
             </div>
           `;
         }).join("");
@@ -659,14 +1104,24 @@
         hList.innerHTML = '<div style="text-align:center;color:var(--muted);padding:16px;font-size:13px;">No auction entries yet.</div>';
       } else {
         hList.innerHTML = all.map(p => {
+          const t = teamsObj[p.teamId];
+          const tColor = (t && t.color) || "#f5b942";
+          const avatarSrc = getPlayerAvatar(p, p.status === "SOLD" ? tColor : "#f5b942");
+          const fallbackSrc = getCartoonAvatarUrl(p.name, p.role, p.status === "SOLD" ? tColor : "#f5b942");
+          const uncapTxt = p.playerType === "UNCAPPED" ? " • Uncapped" : "";
           const sub = p.status === "SOLD"
-            ? `${esc(p.role)} • Sold to <strong>${esc((teamsObj[p.teamId] && teamsObj[p.teamId].name) || p.teamName)}</strong> for <strong style="color:var(--gold);">${esc(fmtMoney(p.price))}</strong>`
-            : `${esc(p.role)} • <span style="color:var(--red);">UNSOLD</span>`;
+            ? `${esc(p.role)}${uncapTxt} • Sold to <strong>${esc((t && t.name) || p.teamName)}</strong> for <strong style="color:var(--gold);">${esc(fmtMoney(p.price))}</strong>`
+            : `${esc(p.role)}${uncapTxt} • <span style="color:var(--red);">UNSOLD</span>`;
           return `
             <div class="list-item">
-              <div>
-                <div class="item-title">${esc(p.name)}</div>
-                <div class="item-sub">${sub}</div>
+              <div class="item-left">
+                <div class="hist-avatar">
+                  <img src="${esc(avatarSrc)}" alt="${esc(p.name)}" onerror="this.onerror=null;this.src='${fallbackSrc}';" />
+                </div>
+                <div style="min-width:0;">
+                  <div class="item-title">${esc(p.name)}</div>
+                  <div class="item-sub">${sub}</div>
+                </div>
               </div>
               <button class="btn btn-unsold btn-sm" onclick="undoEntry('${esc(p.id)}','${esc(p.name)}')">Undo</button>
             </div>
@@ -685,6 +1140,10 @@
       document.getElementById("setOsAppId").value = settings.oneSignalAppId || "";
       document.getElementById("setOsRestKey").value = localStorage.getItem("mpal_os_rest_key") || "";
     }
+
+    // Initial Previews
+    updatePlayerPreview();
+    updateTeamLogoPreview();
 
     // Firebase Listeners
     db.ref("settings").on("value", snap => {

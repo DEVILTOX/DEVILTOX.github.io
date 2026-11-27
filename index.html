@@ -26,6 +26,7 @@
       --green: #10b981;
       --red: #ef4444;
       --blue: #38bdf8;
+      --purple: #a855f7;
       --text: #f1f5f9;
       --muted: #94a3b8;
     }
@@ -56,9 +57,7 @@
       display: flex; align-items: center; justify-content: center;
       flex-shrink: 0;
     }
-    .brand-logo img {
-      width: 100%; height: 100%; object-fit: cover; display: block;
-    }
+    .brand-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .brand-title { font-family: 'Rajdhani', sans-serif; font-size: 20px; font-weight: 700; letter-spacing: 0.5px; line-height: 1.1; }
     .live-pill {
       display: inline-flex; align-items: center; gap: 5px;
@@ -79,6 +78,23 @@
     .icon-btn.gold { background: var(--gold-soft); border-color: rgba(245, 185, 66, 0.4); color: var(--gold); }
     .icon-btn.active { background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.45); color: var(--green); }
     .icon-btn:active { transform: scale(0.95); }
+
+    /* Shared Logo & Avatar styles */
+    .team-logo-wrap {
+      border-radius: 50%; border: 2px solid var(--gold);
+      background: var(--surface-2); overflow: hidden;
+      display: grid; place-items: center; flex-shrink: 0;
+      font-family: 'Rajdhani', sans-serif; font-weight: 700;
+    }
+    .team-logo-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .team-logo-wrap span { width: 100%; height: 100%; display: grid; place-items: center; }
+
+    .player-avatar {
+      width: 48px; height: 48px; border-radius: 50%;
+      border: 2px solid rgba(245, 185, 66, 0.45);
+      background: var(--surface-2); overflow: hidden; flex-shrink: 0;
+    }
+    .player-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
 
     /* Container */
     .container { max-width: 680px; margin: 0 auto; padding: 16px; }
@@ -111,24 +127,37 @@
     .status-ON_BLOCK { background: rgba(56, 189, 248, 0.2); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.45); }
     .status-STANDBY { background: var(--gold-soft); color: var(--gold); border: 1px solid rgba(245, 185, 66, 0.35); }
 
+    .hero-avatar-wrap {
+      width: 104px; height: 104px; margin: 0 auto 12px; border-radius: 50%;
+      border: 3px solid var(--gold); background: var(--surface-2);
+      overflow: hidden; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+    .hero-avatar-wrap img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+
     .hero-player {
       font-family: 'Rajdhani', sans-serif; font-size: 32px; font-weight: 700;
       line-height: 1.1; color: #fff; margin-bottom: 6px; word-break: break-word;
     }
+    .hero-tags { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 12px; }
     .hero-role {
       display: inline-block; font-size: 12px; font-weight: 600; color: var(--muted);
-      background: rgba(255,255,255,0.06); padding: 3px 10px; border-radius: 6px; margin-bottom: 14px;
+      background: rgba(255,255,255,0.08); padding: 3px 10px; border-radius: 6px;
+    }
+    .uncapped-badge {
+      display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 0.4px;
+      color: #c084fc; background: rgba(168, 85, 247, 0.16);
+      border: 1px solid rgba(168, 85, 247, 0.35); padding: 2px 7px; border-radius: 5px;
+      text-transform: uppercase;
     }
     .hero-price {
       font-family: 'Rajdhani', sans-serif; font-size: 38px; font-weight: 700; color: var(--gold);
-      line-height: 1; margin: 6px 0 12px;
+      line-height: 1; margin: 4px 0 12px;
     }
     .hero-team-pill {
-      display: inline-flex; align-items: center; gap: 8px;
+      display: inline-flex; align-items: center; gap: 9px;
       background: rgba(255,255,255,0.07); border: 1px solid var(--border);
-      padding: 8px 16px; border-radius: 12px; font-size: 15px; font-weight: 600;
+      padding: 6px 14px 6px 8px; border-radius: 999px; font-size: 15px; font-weight: 600;
     }
-    .team-dot { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; }
 
     /* Summary Stats Strip */
     .stats-strip {
@@ -152,10 +181,11 @@
     .feed-list { display: flex; flex-direction: column; gap: 10px; }
     .feed-item {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 14px; padding: 13px 14px;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      border-radius: 14px; padding: 11px 13px;
+      display: flex; align-items: center; justify-content: space-between; gap: 11px;
     }
-    .feed-left { min-width: 0; }
+    .feed-main { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1; }
+    .feed-left { min-width: 0; flex: 1; }
     .feed-name { font-size: 15px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .feed-meta { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
     .role-tag {
@@ -177,11 +207,12 @@
     }
     .team-card:active { transform: scale(0.98); }
     .team-accent-bar { position: absolute; top: 0; left: 0; right: 0; height: 4px; }
-    .team-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; margin-top: 4px; }
-    .team-name { font-size: 16px; font-weight: 700; color: #fff; }
+    .team-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; margin-top: 4px; }
+    .team-id-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .team-name { font-size: 16px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .team-short {
       font-family: 'Rajdhani', sans-serif; font-size: 12px; font-weight: 700;
-      padding: 2px 8px; border-radius: 6px; background: rgba(255,255,255,0.08); color: #fff;
+      padding: 2px 8px; border-radius: 6px; background: rgba(255,255,255,0.08); color: #fff; flex-shrink: 0;
     }
     .purse-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
     .purse-left { font-family: 'Rajdhani', sans-serif; font-size: 24px; font-weight: 700; color: var(--gold); }
@@ -242,10 +273,11 @@
       display: flex; flex-direction: column; animation: slideUp 0.22s ease;
     }
     @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
-    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .modal-title-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .close-btn {
       background: var(--surface-2); border: none; color: var(--text);
-      width: 32px; height: 32px; border-radius: 50%; font-size: 18px; cursor: pointer;
+      width: 32px; height: 32px; border-radius: 50%; font-size: 18px; cursor: pointer; flex-shrink: 0;
     }
     .modal-body { overflow-y: auto; display: flex; flex-direction: column; gap: 9px; padding-right: 2px; }
 
@@ -283,12 +315,18 @@
     <section class="section active" id="tab-live">
       <div class="hero-card" id="heroCard">
         <div class="status-badge status-STANDBY" id="heroBadge">AUCTION STANDBY</div>
+        <div class="hero-avatar-wrap" id="heroAvatarWrap" style="display:none;">
+          <img id="heroAvatarImg" src="" alt="Player" />
+        </div>
         <div class="hero-player" id="heroPlayer">Waiting for Auction...</div>
-        <div class="hero-role" id="heroRole" style="display:none;"></div>
+        <div class="hero-tags" id="heroTags" style="display:none;">
+          <span class="hero-role" id="heroRole"></span>
+          <span class="uncapped-badge" id="heroUncapped" style="display:none;">UNCAPPED</span>
+        </div>
         <div class="hero-price" id="heroPrice" style="display:none;"></div>
         <div id="heroTeamWrap" style="display:none;">
           <div class="hero-team-pill">
-            <span class="team-dot" id="heroTeamDot"></span>
+            <span id="heroTeamLogo"></span>
             <span id="heroTeamName"></span>
           </div>
         </div>
@@ -331,7 +369,7 @@
 
     <!-- TAB 3: PLAYERS -->
     <section class="section" id="tab-players">
-      <input type="text" class="search-box" id="playerSearch" placeholder="Search player or team name..." oninput="renderPlayers()" />
+      <input type="text" class="search-box" id="playerSearch" placeholder="Search player, team or role..." oninput="renderPlayers()" />
       <div class="filter-pills">
         <div class="pill active" onclick="setFilter('ALL', this)">All</div>
         <div class="pill" onclick="setFilter('SOLD', this)">Sold</div>
@@ -347,9 +385,12 @@
   <div class="modal-backdrop" id="squadModal" onclick="if(event.target===this) closeModal()">
     <div class="modal-sheet">
       <div class="modal-header">
-        <div>
-          <div style="font-size:18px;font-weight:700;" id="modalTeamName">Team Squad</div>
-          <div style="font-size:12px;color:var(--muted);" id="modalTeamMeta"></div>
+        <div class="modal-title-wrap">
+          <div id="modalTeamLogo"></div>
+          <div style="min-width:0;">
+            <div style="font-size:18px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="modalTeamName">Team Squad</div>
+            <div style="font-size:12px;color:var(--muted);" id="modalTeamMeta"></div>
+          </div>
         </div>
         <button class="close-btn" onclick="closeModal()">&times;</button>
       </div>
@@ -403,12 +444,10 @@
     let oneSignalLoaded = false;
     let deferredPrompt = null;
 
-    // Register Service Worker for PWA installability
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./OneSignalSDKWorker.js").catch(() => {});
     }
 
-    // PWA Install Prompt Handling
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredPrompt = e;
@@ -433,7 +472,6 @@
       }
     }
 
-    // Helpers
     function esc(str) {
       return String(str || "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
     }
@@ -469,7 +507,138 @@
       } catch (e) {}
     }
 
-    // OneSignal Dynamic Init (loads automatically once Admin adds App ID)
+    
+    // Deterministic hash for unique cartoon look per player name
+    function hashName(str) {
+      let h = 0;
+      const s = String(str || "Player").toLowerCase().trim();
+      for (let i = 0; i < s.length; i++) {
+        h = ((h << 5) - h) + s.charCodeAt(i);
+        h |= 0;
+      }
+      return Math.abs(h);
+    }
+
+    // Generates a crisp cartoon cricketer avatar SVG data URI tailored by role & player name
+    function getCartoonAvatarUrl(name, role, accentColor) {
+      const h = hashName(name);
+      const skins = ["#f4c29f", "#e5a97c", "#d08b5b", "#c68642", "#8d5524"];
+      const hairs = ["#1e1b18", "#2d221c", "#3b2a20", "#111827", "#4a3222"];
+      const jerseys = ["#2563eb", "#dc2626", "#7c3aed", "#059669", "#d97706", "#0284c7", "#db2777"];
+      const bgPairs = [
+        ["#1e3a5f", "#0f172a"],
+        ["#3b1d5a", "#120d26"],
+        ["#164e63", "#0b192c"],
+        ["#4c1d3d", "#150e24"],
+        ["#1e293b", "#090f1d"]
+      ];
+
+      const skin = skins[h % skins.length];
+      const hair = hairs[(h >> 2) % hairs.length];
+      const jersey = accentColor && /^#[0-9a-f]{6}$/i.test(accentColor) ? accentColor : jerseys[(h >> 4) % jerseys.length];
+      const bg = bgPairs[(h >> 6) % bgPairs.length];
+      const hasBeard = (h % 3) !== 0;
+      const r = String(role || "BAT").toUpperCase();
+
+      // Headgear based on role
+      let headgear = "";
+      let badge = "";
+      if (r === "BAT") {
+        // Batting Helmet with peak & grille
+        headgear = `
+          <path d="M29 44 C29 22 71 22 71 44 L73 48 L27 48 Z" fill="${jersey}" stroke="#f5b942" stroke-width="2"/>
+          <path d="M26 45 Q50 38 74 45 L72 49 Q50 43 28 49 Z" fill="#0f172a"/>
+          <path d="M31 54 L69 54 M34 59 L66 59 M42 52 L42 63 M58 52 L58 63" stroke="#cbd5e1" stroke-width="1.5" stroke-linecap="round" opacity="0.85"/>
+        `;
+        badge = `<g transform="translate(72,72)"><circle r="13" fill="#0f172a" stroke="#f5b942" stroke-width="2"/><path d="M-4 6 L4 -6 M2 -7 L6 -3" stroke="#f5b942" stroke-width="2.5" stroke-linecap="round"/></g>`;
+      } else if (r === "BOWL") {
+        // Sports Cap + Cricket Ball badge
+        headgear = `
+          <path d="M30 40 C30 23 70 23 70 40 Z" fill="${jersey}" stroke="#fff" stroke-width="1.5"/>
+          <path d="M28 40 Q52 34 77 41 Q62 44 28 42 Z" fill="#0f172a"/>
+          <circle cx="50" cy="26" r="2.5" fill="#f5b942"/>
+        `;
+        badge = `<g transform="translate(72,72)"><circle r="13" fill="#0f172a" stroke="#ef4444" stroke-width="2"/><circle r="6.5" fill="#ef4444"/><path d="M-4 -4 Q0 0 4 4" stroke="#fff" stroke-width="1.2" stroke-dasharray="2 1.5" fill="none"/></g>`;
+      } else if (r === "WK") {
+        // Keeper Cap + Shades/Gloves badge
+        headgear = `
+          <path d="M30 40 C30 22 70 22 70 40 Z" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+          <path d="M25 40 Q48 34 72 40 Q52 43 25 42 Z" fill="${jersey}"/>
+          <rect x="36" y="45" width="11" height="5.5" rx="2.5" fill="#0f172a" stroke="#38bdf8" stroke-width="1.1"/>
+          <rect x="53" y="45" width="11" height="5.5" rx="2.5" fill="#0f172a" stroke="#38bdf8" stroke-width="1.1"/>
+          <line x1="47" y1="47.5" x2="53" y2="47.5" stroke="#38bdf8" stroke-width="1.2"/>
+        `;
+        badge = `<g transform="translate(72,72)"><circle r="13" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/><text x="0" y="4" text-anchor="middle" fill="#38bdf8" font-family="Arial,sans-serif" font-weight="800" font-size="9">WK</text></g>`;
+      } else {
+        // All-Rounder: Stylish spiky hair + sporty headband + star badge
+        headgear = `
+          <path d="M31 41 C30 24 44 21 50 24 C56 19 70 25 69 41 C63 34 37 34 31 41 Z" fill="${hair}"/>
+          <rect x="31" y="36" width="38" height="4.5" rx="2" fill="#f5b942"/>
+        `;
+        badge = `<g transform="translate(72,72)"><circle r="13" fill="#0f172a" stroke="#10b981" stroke-width="2"/><polygon points="0,-6 1.8,-1.8 6.5,-1.8 2.7,1 4.1,5.6 0,2.8 -4.1,5.6 -2.7,1 -6.5,-1.8 -1.8,-1.8" fill="#10b981"/></g>`;
+      }
+
+      const beardSvg = hasBeard
+        ? `<path d="M35 55 Q36 68 50 69 Q64 68 65 55 Q60 62 50 62 Q40 62 35 55 Z" fill="${hair}" opacity="0.88"/>`
+        : "";
+
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${bg[0]}"/>
+            <stop offset="100%" stop-color="${bg[1]}"/>
+          </linearGradient>
+        </defs>
+        <rect width="100" height="100" fill="url(#g)"/>
+        <circle cx="50" cy="48" r="44" fill="none" stroke="rgba(245,185,66,0.18)" stroke-width="2"/>
+        <!-- Shoulders / Jersey -->
+        <path d="M16 100 C18 76 32 71 50 71 C68 71 82 76 84 100 Z" fill="${jersey}"/>
+        <path d="M38 71 L50 84 L62 71" fill="none" stroke="#f5b942" stroke-width="2.5" stroke-linejoin="round"/>
+        <!-- Neck -->
+        <rect x="43" y="63" width="14" height="12" rx="5" fill="${skin}"/>
+        <!-- Ears -->
+        <circle cx="32" cy="50" r="4.5" fill="${skin}"/>
+        <circle cx="68" cy="50" r="4.5" fill="${skin}"/>
+        <!-- Face -->
+        <rect x="33" y="33" width="34" height="35" rx="16" fill="${skin}"/>
+        <!-- Eyes -->
+        <circle cx="43" cy="48" r="2.3" fill="#0f172a"/>
+        <circle cx="57" cy="48" r="2.3" fill="#0f172a"/>
+        <circle cx="43.8" cy="47.2" r="0.8" fill="#fff"/>
+        <circle cx="57.8" cy="47.2" r="0.8" fill="#fff"/>
+        <!-- Eyebrows -->
+        <path d="M39 43 Q43 41 47 43" stroke="${hair}" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+        <path d="M53 43 Q57 41 61 43" stroke="${hair}" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+        <!-- Beard & Smile -->
+        ${beardSvg}
+        <path d="M44 58 Q50 62 56 58" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/>
+        <!-- Headgear -->
+        ${headgear}
+        <!-- Role Badge -->
+        ${badge}
+      </svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg.replace(/\s+/g, " ").trim());
+    }
+
+    function getPlayerAvatar(player, teamColor) {
+      if (player && player.playerType !== "UNCAPPED" && player.photo && String(player.photo).trim()) {
+        return String(player.photo).trim();
+      }
+      return getCartoonAvatarUrl(player && (player.name || player.playerName), player && player.role, teamColor);
+    }
+
+    function renderTeamBadgeHtml(team, size = 38) {
+      const color = (team && team.color) || "#f5b942";
+      const short = esc((team && team.short) || "TM");
+      const name = esc((team && team.name) || "Team");
+      if (team && team.logo && String(team.logo).trim()) {
+        return `<div class="team-logo-wrap" style="width:${size}px;height:${size}px;border-color:${esc(color)};"><img src="${esc(team.logo)}" alt="${name}" onerror="this.style.display='none';this.nextElementSibling.style.display='grid';" /><span style="display:none;background:${esc(color)}22;color:#fff;font-size:${Math.max(10, Math.round(size*0.32))}px;">${short}</span></div>`;
+      }
+      return `<div class="team-logo-wrap" style="width:${size}px;height:${size}px;border-color:${esc(color)};background:${esc(color)}26;"><span style="color:#fff;font-size:${Math.max(10, Math.round(size*0.32))}px;">${short}</span></div>`;
+    }
+
+
+    // OneSignal Dynamic Init
     function initOneSignal(appId) {
       if (!appId || oneSignalLoaded) return;
       oneSignalLoaded = true;
@@ -532,7 +701,6 @@
       }
     }
 
-    // Navigation
     function switchTab(name, btn) {
       document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
@@ -547,7 +715,6 @@
       renderPlayers();
     }
 
-    // Compute Team Stats Dynamically
     function getTeamStats(team) {
       const list = Object.values(playersObj).filter(p => p.status === "SOLD" && p.teamId === team.id);
       const spent = list.reduce((sum, p) => sum + Number(p.price || 0), 0);
@@ -556,45 +723,63 @@
       return { list, spent, budget, remaining };
     }
 
-    // Renderers
     function renderHero() {
       const card = document.getElementById("heroCard");
       const badge = document.getElementById("heroBadge");
+      const avatarWrap = document.getElementById("heroAvatarWrap");
+      const avatarImg = document.getElementById("heroAvatarImg");
       const playerEl = document.getElementById("heroPlayer");
+      const tagsWrap = document.getElementById("heroTags");
       const roleEl = document.getElementById("heroRole");
+      const uncapEl = document.getElementById("heroUncapped");
       const priceEl = document.getElementById("heroPrice");
       const teamWrap = document.getElementById("heroTeamWrap");
-      const teamDot = document.getElementById("heroTeamDot");
+      const teamLogoEl = document.getElementById("heroTeamLogo");
       const teamName = document.getElementById("heroTeamName");
 
       if (!liveBanner || !liveBanner.mode || liveBanner.mode === "STANDBY") {
         badge.className = "status-badge status-STANDBY";
         badge.textContent = "AUCTION STANDBY";
+        avatarWrap.style.display = "none";
         playerEl.textContent = "Waiting for Next Player...";
-        roleEl.style.display = "none";
+        tagsWrap.style.display = "none";
         priceEl.style.display = "none";
         teamWrap.style.display = "none";
         return;
       }
 
       const mode = liveBanner.mode;
+      const t = teamsObj[liveBanner.teamId] || {
+        name: liveBanner.teamName || "Team",
+        short: (liveBanner.teamName || "TM").slice(0, 3).toUpperCase(),
+        color: liveBanner.teamColor || "#f5b942",
+        logo: liveBanner.teamLogo || ""
+      };
+
       badge.className = "status-badge status-" + mode;
       badge.textContent = mode === "SOLD" ? "🔨 SOLD!" : mode === "UNSOLD" ? "❌ UNSOLD" : "🔥 ON THE BLOCK";
       playerEl.textContent = liveBanner.playerName || "Player";
 
-      if (liveBanner.role) {
-        roleEl.textContent = liveBanner.role;
-        roleEl.style.display = "inline-block";
+      // Player Avatar (real photo or automatic cartoon)
+      const fallbackUrl = getCartoonAvatarUrl(liveBanner.playerName, liveBanner.role, mode === "SOLD" ? t.color : "#f5b942");
+      avatarImg.onerror = () => { avatarImg.onerror = null; avatarImg.src = fallbackUrl; };
+      avatarImg.src = getPlayerAvatar(liveBanner, mode === "SOLD" ? t.color : "#f5b942");
+      avatarWrap.style.borderColor = mode === "SOLD" ? (t.color || "#10b981") : mode === "UNSOLD" ? "#ef4444" : "#38bdf8";
+      avatarWrap.style.display = "block";
+
+      if (liveBanner.role || liveBanner.playerType === "UNCAPPED") {
+        roleEl.textContent = liveBanner.role || "PLAYER";
+        uncapEl.style.display = liveBanner.playerType === "UNCAPPED" ? "inline-block" : "none";
+        tagsWrap.style.display = "inline-flex";
       } else {
-        roleEl.style.display = "none";
+        tagsWrap.style.display = "none";
       }
 
       if (mode === "SOLD") {
         priceEl.textContent = fmtMoney(liveBanner.price);
         priceEl.style.display = "block";
-        const t = teamsObj[liveBanner.teamId];
-        teamDot.style.background = (t && t.color) || liveBanner.teamColor || "#f5b942";
-        teamName.textContent = (t && t.name) || liveBanner.teamName || "Team";
+        teamLogoEl.innerHTML = renderTeamBadgeHtml(t, 28);
+        teamName.textContent = t.name;
         teamWrap.style.display = "block";
       } else if (mode === "ON_BLOCK") {
         priceEl.textContent = liveBanner.price ? "Base: " + fmtMoney(liveBanner.price) : "Bidding Live...";
@@ -605,15 +790,13 @@
         teamWrap.style.display = "none";
       }
 
-      // Trigger celebratory alert if this is a brand new live update
       if (initialLoadDone && liveBanner.updatedAt && liveBanner.updatedAt !== lastBannerUpdatedAt) {
         card.classList.remove("sold-flash");
         void card.offsetWidth;
         card.classList.add("sold-flash");
         if (mode === "SOLD") {
           playSoldChime();
-          const tName = (teamsObj[liveBanner.teamId] && teamsObj[liveBanner.teamId].name) || liveBanner.teamName || "";
-          showToast(`🔨 SOLD! ${liveBanner.playerName} → ${tName} (${fmtMoney(liveBanner.price)})`);
+          showToast(`🔨 SOLD! ${liveBanner.playerName} → ${t.name} (${fmtMoney(liveBanner.price)})`);
         }
       }
       lastBannerUpdatedAt = liveBanner.updatedAt || 0;
@@ -634,26 +817,45 @@
         feed.innerHTML = '<div class="empty-state">No players auctioned yet. Live sales will show up here!</div>';
         return;
       }
-      feed.innerHTML = all.slice(0, 12).map(renderPlayerRow).join("");
+      feed.innerHTML = all.slice(0, 15).map(p => renderPlayerRow(p, true)).join("");
     }
 
-    function renderPlayerRow(p) {
+    function renderPlayerRow(p, showTeam = true) {
       const t = teamsObj[p.teamId];
       const tName = (t && t.name) || p.teamName || "Unknown Team";
       const tColor = (t && t.color) || "#f5b942";
+      const avatarSrc = getPlayerAvatar(p, p.status === "SOLD" ? tColor : "#f5b942");
+      const fallbackSrc = getCartoonAvatarUrl(p.name, p.role, p.status === "SOLD" ? tColor : "#f5b942");
+
       const rightHtml = p.status === "SOLD"
         ? `<div class="price-tag">${esc(fmtMoney(p.price))}</div>`
         : `<div class="unsold-tag">UNSOLD</div>`;
-      const teamMeta = p.status === "SOLD"
-        ? `<span class="team-dot" style="background:${esc(tColor)};width:8px;height:8px;"></span><span>${esc(tName)}</span>`
-        : `<span>Passed</span>`;
+
+      let teamMeta = "";
+      if (showTeam) {
+        if (p.status === "SOLD") {
+          const miniLogo = t ? renderTeamBadgeHtml(t, 18) : `<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${esc(tColor)};"></span>`;
+          teamMeta = `${miniLogo}<span>${esc(tName)}</span>`;
+        } else {
+          teamMeta = `<span>Passed</span>`;
+        }
+      }
+
+      const uncapTag = p.playerType === "UNCAPPED" ? `<span class="uncapped-badge">UNCAPPED</span>` : "";
+
       return `
         <div class="feed-item">
-          <div class="feed-left">
-            <div class="feed-name">${esc(p.name)}</div>
-            <div class="feed-meta">
-              <span class="role-tag">${esc(p.role || "PLAYER")}</span>
-              ${teamMeta}
+          <div class="feed-main">
+            <div class="player-avatar" style="border-color:${p.status === 'SOLD' ? esc(tColor) : 'rgba(245,185,66,0.4)'};">
+              <img src="${esc(avatarSrc)}" alt="${esc(p.name)}" loading="lazy" onerror="this.onerror=null;this.src='${fallbackSrc}';" />
+            </div>
+            <div class="feed-left">
+              <div class="feed-name">${esc(p.name)}</div>
+              <div class="feed-meta">
+                <span class="role-tag">${esc(p.role || "PLAYER")}</span>
+                ${uncapTag}
+                ${teamMeta}
+              </div>
             </div>
           </div>
           <div class="feed-right">${rightHtml}</div>
@@ -677,7 +879,10 @@
           <div class="team-card" onclick="openSquadModal('${esc(team.id)}')">
             <div class="team-accent-bar" style="background:${esc(color)};"></div>
             <div class="team-top">
-              <div class="team-name">${esc(team.name)}</div>
+              <div class="team-id-row">
+                ${renderTeamBadgeHtml(team, 42)}
+                <div class="team-name">${esc(team.name)}</div>
+              </div>
               <div class="team-short" style="border:1px solid ${esc(color)};">${esc(team.short || "TM")}</div>
             </div>
             <div class="purse-row">
@@ -705,7 +910,10 @@
       if (q) {
         all = all.filter(p => {
           const tName = ((teamsObj[p.teamId] && teamsObj[p.teamId].name) || p.teamName || "").toLowerCase();
-          return (p.name || "").toLowerCase().includes(q) || tName.includes(q) || (p.role || "").toLowerCase().includes(q);
+          return (p.name || "").toLowerCase().includes(q)
+            || tName.includes(q)
+            || (p.role || "").toLowerCase().includes(q)
+            || (p.playerType || "").toLowerCase().includes(q);
         });
       }
       const box = document.getElementById("playersList");
@@ -713,13 +921,14 @@
         box.innerHTML = '<div class="empty-state">No matching players found.</div>';
         return;
       }
-      box.innerHTML = all.map(renderPlayerRow).join("");
+      box.innerHTML = all.map(p => renderPlayerRow(p, true)).join("");
     }
 
     function openSquadModal(teamId) {
       const team = teamsObj[teamId];
       if (!team) return;
       const st = getTeamStats(team);
+      document.getElementById("modalTeamLogo").innerHTML = renderTeamBadgeHtml(team, 44);
       document.getElementById("modalTeamName").textContent = team.name;
       document.getElementById("modalTeamMeta").textContent =
         `Squad: ${st.list.length}/${settings.maxPlayers || 15}  •  Purse Left: ${fmtMoney(st.remaining)}  •  Spent: ${fmtMoney(st.spent)}`;
@@ -728,15 +937,7 @@
         body.innerHTML = '<div class="empty-state">No players bought yet.</div>';
       } else {
         const sorted = [...st.list].sort((a, b) => Number(b.price || 0) - Number(a.price || 0));
-        body.innerHTML = sorted.map((p, idx) => `
-          <div class="feed-item">
-            <div class="feed-left">
-              <div class="feed-name">${idx + 1}. ${esc(p.name)}</div>
-              <div class="feed-meta"><span class="role-tag">${esc(p.role || "PLAYER")}</span></div>
-            </div>
-            <div class="feed-right"><div class="price-tag">${esc(fmtMoney(p.price))}</div></div>
-          </div>
-        `).join("");
+        body.innerHTML = sorted.map(p => renderPlayerRow(p, false)).join("");
       }
       document.getElementById("squadModal").classList.add("open");
     }
@@ -755,7 +956,6 @@
       updateNotifyButtonUI();
     }
 
-    // Firebase Realtime Listeners
     db.ref(".info/connected").on("value", snap => {
       document.getElementById("connStatus").textContent = snap.val() ? "LIVE SYNC" : "RECONNECTING...";
     });
