@@ -127,12 +127,157 @@
     .status-ON_BLOCK { background: rgba(56, 189, 248, 0.2); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.45); }
     .status-STANDBY { background: var(--gold-soft); color: var(--gold); border: 1px solid rgba(245, 185, 66, 0.35); }
 
-    .hero-avatar-wrap {
-      width: 104px; height: 104px; margin: 0 auto 12px; border-radius: 50%;
-      border: 3px solid var(--gold); background: var(--surface-2);
-      overflow: hidden; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    /* Hero Player Photo + SOLD Animation Stage */
+    .hero-avatar-stage {
+      position: relative;
+      width: 136px; height: 136px;
+      margin: 2px auto 14px;
+      display: grid; place-items: center;
+      cursor: pointer;
+      user-select: none;
     }
-    .hero-avatar-wrap img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+    .hero-avatar-wrap {
+      position: relative; z-index: 3;
+      width: 112px; height: 112px; border-radius: 50%;
+      border: 3.5px solid var(--gold); background: var(--surface-2);
+      overflow: hidden; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .hero-avatar-wrap img {
+      width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block;
+    }
+    .photo-shine {
+      position: absolute; inset: 0; pointer-events: none; z-index: 4;
+      background: linear-gradient(120deg, transparent 20%, rgba(255, 245, 180, 0.65) 50%, transparent 80%);
+      transform: translateX(-140%);
+      opacity: 0;
+    }
+    .hero-avatar-stage.animate-sold .photo-shine {
+      animation: photoShineSweep 0.85s ease-out 0.22s forwards;
+    }
+    @keyframes photoShineSweep {
+      0% { transform: translateX(-140%); opacity: 0.9; }
+      100% { transform: translateX(140%); opacity: 0; }
+    }
+    .hero-avatar-stage.animate-sold .hero-avatar-wrap {
+      animation: avatarImpact 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.16s;
+      box-shadow: 0 0 32px rgba(16, 185, 129, 0.65), 0 0 14px rgba(245, 185, 66, 0.55);
+    }
+    @keyframes avatarImpact {
+      0% { transform: scale(1); }
+      30% { transform: scale(1.11); }
+      55% { transform: scale(0.95); }
+      78% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+
+    /* Shockwave rings behind photo */
+    .hero-ring-pulse {
+      position: absolute; z-index: 1;
+      width: 112px; height: 112px; border-radius: 50%;
+      border: 3px solid var(--ring-color, #10b981);
+      opacity: 0; pointer-events: none;
+    }
+    .hero-avatar-stage.animate-sold .hero-ring-pulse {
+      animation: shockwaveOut 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.18s forwards;
+    }
+    .hero-avatar-stage.animate-sold .hero-ring-pulse.ring-2 {
+      border-color: var(--gold);
+      animation: shockwaveOut 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.30s forwards;
+    }
+    @keyframes shockwaveOut {
+      0% { transform: scale(0.9); opacity: 0.95; border-width: 4px; }
+      100% { transform: scale(1.85); opacity: 0; border-width: 1px; }
+    }
+
+    /* Live ON THE BLOCK radar pulse */
+    .hero-avatar-stage.is-on-block .hero-ring-pulse {
+      border-color: var(--blue);
+      animation: blockRadar 1.7s ease-out infinite;
+    }
+    @keyframes blockRadar {
+      0% { transform: scale(0.95); opacity: 0.75; }
+      100% { transform: scale(1.52); opacity: 0; }
+    }
+
+    /* Animated Gavel Swing */
+    .gavel-swing {
+      position: absolute; top: -8px; right: -4px; z-index: 7;
+      font-size: 36px; line-height: 1;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.7));
+      transform-origin: bottom right;
+      opacity: 0; pointer-events: none;
+    }
+    .hero-avatar-stage.animate-sold .gavel-swing {
+      animation: gavelStrike 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes gavelStrike {
+      0% { opacity: 0; transform: translate(12px, -12px) rotate(42deg) scale(0.8); }
+      14% { opacity: 1; transform: translate(6px, -6px) rotate(48deg) scale(1.15); }
+      28% { opacity: 1; transform: translate(-8px, 6px) rotate(-30deg) scale(1.25); }
+      42% { opacity: 1; transform: translate(-2px, 0px) rotate(8deg) scale(1.08); }
+      56% { opacity: 1; transform: translate(-6px, 4px) rotate(-18deg) scale(1.12); }
+      80% { opacity: 0.9; transform: translate(0px, -2px) rotate(6deg) scale(1); }
+      100% { opacity: 0; transform: translate(10px, -10px) rotate(24deg) scale(0.75); }
+    }
+
+    /* Angled SOLD / UNSOLD Stamp on Player Photo */
+    .photo-stamp {
+      position: absolute; bottom: 0px; left: 50%; z-index: 6;
+      transform: translateX(-50%) rotate(-8deg);
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 19px; font-weight: 800; letter-spacing: 2.6px;
+      padding: 2px 15px; border-radius: 8px;
+      text-transform: uppercase; white-space: nowrap;
+      pointer-events: none; display: none;
+    }
+    .photo-stamp.stamp-sold {
+      display: inline-block;
+      color: #ffffff;
+      background: linear-gradient(135deg, #059669 0%, #10b981 52%, #047857 100%);
+      border: 2px solid #fde047;
+      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.55), 0 0 12px rgba(245, 185, 66, 0.45);
+    }
+    .photo-stamp.stamp-unsold {
+      display: inline-block;
+      color: #fee2e2;
+      background: linear-gradient(135deg, #b91c1c 0%, #ef4444 55%, #991b1b 100%);
+      border: 2px solid #fca5a5;
+      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 6px 16px rgba(239, 68, 68, 0.45);
+    }
+    .hero-avatar-stage.animate-sold .photo-stamp.stamp-sold {
+      animation: stampSlam 0.62s cubic-bezier(0.22, 1.3, 0.36, 1) 0.16s both;
+    }
+    .hero-avatar-stage.animate-unsold .photo-stamp.stamp-unsold {
+      animation: stampSlam 0.5s cubic-bezier(0.22, 1.2, 0.36, 1) both;
+    }
+    @keyframes stampSlam {
+      0% { opacity: 0; transform: translateX(-50%) translateY(-28px) rotate(-22deg) scale(2.7); }
+      52% { opacity: 1; transform: translateX(-50%) translateY(2px) rotate(-6deg) scale(0.9); }
+      74% { opacity: 1; transform: translateX(-50%) translateY(-2px) rotate(-10deg) scale(1.07); }
+      100% { opacity: 1; transform: translateX(-50%) translateY(0) rotate(-8deg) scale(1); }
+    }
+
+    /* Confetti & Sparkle Burst Layer */
+    .sold-burst-layer {
+      position: absolute; inset: 0; z-index: 5;
+      pointer-events: none; overflow: visible;
+    }
+    .confetti-bit {
+      position: absolute; left: 50%; top: 50%;
+      width: var(--w, 8px); height: var(--h, 5px);
+      background: var(--c, #f5b942);
+      border-radius: var(--br, 2px);
+      opacity: 0;
+      animation: confettiFly var(--dur, 1s) cubic-bezier(0.12, 0.85, 0.25, 1) var(--delay, 0.18s) forwards;
+    }
+    @keyframes confettiFly {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.4) rotate(0deg); }
+      20% { opacity: 1; }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1) rotate(var(--rot)); }
+    }
 
     .hero-player {
       font-family: 'Rajdhani', sans-serif; font-size: 32px; font-weight: 700;
@@ -315,8 +460,16 @@
     <section class="section active" id="tab-live">
       <div class="hero-card" id="heroCard">
         <div class="status-badge status-STANDBY" id="heroBadge">AUCTION STANDBY</div>
-        <div class="hero-avatar-wrap" id="heroAvatarWrap" style="display:none;">
-          <img id="heroAvatarImg" src="" alt="Player" />
+        <div class="hero-avatar-stage" id="heroAvatarStage" style="display:none;" onclick="replaySoldAnimation()" title="Tap to replay SOLD animation">
+          <div class="sold-burst-layer" id="soldBurstLayer"></div>
+          <div class="hero-ring-pulse" id="heroRingPulse"></div>
+          <div class="hero-ring-pulse ring-2" id="heroRingPulse2"></div>
+          <div class="hero-avatar-wrap" id="heroAvatarWrap">
+            <img id="heroAvatarImg" src="" alt="Player" />
+            <div class="photo-shine"></div>
+          </div>
+          <div class="gavel-swing" aria-hidden="true">🔨</div>
+          <div class="photo-stamp" id="photoStamp">SOLD</div>
         </div>
         <div class="hero-player" id="heroPlayer">Waiting for Auction...</div>
         <div class="hero-tags" id="heroTags" style="display:none;">
@@ -723,11 +876,71 @@
       return { list, spent, budget, remaining };
     }
 
-    function renderHero() {
+    function spawnSoldConfetti(teamColor) {
+      const layer = document.getElementById("soldBurstLayer");
+      if (!layer) return;
+      layer.innerHTML = "";
+      const colors = ["#f5b942", "#fde047", "#10b981", "#34d399", "#ffffff", teamColor || "#38bdf8"];
+      const count = 28;
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < count; i++) {
+        const bit = document.createElement("span");
+        bit.className = "confetti-bit";
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+        const dist = 68 + Math.random() * 64;
+        const tx = Math.round(Math.cos(angle) * dist) + "px";
+        const ty = Math.round(Math.sin(angle) * dist - 8) + "px";
+        const rot = Math.round((Math.random() > 0.5 ? 1 : -1) * (180 + Math.random() * 260)) + "deg";
+        const isCircle = i % 3 === 0;
+        bit.style.setProperty("--tx", tx);
+        bit.style.setProperty("--ty", ty);
+        bit.style.setProperty("--rot", rot);
+        bit.style.setProperty("--c", colors[i % colors.length]);
+        bit.style.setProperty("--w", isCircle ? "7px" : (6 + (i % 5)) + "px");
+        bit.style.setProperty("--h", isCircle ? "7px" : (4 + (i % 3)) + "px");
+        bit.style.setProperty("--br", isCircle ? "50%" : "2px");
+        bit.style.setProperty("--dur", (0.78 + Math.random() * 0.45).toFixed(2) + "s");
+        bit.style.setProperty("--delay", (0.16 + Math.random() * 0.1).toFixed(2) + "s");
+        frag.appendChild(bit);
+      }
+      layer.appendChild(frag);
+      clearTimeout(window._confettiClear);
+      window._confettiClear = setTimeout(() => { layer.innerHTML = ""; }, 1450);
+    }
+
+    function playPhotoStampAnimation(mode, teamColor) {
+      const stage = document.getElementById("heroAvatarStage");
       const card = document.getElementById("heroCard");
+      if (!stage) return;
+      stage.style.setProperty("--ring-color", teamColor || "#10b981");
+      stage.classList.remove("animate-sold", "animate-unsold");
+      card.classList.remove("sold-flash");
+      void stage.offsetWidth;
+      if (mode === "SOLD") {
+        stage.classList.add("animate-sold");
+        card.classList.add("sold-flash");
+        spawnSoldConfetti(teamColor);
+      } else if (mode === "UNSOLD") {
+        stage.classList.add("animate-unsold");
+      }
+    }
+
+    function replaySoldAnimation() {
+      if (!liveBanner || (liveBanner.mode !== "SOLD" && liveBanner.mode !== "UNSOLD")) return;
+      const t = teamsObj[liveBanner.teamId];
+      const color = (t && t.color) || liveBanner.teamColor || "#10b981";
+      playPhotoStampAnimation(liveBanner.mode, color);
+      if (liveBanner.mode === "SOLD") playSoldChime();
+    }
+
+    let lastAnimatedKey = "";
+
+    function renderHero() {
       const badge = document.getElementById("heroBadge");
+      const stage = document.getElementById("heroAvatarStage");
       const avatarWrap = document.getElementById("heroAvatarWrap");
       const avatarImg = document.getElementById("heroAvatarImg");
+      const stampEl = document.getElementById("photoStamp");
       const playerEl = document.getElementById("heroPlayer");
       const tagsWrap = document.getElementById("heroTags");
       const roleEl = document.getElementById("heroRole");
@@ -740,7 +953,9 @@
       if (!liveBanner || !liveBanner.mode || liveBanner.mode === "STANDBY") {
         badge.className = "status-badge status-STANDBY";
         badge.textContent = "AUCTION STANDBY";
-        avatarWrap.style.display = "none";
+        stage.style.display = "none";
+        stage.classList.remove("animate-sold", "animate-unsold", "is-on-block");
+        stampEl.className = "photo-stamp";
         playerEl.textContent = "Waiting for Next Player...";
         tagsWrap.style.display = "none";
         priceEl.style.display = "none";
@@ -765,7 +980,19 @@
       avatarImg.onerror = () => { avatarImg.onerror = null; avatarImg.src = fallbackUrl; };
       avatarImg.src = getPlayerAvatar(liveBanner, mode === "SOLD" ? t.color : "#f5b942");
       avatarWrap.style.borderColor = mode === "SOLD" ? (t.color || "#10b981") : mode === "UNSOLD" ? "#ef4444" : "#38bdf8";
-      avatarWrap.style.display = "block";
+      stage.style.display = "grid";
+
+      // Configure Stamp & Radar State on Photo
+      stage.classList.toggle("is-on-block", mode === "ON_BLOCK");
+      if (mode === "SOLD") {
+        stampEl.textContent = "SOLD";
+        stampEl.className = "photo-stamp stamp-sold";
+      } else if (mode === "UNSOLD") {
+        stampEl.textContent = "UNSOLD";
+        stampEl.className = "photo-stamp stamp-unsold";
+      } else {
+        stampEl.className = "photo-stamp";
+      }
 
       if (liveBanner.role || liveBanner.playerType === "UNCAPPED") {
         roleEl.textContent = liveBanner.role || "PLAYER";
@@ -790,11 +1017,12 @@
         teamWrap.style.display = "none";
       }
 
-      if (initialLoadDone && liveBanner.updatedAt && liveBanner.updatedAt !== lastBannerUpdatedAt) {
-        card.classList.remove("sold-flash");
-        void card.offsetWidth;
-        card.classList.add("sold-flash");
-        if (mode === "SOLD") {
+      // Trigger SOLD / UNSOLD animation cleanly once per update
+      const animKey = `${mode}_${liveBanner.updatedAt || 0}_${liveBanner.playerName || ""}`;
+      if (animKey !== lastAnimatedKey && (mode === "SOLD" || mode === "UNSOLD")) {
+        lastAnimatedKey = animKey;
+        playPhotoStampAnimation(mode, t.color || "#10b981");
+        if (initialLoadDone && liveBanner.updatedAt && liveBanner.updatedAt !== lastBannerUpdatedAt && mode === "SOLD") {
           playSoldChime();
           showToast(`🔨 SOLD! ${liveBanner.playerName} → ${t.name} (${fmtMoney(liveBanner.price)})`);
         }
