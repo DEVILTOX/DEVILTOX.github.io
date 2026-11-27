@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MPAL 2027 • Admin Control</title>
+  <meta name="theme-color" content="#0b0f19" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet" />
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --surface: #131a2b;
+      --surface-2: #1c2640;
+      --border: rgba(255, 255, 255, 0.09);
+      --gold: #f5b942;
+      --green: #10b981;
+      --red: #ef4444;
+      --blue: #38bdf8;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Outfit', system-ui, sans-serif;
+      background: var(--bg); color: var(--text);
+      min-height: 100vh; padding-bottom: 40px;
+    }
+    /* PIN Lock Screen */
+    .lock-screen {
+      position: fixed; inset: 0; z-index: 200; background: var(--bg);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .lock-card {
+      width: 100%; max-width: 360px; background: var(--surface);
+      border: 1px solid rgba(245,185,66,0.35); border-radius: 20px;
+      padding: 28px 22px; text-align: center;
+    }
+    .lock-card h2 { font-family: 'Rajdhani', sans-serif; font-size: 26px; color: var(--gold); margin-bottom: 6px; }
+    .lock-card p { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(11,15,25,0.95); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .topbar h1 { font-family: 'Rajdhani', sans-serif; font-size: 21px; color: var(--gold); }
+    .view-link {
+      color: var(--blue); text-decoration: none; font-size: 12px; font-weight: 600;
+      background: rgba(56,189,248,0.12); padding: 6px 12px; border-radius: 8px;
+      border: 1px solid rgba(56,189,248,0.3);
+    }
+
+    .tabs {
+      display: flex; gap: 8px; padding: 12px 16px 0; max-width: 720px; margin: 0 auto;
+    }
+    .tab-btn {
+      flex: 1; padding: 10px 8px; border-radius: 12px;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--muted); font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn.active { background: rgba(245,185,66,0.15); border-color: var(--gold); color: var(--gold); }
+
+    .container { max-width: 720px; margin: 0 auto; padding: 16px; }
+    .pane { display: none; }
+    .pane.active { display: block; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px; margin-bottom: 16px;
+    }
+    .card-title { font-size: 15px; font-weight: 700; margin-bottom: 14px; color: var(--gold); display: flex; justify-content: space-between; align-items: center; }
+
+    .form-group { margin-bottom: 13px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    input, select {
+      width: 100%; background: var(--bg); border: 1px solid var(--border);
+      color: #fff; padding: 11px 13px; border-radius: 11px;
+      font-family: inherit; font-size: 14px; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--gold); }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row-3 { display: grid; grid-template-columns: 2fr 1fr 64px; gap: 10px; }
+
+    .check-row {
+      display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+      background: rgba(245,185,66,0.08); border: 1px solid rgba(245,185,66,0.22);
+      border-radius: 11px; margin-bottom: 14px; cursor: pointer; font-size: 13px; font-weight: 500;
+    }
+    .check-row input { width: 18px; height: 18px; accent-color: var(--gold); flex-shrink: 0; }
+
+    .btn {
+      width: 100%; border: none; border-radius: 12px; padding: 13px 16px;
+      font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+      transition: transform 0.12s, opacity 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-sold { background: var(--green); color: #052e16; }
+    .btn-unsold { background: rgba(239,68,68,0.18); color: #f87171; border: 1px solid rgba(239,68,68,0.45); }
+    .btn-block { background: rgba(56,189,248,0.16); color: #38bdf8; border: 1px solid rgba(56,189,248,0.4); }
+    .btn-gold { background: var(--gold); color: #1e1402; }
+    .btn-muted { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-sm { width: auto; padding: 6px 11px; font-size: 12px; border-radius: 8px; }
+
+    .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+
+    /* List items */
+    .list-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 12px; margin-bottom: 9px;
+    }
+    .item-title { font-size: 14px; font-weight: 600; }
+    .item-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px);
+      z-index: 300; background: var(--gold); color: #1a1102;
+      padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5); opacity: 0; pointer-events: none; transition: 0.25s;
+      max-width: 92vw; text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .hint { font-size: 11px; color: var(--muted); margin-top: 5px; line-height: 1.45; }
+  </style>
+</head>
+<body>
+
+  <!-- PIN Lock -->
+  <div class="lock-screen" id="lockScreen">
+    <div class="lock-card">
+      <h2>🔐 MPAL Admin Panel</h2>
+      <p>Enter your Admin PIN to manage live auction &amp; send alerts.</p>
+      <div class="form-group">
+        <input type="password" inputmode="numeric" id="pinInput" placeholder="Enter PIN (Default: 2027)" style="text-align:center;font-size:20px;letter-spacing:4px;" onkeydown="if(event.key==='Enter') checkPin()" />
+      </div>
+      <button class="btn btn-gold" onclick="checkPin()">Unlock Panel</button>
+      <div class="hint" style="margin-top:12px;">Default PIN is <strong>2027</strong>. You can change it inside Settings.</div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <header class="topbar">
+    <h1>⚡ MPAL Admin</h1>
+    <a class="view-link" href="./index.html" target="_blank">Open Live App ↗</a>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchPane('auction', this)">🔨 Auction</button>
+    <button class="tab-btn" onclick="switchPane('teams', this)">🛡️ Teams</button>
+    <button class="tab-btn" onclick="switchPane('settings', this)">⚙️ Settings</button>
+  </div>
+
+  <main class="container">
+    <!-- PANE 1: AUCTION CONTROL -->
+    <div class="pane active" id="pane-auction">
+      <div class="card">
+        <div class="card-title">
+          <span>Update Player Sale</span>
+          <button class="btn btn-muted btn-sm" onclick="setStandby()">Reset Banner</button>
+        </div>
+
+        <div class="row-2">
+          <div class="form-group">
+            <label>Player Name</label>
+            <input type="text" id="pName" placeholder="e.g. Virat Kohli" />
+          </div>
+          <div class="form-group">
+            <label>Category / Role</label>
+            <select id="pRole">
+              <option value="BAT">BAT (Batsman)</option>
+              <option value="BOWL">BOWL (Bowler)</option>
+              <option value="AR">AR (All-Rounder)</option>
+              <option value="WK">WK (Wicketkeeper)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Select Buying Team</label>
+          <select id="pTeam">
+            <option value="">-- Add teams in Teams tab first --</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Final Bid Amount (<span id="unitLabel">₹ Cr</span>)</label>
+          <input type="number" step="0.05" id="pPrice" placeholder="e.g. 12.5" />
+        </div>
+
+        <label class="check-row">
+          <input type="checkbox" id="sendPushCheck" checked />
+          <span>🔔 Send Push Notification to all users on phone</span>
+        </label>
+
+        <button class="btn btn-sold" onclick="markSold()">🔨 MARK SOLD &amp; UPDATE LIVE</button>
+
+        <div class="btn-grid">
+          <button class="btn btn-block" onclick="putOnBlock()">📣 On The Block</button>
+          <button class="btn btn-unsold" onclick="markUnsold()">❌ Mark Unsold</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Recent Sales (Undo / Refund)</span>
+          <span style="font-size:12px;color:var(--muted);" id="adminSaleCount">0 entries</span>
+        </div>
+        <div id="adminHistoryList">
+          <div style="text-align:center;color:var(--muted);padding:16px;font-size:13px;">No auction entries yet.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANE 2: TEAMS MANAGER -->
+    <div class="pane" id="pane-teams">
+      <div class="card">
+        <div class="card-title">Add New Team</div>
+        <div class="row-3">
+          <div class="form-group">
+            <label>Team Name</label>
+            <input type="text" id="tName" placeholder="e.g. Royal Challengers" />
+          </div>
+          <div class="form-group">
+            <label>Short</label>
+            <input type="text" id="tShort" maxlength="5" placeholder="RCB" />
+          </div>
+          <div class="form-group">
+            <label>Color</label>
+            <input type="color" id="tColor" value="#ef4444" style="height:43px;padding:4px;" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Starting Purse (leave blank for default)</label>
+          <input type="number" step="0.5" id="tBudget" placeholder="e.g. 100" />
+        </div>
+        <button class="btn btn-gold" onclick="addTeam()">+ Add Team</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">All Teams</div>
+        <div id="adminTeamsList"></div>
+      </div>
+    </div>
+
+    <!-- PANE 3: SETTINGS & NOTIFICATIONS -->
+    <div class="pane" id="pane-settings">
+      <div class="card">
+        <div class="card-title">League &amp; Budget Settings</div>
+        <div class="form-group">
+          <label>League Name</label>
+          <input type="text" id="setLeagueName" placeholder="MPAL 2027" />
+        </div>
+        <div class="row-2">
+          <div class="form-group">
+            <label>Currency Prefix</label>
+            <input type="text" id="setPrefix" placeholder="₹" />
+          </div>
+          <div class="form-group">
+            <label>Currency Unit / Suffix</label>
+            <input type="text" id="setSuffix" placeholder="Cr (or Lakh / Pts)" />
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="form-group">
+            <label>Default Starting Purse</label>
+            <input type="number" step="0.5" id="setPurse" placeholder="100" />
+          </div>
+          <div class="form-group">
+            <label>Max Squad Size</label>
+            <input type="number" id="setMaxPlayers" placeholder="15" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Admin PIN</label>
+          <input type="text" id="setPin" placeholder="2027" />
+        </div>
+        <button class="btn btn-gold" onclick="saveLeagueSettings()">Save League Settings</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🔔 Push Notifications (OneSignal)</div>
+        <div class="form-group">
+          <label>OneSignal App ID (shared with app users)</label>
+          <input type="text" id="setOsAppId" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" />
+        </div>
+        <div class="form-group">
+          <label>OneSignal REST API Key (saved privately on this device only)</label>
+          <input type="password" id="setOsRestKey" placeholder="os_v2_app_... or REST API Key" />
+          <div class="hint">REST API Key aapke phone/browser mein locally save hoti hai, public database mein nahi.</div>
+        </div>
+        <div class="btn-grid">
+          <button class="btn btn-gold" onclick="saveNotificationSettings()">Save Keys</button>
+          <button class="btn btn-block" onclick="sendTestPush()">Send Test Alert</button>
+        </div>
+      </div>
+
+      <div class="card" style="border-color:rgba(239,68,68,0.35);">
+        <div class="card-title" style="color:var(--red);">Danger Zone</div>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">
+          Sirf sabhi Sold/Unsold player records clear karega (Teams safe rahengi aur sabka purse wapas full ho jayega).
+        </p>
+        <button class="btn btn-unsold" onclick="resetAllSales()">🗑️ Reset All Auction Sales</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const firebaseConfig = {
+  apiKey: "AIzaSyDVRLQsnVKUWG7C_usEljZiUGuGHnVlRE8",
+  authDomain: "mpal-769ee.firebaseapp.com",
+  databaseURL: "https://mpal-769ee-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "mpal-769ee",
+  storageBucket: "mpal-769ee.firebasestorage.app",
+  messagingSenderId: "291925978263",
+  appId: "1:291925978263:web:e1fd60bed70359c722cdd2"
+};
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    let settings = {
+      leagueName: "MPAL 2027",
+      currencyPrefix: "₹",
+      currencySuffix: "Cr",
+      defaultPurse: 100,
+      maxPlayers: 15,
+      adminPin: "2027",
+      oneSignalAppId: ""
+    };
+    let teamsObj = {};
+    let playersObj = {};
+
+    function esc(str) {
+      return String(str || "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+    }
+    function fmtMoney(val) {
+      const num = Number(val || 0);
+      const clean = Number.isInteger(num) ? num : Number(num.toFixed(2));
+      const p = settings.currencyPrefix || "";
+      const s = settings.currencySuffix ? " " + settings.currencySuffix : "";
+      return p + clean + s;
+    }
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window._t);
+      window._t = setTimeout(() => t.classList.remove("show"), 3000);
+    }
+
+    // PIN Unlock
+    if (sessionStorage.getItem("mpal_admin_ok") === "1") {
+      document.getElementById("lockScreen").style.display = "none";
+    }
+    function checkPin() {
+      const entered = document.getElementById("pinInput").value.trim();
+      const actual = String(settings.adminPin || "2027");
+      if (entered === actual) {
+        sessionStorage.setItem("mpal_admin_ok", "1");
+        document.getElementById("lockScreen").style.display = "none";
+        showToast("Admin Panel Unlocked!");
+      } else {
+        showToast("❌ Galat PIN! Dobara try karein.");
+      }
+    }
+
+    function switchPane(name, btn) {
+      document.querySelectorAll(".pane").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("pane-" + name).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function getTeamStats(team) {
+      const list = Object.values(playersObj).filter(p => p.status === "SOLD" && p.teamId === team.id);
+      const spent = list.reduce((sum, p) => sum + Number(p.price || 0), 0);
+      const budget = Number(team.budget != null ? team.budget : settings.defaultPurse);
+      const remaining = Math.max(0, budget - spent);
+      return { list, spent, budget, remaining };
+    }
+
+    // Push Notification Sender via OneSignal REST API
+    async function sendPushNotification(title, message) {
+      const appId = (settings.oneSignalAppId || "").trim();
+      const restKey = (localStorage.getItem("mpal_os_rest_key") || "").trim();
+      if (!appId || !restKey) return { skipped: true };
+
+      const authHeader = restKey.startsWith("os_v2_") ? "Key " + restKey : "Basic " + restKey;
+      const appUrl = window.location.href.replace(/admin\.html.*$/i, "index.html");
+
+      async function trySegment(segmentName) {
+        const res = await fetch("https://api.onesignal.com/notifications", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json; charset=utf-8",
+            "Authorization": authHeader
+          },
+          body: JSON.stringify({
+            app_id: appId,
+            included_segments: [segmentName],
+            headings: { en: title },
+            contents: { en: message },
+            url: appUrl
+          })
+        });
+        return await res.json();
+      }
+
+      try {
+        let data = await trySegment("Total Subscriptions");
+        if (data.errors) {
+          data = await trySegment("Subscribed Users");
+        }
+        return data;
+      } catch (err) {
+        console.warn("OneSignal push error:", err);
+        return { error: err.message };
+      }
+    }
+
+    // Auction Actions
+    async function putOnBlock() {
+      const name = document.getElementById("pName").value.trim();
+      const role = document.getElementById("pRole").value;
+      const base = Number(document.getElementById("pPrice").value || 0);
+      if (!name) return showToast("Player ka naam likho pehle!");
+
+      await db.ref("liveBanner").set({
+        mode: "ON_BLOCK",
+        playerName: name,
+        role: role,
+        price: base || 0,
+        updatedAt: Date.now()
+      });
+      showToast("📣 Live screen updated: " + name + " On The Block!");
+    }
+
+    async function markSold() {
+      const name = document.getElementById("pName").value.trim();
+      const role = document.getElementById("pRole").value;
+      const teamId = document.getElementById("pTeam").value;
+      const price = Number(document.getElementById("pPrice").value);
+      const shouldNotify = document.getElementById("sendPushCheck").checked;
+
+      if (!name) return showToast("Player ka naam daalo!");
+      if (!teamId || !teamsObj[teamId]) return showToast("Buying Team select karo!");
+      if (isNaN(price) || price <= 0) return showToast("Sahi Bid Amount daalo!");
+
+      const team = teamsObj[teamId];
+      const st = getTeamStats(team);
+      if (price > st.remaining) {
+        return showToast(`❌ Purse kam hai! ${team.short || team.name} ke paas sirf ${fmtMoney(st.remaining)} bacha hai.`);
+      }
+
+      const ref = db.ref("players").push();
+      const ts = Date.now();
+      const entry = {
+        id: ref.key,
+        name: name,
+        role: role,
+        status: "SOLD",
+        teamId: team.id,
+        teamName: team.name,
+        price: price,
+        timestamp: ts
+      };
+
+      await ref.set(entry);
+      await db.ref("liveBanner").set({
+        mode: "SOLD",
+        playerName: name,
+        role: role,
+        teamId: team.id,
+        teamName: team.name,
+        teamColor: team.color || "#f5b942",
+        price: price,
+        updatedAt: ts
+      });
+
+      document.getElementById("pName").value = "";
+      document.getElementById("pPrice").value = "";
+
+      if (shouldNotify) {
+        const title = `🔨 SOLD! ${settings.leagueName || "MPAL 2027"}`;
+        const msg = `${name} (${role}) sold to ${team.name} for ${fmtMoney(price)}!`;
+        const pushRes = await sendPushNotification(title, msg);
+        if (pushRes && pushRes.skipped) {
+          showToast("✅ SOLD Updated Live! (Push ke liye Settings mein OneSignal add karein)");
+        } else if (pushRes && pushRes.id) {
+          showToast("✅ SOLD Updated + Push Notification Sent!");
+        } else {
+          showToast("✅ SOLD Updated Live! (Push check karein)");
+        }
+      } else {
+        showToast("✅ SOLD Updated Live!");
+      }
+    }
+
+    async function markUnsold() {
+      const name = document.getElementById("pName").value.trim();
+      const role = document.getElementById("pRole").value;
+      if (!name) return showToast("Player ka naam daalo!");
+
+      const ref = db.ref("players").push();
+      const ts = Date.now();
+      await ref.set({
+        id: ref.key,
+        name: name,
+        role: role,
+        status: "UNSOLD",
+        teamId: "",
+        teamName: "",
+        price: 0,
+        timestamp: ts
+      });
+      await db.ref("liveBanner").set({
+        mode: "UNSOLD",
+        playerName: name,
+        role: role,
+        price: 0,
+        updatedAt: ts
+      });
+
+      document.getElementById("pName").value = "";
+      document.getElementById("pPrice").value = "";
+      showToast("❌ Marked UNSOLD!");
+    }
+
+    async function setStandby() {
+      await db.ref("liveBanner").set({ mode: "STANDBY", updatedAt: Date.now() });
+      showToast("Banner set to Standby");
+    }
+
+    async function undoEntry(id, name) {
+      if (!confirm(`Delete "${name}"? Agar SOLD tha toh purse team ko refund ho jayega.`)) return;
+      await db.ref("players/" + id).remove();
+      showToast("↩️ Entry Deleted & Purse Refunded!");
+    }
+
+    // Teams Actions
+    async function addTeam() {
+      const name = document.getElementById("tName").value.trim();
+      const short = (document.getElementById("tShort").value.trim() || name.slice(0, 3)).toUpperCase();
+      const color = document.getElementById("tColor").value || "#f5b942";
+      const budgetInput = document.getElementById("tBudget").value;
+      const budget = budgetInput ? Number(budgetInput) : Number(settings.defaultPurse || 100);
+
+      if (!name) return showToast("Team ka naam likho!");
+      const ref = db.ref("teams").push();
+      await ref.set({ id: ref.key, name, short, color, budget });
+      document.getElementById("tName").value = "";
+      document.getElementById("tShort").value = "";
+      document.getElementById("tBudget").value = "";
+      showToast("🛡️ Team Added: " + name);
+    }
+
+    async function deleteTeam(id, name) {
+      if (!confirm(`Delete team "${name}"?`)) return;
+      await db.ref("teams/" + id).remove();
+      showToast("Team Deleted");
+    }
+
+    // Settings Actions
+    async function saveLeagueSettings() {
+      const updated = {
+        ...settings,
+        leagueName: document.getElementById("setLeagueName").value.trim() || "MPAL 2027",
+        currencyPrefix: document.getElementById("setPrefix").value.trim(),
+        currencySuffix: document.getElementById("setSuffix").value.trim(),
+        defaultPurse: Number(document.getElementById("setPurse").value || 100),
+        maxPlayers: Number(document.getElementById("setMaxPlayers").value || 15),
+        adminPin: document.getElementById("setPin").value.trim() || "2027"
+      };
+      await db.ref("settings").set(updated);
+      showToast("✅ League Settings Saved!");
+    }
+
+    async function saveNotificationSettings() {
+      const appId = document.getElementById("setOsAppId").value.trim();
+      const restKey = document.getElementById("setOsRestKey").value.trim();
+      await db.ref("settings/oneSignalAppId").set(appId);
+      if (restKey) {
+        localStorage.setItem("mpal_os_rest_key", restKey);
+      }
+      showToast("🔔 Notification Keys Saved!");
+    }
+
+    async function sendTestPush() {
+      const res = await sendPushNotification(
+        "🔔 Test Alert • " + (settings.leagueName || "MPAL 2027"),
+        "Auction notifications bilkul sahi kaam kar rahi hain!"
+      );
+      if (res && res.skipped) {
+        showToast("Pehle OneSignal App ID aur REST API Key save karo!");
+      } else if (res && res.id) {
+        showToast("✅ Test Notification Sent Successfully!");
+      } else {
+        showToast("❌ Push failed: " + JSON.stringify(res.errors || res.error || "Check keys"));
+      }
+    }
+
+    async function resetAllSales() {
+      if (!confirm("Kya aap sach mein SAARI player sales delete karna chahte hain?")) return;
+      await db.ref("players").remove();
+      await db.ref("liveBanner").set({ mode: "STANDBY", updatedAt: Date.now() });
+      showToast("🗑️ All Auction Sales Reset!");
+    }
+
+    // UI Sync Renderers
+    function syncUI() {
+      document.getElementById("unitLabel").textContent = (settings.currencyPrefix || "") + " " + (settings.currencySuffix || "");
+
+      // Team Select Dropdown
+      const sel = document.getElementById("pTeam");
+      const currentVal = sel.value;
+      const teams = Object.values(teamsObj);
+      if (!teams.length) {
+        sel.innerHTML = '<option value="">-- Teams tab mein jakar teams add karein --</option>';
+      } else {
+        sel.innerHTML = '<option value="">-- Select Team --</option>' + teams.map(t => {
+          const st = getTeamStats(t);
+          return `<option value="${esc(t.id)}">${esc(t.name)} (${esc(t.short)}) — Left: ${esc(fmtMoney(st.remaining))}</option>`;
+        }).join("");
+        if (teamsObj[currentVal]) sel.value = currentVal;
+      }
+
+      // Admin Teams List
+      const tList = document.getElementById("adminTeamsList");
+      if (!teams.length) {
+        tList.innerHTML = '<div style="text-align:center;color:var(--muted);padding:14px;font-size:13px;">Koi team add nahi hui hai.</div>';
+      } else {
+        tList.innerHTML = teams.map(t => {
+          const st = getTeamStats(t);
+          return `
+            <div class="list-item">
+              <div>
+                <div class="item-title"><span class="dot" style="background:${esc(t.color || '#f5b942')};"></span>${esc(t.name)} (${esc(t.short)})</div>
+                <div class="item-sub">Left: <strong style="color:var(--gold);">${esc(fmtMoney(st.remaining))}</strong> / ${esc(fmtMoney(st.budget))} • Players: ${st.list.length}</div>
+              </div>
+              <button class="btn btn-unsold btn-sm" onclick="deleteTeam('${esc(t.id)}','${esc(t.name)}')">Delete</button>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // Recent Sales History
+      const hList = document.getElementById("adminHistoryList");
+      const all = Object.values(playersObj).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+      document.getElementById("adminSaleCount").textContent = all.length + " entries";
+      if (!all.length) {
+        hList.innerHTML = '<div style="text-align:center;color:var(--muted);padding:16px;font-size:13px;">No auction entries yet.</div>';
+      } else {
+        hList.innerHTML = all.map(p => {
+          const sub = p.status === "SOLD"
+            ? `${esc(p.role)} • Sold to <strong>${esc((teamsObj[p.teamId] && teamsObj[p.teamId].name) || p.teamName)}</strong> for <strong style="color:var(--gold);">${esc(fmtMoney(p.price))}</strong>`
+            : `${esc(p.role)} • <span style="color:var(--red);">UNSOLD</span>`;
+          return `
+            <div class="list-item">
+              <div>
+                <div class="item-title">${esc(p.name)}</div>
+                <div class="item-sub">${sub}</div>
+              </div>
+              <button class="btn btn-unsold btn-sm" onclick="undoEntry('${esc(p.id)}','${esc(p.name)}')">Undo</button>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    function syncSettingsInputs() {
+      document.getElementById("setLeagueName").value = settings.leagueName || "MPAL 2027";
+      document.getElementById("setPrefix").value = settings.currencyPrefix ?? "₹";
+      document.getElementById("setSuffix").value = settings.currencySuffix ?? "Cr";
+      document.getElementById("setPurse").value = settings.defaultPurse ?? 100;
+      document.getElementById("setMaxPlayers").value = settings.maxPlayers ?? 15;
+      document.getElementById("setPin").value = settings.adminPin || "2027";
+      document.getElementById("setOsAppId").value = settings.oneSignalAppId || "";
+      document.getElementById("setOsRestKey").value = localStorage.getItem("mpal_os_rest_key") || "";
+    }
+
+    // Firebase Listeners
+    db.ref("settings").on("value", snap => {
+      if (snap.val()) {
+        settings = { ...settings, ...snap.val() };
+      }
+      syncSettingsInputs();
+      syncUI();
+    });
+    db.ref("teams").on("value", snap => {
+      teamsObj = snap.val() || {};
+      syncUI();
+    });
+    db.ref("players").on("value", snap => {
+      playersObj = snap.val() || {};
+      syncUI();
+    });
+  </script>
+</body>
+</html>
