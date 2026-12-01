@@ -304,6 +304,60 @@
       padding: 6px 14px 6px 8px; border-radius: 999px; font-size: 15px; font-weight: 600;
     }
 
+    /* Player Style Info & Live Auction Career Stats Grid */
+    .hero-style-info {
+      font-size: 12px; font-weight: 500; color: #cbd5e1;
+      margin: -4px 0 12px; letter-spacing: 0.2px;
+    }
+    .hero-stats-wrap {
+      margin: 12px auto 4px;
+      background: rgba(11, 15, 25, 0.58);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 14px;
+      padding: 10px 10px 11px;
+      animation: fadeIn 0.28s ease;
+    }
+    .hero-stats-wrap.sold-mode {
+      border-color: rgba(245, 185, 66, 0.22);
+      background: rgba(11, 15, 25, 0.42);
+      margin-top: 14px;
+    }
+    .hero-stats-title {
+      font-size: 10px; font-weight: 700; letter-spacing: 1px;
+      text-transform: uppercase; color: var(--blue);
+      margin-bottom: 8px; display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .hero-stats-wrap.sold-mode .hero-stats-title {
+      color: var(--muted);
+    }
+    .hero-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+    .hero-stats-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+    .hero-stats-grid.cols-1 { grid-template-columns: 1fr; max-width: 160px; margin: 0 auto; }
+    .h-stat-tile {
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 10px;
+      padding: 7px 5px;
+      text-align: center;
+    }
+    .h-stat-val {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 19px; font-weight: 700; color: #fff; line-height: 1.05;
+    }
+    .h-stat-val.gold { color: var(--gold); }
+    .h-stat-lbl {
+      font-size: 10px; font-weight: 600; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.4px; margin-top: 2px;
+    }
+    .feed-stats-mini {
+      font-size: 11px; color: #94a3b8; margin-top: 3px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
     /* Summary Stats Strip */
     .stats-strip {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px;
@@ -476,12 +530,17 @@
           <span class="hero-role" id="heroRole"></span>
           <span class="uncapped-badge" id="heroUncapped" style="display:none;">UNCAPPED</span>
         </div>
+        <div class="hero-style-info" id="heroStyleInfo" style="display:none;"></div>
         <div class="hero-price" id="heroPrice" style="display:none;"></div>
         <div id="heroTeamWrap" style="display:none;">
           <div class="hero-team-pill">
             <span id="heroTeamLogo"></span>
             <span id="heroTeamName"></span>
           </div>
+        </div>
+        <div class="hero-stats-wrap" id="heroStatsWrap" style="display:none;">
+          <div class="hero-stats-title" id="heroStatsTitle">📊 PLAYER CAREER STATS</div>
+          <div class="hero-stats-grid" id="heroStatsGrid"></div>
         </div>
       </div>
 
@@ -933,6 +992,41 @@
       if (liveBanner.mode === "SOLD") playSoldChime();
     }
 
+    function buildStatsItems(stats, role) {
+      if (!stats || typeof stats !== "object") return [];
+      const items = [];
+      const r = String(role || "BAT").toUpperCase();
+      const add = (label, val, isGold = false) => {
+        const v = String(val ?? "").trim();
+        if (v !== "") items.push({ label, val: v, isGold });
+      };
+      add("Matches", stats.matches, true);
+      if (r === "BOWL") {
+        add("Wickets", stats.wkts, true);
+        add("Economy", stats.srEcon);
+        add("Avg", stats.avg);
+        add("Best", stats.best);
+        add("Runs", stats.runs);
+      } else {
+        add("Runs", stats.runs, true);
+        add("Avg", stats.avg);
+        add(r === "AR" ? "SR / Econ" : "Strike Rate", stats.srEcon);
+        add("Wickets", stats.wkts);
+        add(r === "AR" ? "HS / Best" : "High Score", stats.best);
+      }
+      return items;
+    }
+
+    function formatMiniStatsLine(stats) {
+      if (!stats || typeof stats !== "object") return "";
+      const parts = [];
+      if (String(stats.matches ?? "").trim()) parts.push(esc(stats.matches) + " Mat");
+      if (String(stats.runs ?? "").trim()) parts.push(esc(stats.runs) + " Runs");
+      if (String(stats.wkts ?? "").trim()) parts.push(esc(stats.wkts) + " Wkts");
+      if (String(stats.srEcon ?? "").trim()) parts.push("SR/Ec " + esc(stats.srEcon));
+      return parts.join(" • ");
+    }
+
     let lastAnimatedKey = "";
 
     function renderHero() {
@@ -945,10 +1039,14 @@
       const tagsWrap = document.getElementById("heroTags");
       const roleEl = document.getElementById("heroRole");
       const uncapEl = document.getElementById("heroUncapped");
+      const styleEl = document.getElementById("heroStyleInfo");
       const priceEl = document.getElementById("heroPrice");
       const teamWrap = document.getElementById("heroTeamWrap");
       const teamLogoEl = document.getElementById("heroTeamLogo");
       const teamName = document.getElementById("heroTeamName");
+      const statsWrap = document.getElementById("heroStatsWrap");
+      const statsTitle = document.getElementById("heroStatsTitle");
+      const statsGrid = document.getElementById("heroStatsGrid");
 
       if (!liveBanner || !liveBanner.mode || liveBanner.mode === "STANDBY") {
         badge.className = "status-badge status-STANDBY";
@@ -958,8 +1056,10 @@
         stampEl.className = "photo-stamp";
         playerEl.textContent = "Waiting for Next Player...";
         tagsWrap.style.display = "none";
+        styleEl.style.display = "none";
         priceEl.style.display = "none";
         teamWrap.style.display = "none";
+        statsWrap.style.display = "none";
         return;
       }
 
@@ -1002,6 +1102,14 @@
         tagsWrap.style.display = "none";
       }
 
+      const pStyle = String((liveBanner.stats && liveBanner.stats.style) || liveBanner.style || "").trim();
+      if (pStyle) {
+        styleEl.textContent = pStyle;
+        styleEl.style.display = "block";
+      } else {
+        styleEl.style.display = "none";
+      }
+
       if (mode === "SOLD") {
         priceEl.textContent = fmtMoney(liveBanner.price);
         priceEl.style.display = "block";
@@ -1015,6 +1123,26 @@
       } else {
         priceEl.style.display = "none";
         teamWrap.style.display = "none";
+      }
+
+      // Render Career Stats Card (prominent during ON_BLOCK, stays cleanly visible on SOLD/UNSOLD too)
+      const statItems = buildStatsItems(liveBanner.stats, liveBanner.role);
+      if (statItems.length > 0) {
+        statsWrap.style.display = "block";
+        statsWrap.classList.toggle("sold-mode", mode !== "ON_BLOCK");
+        const formatTag = liveBanner.stats && liveBanner.stats.format ? ` (${liveBanner.stats.format})` : "";
+        statsTitle.textContent = mode === "ON_BLOCK"
+          ? `📊 LIVE AUCTION PROFILE${formatTag}`
+          : `📊 CAREER STATS${formatTag}`;
+        statsGrid.className = "hero-stats-grid" + (statItems.length === 1 ? " cols-1" : statItems.length === 2 ? " cols-2" : "");
+        statsGrid.innerHTML = statItems.map(it => `
+          <div class="h-stat-tile">
+            <div class="h-stat-val${it.isGold ? " gold" : ""}">${esc(it.val)}</div>
+            <div class="h-stat-lbl">${esc(it.label)}</div>
+          </div>
+        `).join("");
+      } else {
+        statsWrap.style.display = "none";
       }
 
       // Trigger SOLD / UNSOLD animation cleanly once per update
@@ -1084,6 +1212,7 @@
                 ${uncapTag}
                 ${teamMeta}
               </div>
+              ${formatMiniStatsLine(p.stats) ? `<div class="feed-stats-mini">${formatMiniStatsLine(p.stats)}</div>` : ""}
             </div>
           </div>
           <div class="feed-right">${rightHtml}</div>

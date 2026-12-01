@@ -87,6 +87,26 @@
     input:focus, select:focus { border-color: var(--gold); }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .row-3 { display: grid; grid-template-columns: 2fr 1fr 64px; gap: 10px; }
+    .stats-card-box {
+      background: rgba(56, 189, 248, 0.05);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 13px;
+      padding: 12px;
+      margin-bottom: 13px;
+    }
+    .stats-box-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px; gap: 8px;
+    }
+    .stats-box-title {
+      font-size: 12px; font-weight: 700; color: var(--blue); letter-spacing: 0.3px;
+    }
+    .stats-grid-3 {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    }
+    .stats-grid-3 .form-group { margin-bottom: 8px; }
+    .stats-grid-3 input { padding: 8px 9px; font-size: 13px; text-align: center; }
+    .stats-grid-3 label { font-size: 11px; margin-bottom: 3px; }
 
     /* Photo & Logo Preview Box */
     .media-preview-box {
@@ -239,15 +259,61 @@
           </div>
           <div class="media-controls">
             <div class="mini-btn-row" id="cappedPhotoBtns">
-              <button type="button" class="btn btn-block btn-sm" id="btnAutoFetch" onclick="autoFetchPlayerPhoto()">🔍 Auto Photo</button>
+              <button type="button" class="btn btn-block btn-sm" id="btnAutoFetch" onclick="autoFetchPlayerPhoto()">🔍 Auto Photo + Stats</button>
               <button type="button" class="btn btn-muted btn-sm" onclick="document.getElementById('pPhotoFile').click()">📁 Gallery</button>
               <button type="button" class="btn btn-muted btn-sm" onclick="clearPlayerPhoto()">🎨 Cartoon</button>
               <input type="file" id="pPhotoFile" accept="image/*" style="display:none;" onchange="handlePlayerFileSelect(event)" />
             </div>
             <input type="text" id="pPhotoUrl" placeholder="Auto Photo dabao ya image link paste karo..." oninput="updatePlayerPreview()" style="padding:7px 10px;font-size:12px;" />
-            <div class="hint" id="pPhotoHint" style="margin-top:0;">Famous cricketer ka naam likh kar <strong>Auto Photo</strong> dabao — photo khud aa jayegi!</div>
+            <div class="hint" id="pPhotoHint" style="margin-top:0;">Famous cricketer ka naam likh kar <strong>Auto Photo + Stats</strong> dabao — photo aur career stats dono khud aa jayenge!</div>
           </div>
         </div>
+
+        <!-- Player Stats (Visible on Live App while On Block until Sold) -->
+        <div class="stats-card-box">
+          <div class="stats-box-head">
+            <span class="stats-box-title">📊 Player Career Stats (Live App par dikhega)</span>
+            <button type="button" class="btn btn-muted btn-sm" onclick="clearPlayerStats()" style="padding:4px 9px;font-size:11px;">Clear</button>
+          </div>
+          <div class="stats-grid-3">
+            <div class="form-group">
+              <label>Matches</label>
+              <input type="text" id="stMatches" placeholder="e.g. 252" />
+            </div>
+            <div class="form-group">
+              <label>Runs</label>
+              <input type="text" id="stRuns" placeholder="e.g. 8004" />
+            </div>
+            <div class="form-group">
+              <label>Wickets</label>
+              <input type="text" id="stWkts" placeholder="e.g. 165" />
+            </div>
+            <div class="form-group">
+              <label>Avg</label>
+              <input type="text" id="stAvg" placeholder="e.g. 38.6" />
+            </div>
+            <div class="form-group">
+              <label id="stSrEconLbl">SR / Econ</label>
+              <input type="text" id="stSrEcon" placeholder="e.g. 131.9" />
+            </div>
+            <div class="form-group">
+              <label>HS / Best</label>
+              <input type="text" id="stBest" placeholder="113* / 5/10" />
+            </div>
+          </div>
+          <div class="row-2" style="margin-top:2px;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label style="font-size:11px;margin-bottom:3px;">Style / Info (Optional)</label>
+              <input type="text" id="stStyle" placeholder="e.g. Right-hand Bat • India" style="padding:8px 10px;font-size:12px;" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label style="font-size:11px;margin-bottom:3px;">Format Tag (Optional)</label>
+              <input type="text" id="stFormat" placeholder="e.g. T20 / IPL" style="padding:8px 10px;font-size:12px;" />
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-block" onclick="putOnBlock()" style="margin-bottom:13px;">📣 BRING ON AUCTION (LIVE STATS SHOW)</button>
 
         <div class="form-group">
           <label>Select Buying Team</label>
@@ -269,7 +335,7 @@
         <button class="btn btn-sold" onclick="markSold()">🔨 MARK SOLD &amp; UPDATE LIVE</button>
 
         <div class="btn-grid">
-          <button class="btn btn-block" onclick="putOnBlock()">📣 On The Block</button>
+          <button class="btn btn-block" onclick="putOnBlock()">🔄 Update Live Bid</button>
           <button class="btn btn-unsold" onclick="markUnsold()">❌ Mark Unsold</button>
         </div>
       </div>
@@ -642,6 +708,8 @@
       img.onerror = () => { img.onerror = null; img.src = fallback; };
       img.src = photo || fallback;
       document.getElementById("pPreviewWrap").style.borderColor = currentPlayerType === "UNCAPPED" ? "#a855f7" : teamColor;
+      const lbl = document.getElementById("stSrEconLbl");
+      if (lbl) lbl.textContent = role === "BOWL" ? "Economy" : role === "AR" ? "SR / Econ" : "Strike Rate";
     }
 
     function clearPlayerPhoto() {
@@ -664,7 +732,102 @@
       e.target.value = "";
     }
 
-    // Auto-fetch famous cricketer photo via Wikipedia API (CORS-friendly, free, no API key needed)
+    function getPlayerStatsForm() {
+      const stats = {
+        matches: document.getElementById("stMatches").value.trim(),
+        runs: document.getElementById("stRuns").value.trim(),
+        wkts: document.getElementById("stWkts").value.trim(),
+        avg: document.getElementById("stAvg").value.trim(),
+        srEcon: document.getElementById("stSrEcon").value.trim(),
+        best: document.getElementById("stBest").value.trim(),
+        style: document.getElementById("stStyle").value.trim(),
+        format: document.getElementById("stFormat").value.trim()
+      };
+      const hasAny = Object.values(stats).some(v => v !== "");
+      return hasAny ? stats : null;
+    }
+
+    function clearPlayerStats() {
+      ["stMatches", "stRuns", "stWkts", "stAvg", "stSrEcon", "stBest", "stStyle", "stFormat"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
+    }
+
+    function cleanWikiVal(raw) {
+      if (!raw) return "";
+      let s = String(raw);
+      s = s.replace(/<ref[^>]*>[\s\S]*?<\/ref>/gi, "");
+      s = s.replace(/<ref[^>]*\/>/gi, "");
+      s = s.replace(/<!--[\s\S]*?-->/g, "");
+      s = s.replace(/\{\{[^}]*\}\}/g, "");
+      s = s.replace(/\[\[(?:[^|\]]*\|)?([^\]]+)\]\]/g, "$1");
+      s = s.replace(/<[^>]+>/g, " ");
+      s = s.replace(/&nbsp;/gi, " ");
+      s = s.replace(/\s+/g, " ").trim();
+      if (s === "-" || s === "–" || s === "—" || s.toLowerCase() === "n/a") return "";
+      return s;
+    }
+
+    function parseCricketerInfobox(wikitext) {
+      if (!wikitext) return null;
+      const getField = (key) => {
+        const re = new RegExp("(?:^|\\n)\\s*\\|\\s*" + key + "\\s*=([^\\n]*)", "i");
+        const m = wikitext.match(re);
+        return m ? cleanWikiVal(m[1]) : "";
+      };
+
+      // Check columns 1..4 for T20 / IPL / T20I / ODI
+      const cols = [];
+      for (let i = 1; i <= 4; i++) {
+        const label = getField("column" + i);
+        const matches = getField("matches" + i);
+        if (label || matches) {
+          cols.push({
+            idx: i,
+            label: label.toUpperCase(),
+            matches: matches.replace(/,/g, ""),
+            runs: getField("runs" + i).replace(/,/g, ""),
+            batAvg: getField("bat avg" + i),
+            topScore: getField("top score" + i),
+            wkts: getField("wickets" + i).replace(/,/g, ""),
+            bowlAvg: getField("bowl avg" + i),
+            bestBowl: getField("best bowling" + i)
+          });
+        }
+      }
+      if (!cols.length) return null;
+
+      // Priority: T20 > IPL > T20I > ODI > first available
+      const pick =
+        cols.find(c => c.label === "T20" || c.label === "TWENTY20") ||
+        cols.find(c => c.label.includes("IPL")) ||
+        cols.find(c => c.label === "T20I" || c.label.includes("T20")) ||
+        cols.find(c => c.label === "ODI") ||
+        cols[0];
+
+      const batting = getField("batting");
+      const bowling = getField("bowling");
+      const country = getField("country");
+      const roleVal = document.getElementById("pRole").value;
+
+      const styleParts = [];
+      if (batting) styleParts.push(batting);
+      else if (bowling) styleParts.push(bowling);
+      if (country) styleParts.push(country);
+
+      return {
+        format: pick.label || "T20",
+        matches: pick.matches || "",
+        runs: pick.runs || "",
+        wkts: pick.wkts || "",
+        avg: roleVal === "BOWL" ? (pick.bowlAvg || pick.batAvg || "") : (pick.batAvg || pick.bowlAvg || ""),
+        best: roleVal === "BOWL" ? (pick.bestBowl || pick.topScore || "") : (pick.topScore || pick.bestBowl || ""),
+        style: styleParts.join(" • ")
+      };
+    }
+
+    // Auto-fetch famous cricketer photo AND T20/T20I career stats via Wikipedia API
     async function autoFetchPlayerPhoto() {
       const rawName = document.getElementById("pName").value.trim();
       if (!rawName) return showToast("Pehle Player ka naam likho!");
@@ -678,26 +841,63 @@
         const data = await res.json();
         const pages = data && data.query && data.query.pages ? Object.values(data.query.pages) : [];
         pages.sort((a, b) => (a.index || 99) - (b.index || 99));
-        for (const p of pages) {
-          if (p.thumbnail && p.thumbnail.source) return p.thumbnail.source;
+        return pages[0] || null;
+      }
+
+      async function fetchStatsForTitle(title) {
+        try {
+          const url = "https://en.wikipedia.org/w/api.php?action=query&origin=*&format=json&prop=revisions&rvprop=content&rvslots=main&rvsection=0&titles=" + encodeURIComponent(title);
+          const res = await fetch(url);
+          const data = await res.json();
+          const pages = data && data.query && data.query.pages ? Object.values(data.query.pages) : [];
+          const rev = pages[0] && pages[0].revisions && pages[0].revisions[0];
+          const text = (rev && rev.slots && rev.slots.main && rev.slots.main["*"]) || (rev && rev["*"]) || "";
+          return parseCricketerInfobox(text);
+        } catch (e) {
+          return null;
         }
-        return null;
       }
 
       try {
-        let imgUrl = await queryWiki(rawName + " cricketer");
-        if (!imgUrl) imgUrl = await queryWiki(rawName);
-        if (imgUrl) {
-          document.getElementById("pPhotoUrl").value = imgUrl;
+        let page = await queryWiki(rawName + " cricketer");
+        if (!page) page = await queryWiki(rawName);
+
+        let gotPhoto = false;
+        let gotStats = false;
+
+        if (page && page.thumbnail && page.thumbnail.source) {
+          document.getElementById("pPhotoUrl").value = page.thumbnail.source;
           setPlayerType("CAPPED");
-          showToast("📸 Photo mil gayi!");
+          gotPhoto = true;
+        }
+
+        if (page && page.title) {
+          const parsed = await fetchStatsForTitle(page.title);
+          if (parsed && (parsed.matches || parsed.runs || parsed.wkts)) {
+            document.getElementById("stMatches").value = parsed.matches;
+            document.getElementById("stRuns").value = parsed.runs;
+            document.getElementById("stWkts").value = parsed.wkts;
+            document.getElementById("stAvg").value = parsed.avg;
+            document.getElementById("stBest").value = parsed.best;
+            document.getElementById("stFormat").value = parsed.format;
+            if (parsed.style) document.getElementById("stStyle").value = parsed.style;
+            gotStats = true;
+          }
+        }
+
+        if (gotPhoto && gotStats) {
+          showToast("📸 Photo + Career Stats dono mil gaye!");
+        } else if (gotPhoto) {
+          showToast("📸 Photo mil gayi! Stats manual bhar sakte ho.");
+        } else if (gotStats) {
+          showToast("📊 Stats mil gaye! Photo Gallery se laga lo ya Cartoon use karo.");
         } else {
-          showToast("Photo nahi mili — Gallery se laga lo ya Uncapped Cartoon use karo.");
+          showToast("Data nahi mila — manual stats bharo ya Uncapped Cartoon use karo.");
         }
       } catch (err) {
-        showToast("Internet check karo ya Gallery se photo select karo.");
+        showToast("Internet check karo ya manual details daalo.");
       } finally {
-        btn.textContent = "🔍 Auto Photo";
+        btn.textContent = "🔍 Auto Photo + Stats";
         btn.disabled = false;
       }
     }
@@ -811,6 +1011,7 @@
       const role = document.getElementById("pRole").value;
       const base = Number(document.getElementById("pPrice").value || 0);
       const photo = currentPlayerType === "CAPPED" ? document.getElementById("pPhotoUrl").value.trim() : "";
+      const stats = getPlayerStatsForm();
       if (!name) return showToast("Player ka naam likho pehle!");
 
       await db.ref("liveBanner").set({
@@ -819,10 +1020,11 @@
         role: role,
         playerType: currentPlayerType,
         photo: photo,
+        stats: stats,
         price: base || 0,
         updatedAt: Date.now()
       });
-      showToast("📣 Live screen updated: " + name + " On The Block!");
+      showToast("📣 Live screen par " + name + " + Stats dikh rahe hain!");
     }
 
     async function markSold() {
@@ -831,6 +1033,7 @@
       const teamId = document.getElementById("pTeam").value;
       const price = Number(document.getElementById("pPrice").value);
       const photo = currentPlayerType === "CAPPED" ? document.getElementById("pPhotoUrl").value.trim() : "";
+      const stats = getPlayerStatsForm();
       const shouldNotify = document.getElementById("sendPushCheck").checked;
 
       if (!name) return showToast("Player ka naam daalo!");
@@ -851,6 +1054,7 @@
         role: role,
         playerType: currentPlayerType,
         photo: photo,
+        stats: stats,
         status: "SOLD",
         teamId: team.id,
         teamName: team.name,
@@ -865,6 +1069,7 @@
         role: role,
         playerType: currentPlayerType,
         photo: photo,
+        stats: stats,
         teamId: team.id,
         teamName: team.name,
         teamColor: team.color || "#f5b942",
@@ -876,6 +1081,7 @@
       document.getElementById("pName").value = "";
       document.getElementById("pPrice").value = "";
       document.getElementById("pPhotoUrl").value = "";
+      clearPlayerStats();
       updatePlayerPreview();
 
       if (shouldNotify) {
@@ -898,6 +1104,7 @@
       const name = document.getElementById("pName").value.trim();
       const role = document.getElementById("pRole").value;
       const photo = currentPlayerType === "CAPPED" ? document.getElementById("pPhotoUrl").value.trim() : "";
+      const stats = getPlayerStatsForm();
       if (!name) return showToast("Player ka naam daalo!");
 
       const ref = db.ref("players").push();
@@ -908,6 +1115,7 @@
         role: role,
         playerType: currentPlayerType,
         photo: photo,
+        stats: stats,
         status: "UNSOLD",
         teamId: "",
         teamName: "",
@@ -920,6 +1128,7 @@
         role: role,
         playerType: currentPlayerType,
         photo: photo,
+        stats: stats,
         price: 0,
         updatedAt: ts
       });
@@ -927,6 +1136,7 @@
       document.getElementById("pName").value = "";
       document.getElementById("pPrice").value = "";
       document.getElementById("pPhotoUrl").value = "";
+      clearPlayerStats();
       updatePlayerPreview();
       showToast("❌ Marked UNSOLD!");
     }
