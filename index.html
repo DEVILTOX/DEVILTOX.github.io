@@ -603,6 +603,37 @@
     .nav-btn .nav-ico .ico { width: 24px; height: 24px; vertical-align: 0; }
     .nav-btn.active { color: var(--gold-bright); background: rgba(245, 185, 66, 0.1); }
 
+    /* Results Ticker (above bottom nav) */
+    .result-ticker {
+      position: fixed; left: 0; right: 0; bottom: var(--nav-h, 70px); z-index: 59;
+      display: none; align-items: stretch; height: 36px; overflow: hidden;
+      background: rgba(7, 11, 20, 0.94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid rgba(245, 185, 66, 0.35);
+    }
+    body.has-ticker .result-ticker { display: flex; }
+    body.has-ticker { padding-bottom: 134px; }
+    .tk-label {
+      flex: none; display: flex; align-items: center; gap: 6px; padding: 0 12px 0 10px; z-index: 2;
+      font-family: 'Rajdhani', sans-serif; font-size: 13px; font-weight: 800; letter-spacing: 1px; color: #1e1402;
+      background: linear-gradient(135deg, #fde047, #f5b942);
+      clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 100%, 0 100%); padding-right: 18px;
+    }
+    .tk-label .ico { filter: none; }
+    .tk-view { flex: 1; overflow: hidden; display: flex; align-items: center; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 18px); mask-image: linear-gradient(90deg, transparent 0, #000 18px); }
+    .tk-track { display: inline-flex; white-space: nowrap; animation: tkScroll var(--tk-dur, 30s) linear infinite; will-change: transform; }
+    .tk-track:active { animation-play-state: paused; }
+    @keyframes tkScroll { to { transform: translateX(-50%); } }
+    .tk-item { display: inline-flex; align-items: center; gap: 6px; padding-right: 34px; font-size: 13px; font-weight: 600; color: #cbd5e1; }
+    .tk-item b { color: #fff; font-weight: 700; }
+    .tk-price { font-family: 'Rajdhani', sans-serif; font-size: 15px; font-weight: 800; color: var(--gold-bright); }
+    .tk-item.rtm .tk-price { color: #e9d5ff; }
+    .tk-item.unsold { color: #fca5a5; }
+    .tk-tag { font-size: 10px; font-weight: 800; letter-spacing: 0.6px; padding: 1px 6px; border-radius: 4px; }
+    .tk-tag.sold { color: #6ee7b7; background: rgba(16,185,129,0.18); border: 1px solid rgba(52,211,153,0.45); }
+    .tk-tag.rtm { color: #fef08a; background: rgba(147,51,234,0.35); border: 1px solid rgba(216,180,254,0.55); }
+    .tk-tag.unsold { color: #fecaca; background: rgba(239,68,68,0.2); border: 1px solid rgba(239,68,68,0.45); }
+    @media (prefers-reduced-motion: reduce) { .tk-track { animation: none; } .tk-view { overflow-x: auto; } }
+
     /* Modal */
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 100;
@@ -777,6 +808,11 @@
   </div>
 
   <!-- Bottom Navigation -->
+  <div class="result-ticker" id="resultTicker" aria-live="polite">
+    <div class="tk-label"><svg class="ico" aria-hidden="true"><use href="#i-gavel"/></svg>RESULTS</div>
+    <div class="tk-view"><div class="tk-track" id="tkTrack"></div></div>
+  </div>
+
   <nav class="bottom-nav">
     <button class="nav-btn active" onclick="switchTab('live', this)">
       <span class="nav-ico"><svg class="ico" aria-hidden="true"><use href="#i-gavel"/></svg></span><span>Live</span>
@@ -1304,8 +1340,37 @@
       lastBannerUpdatedAt = liveBanner.updatedAt || 0;
     }
 
+    function renderTicker(all) {
+      const tk = document.getElementById("tkTrack");
+      const recent = all.slice(0, 8);
+      document.body.classList.toggle("has-ticker", recent.length > 0);
+      const nav = document.querySelector(".bottom-nav");
+      if (nav) document.documentElement.style.setProperty("--nav-h", nav.offsetHeight + "px");
+      if (!recent.length) { tk.innerHTML = ""; return; }
+      const one = recent.map(p => {
+        const t = teamsObj[p.teamId];
+        const tn = esc((t && (t.short || t.name)) || p.teamName || "Team");
+        const col = esc((t && t.color) || "#f5b942");
+        const nm = esc(p.name || "Player");
+        if (p.status === "SOLD" && p.viaRtm === true) {
+          return `<span class="tk-item rtm">${ICO_CARD}<span class="tk-tag rtm">RTM</span><b>${nm}</b> retained by <b style="color:${col}">${tn}</b> for <span class="tk-price">${esc(fmtMoney(p.price))}</span></span>`;
+        }
+        if (p.status === "SOLD") {
+          return `<span class="tk-item"><span class="tk-tag sold">SOLD</span><b>${nm}</b> to <b style="color:${col}">${tn}</b> for <span class="tk-price">${esc(fmtMoney(p.price))}</span></span>`;
+        }
+        return `<span class="tk-item unsold"><span class="tk-tag unsold">UNSOLD</span><b>${nm}</b> went unsold</span>`;
+      }).join("");
+      const key = one;
+      if (tk.dataset.key === key) return;
+      tk.dataset.key = key;
+      tk.innerHTML = one + one;
+      tk.style.setProperty("--tk-dur", Math.max(14, Math.round(one.replace(/<[^>]*>/g, "").length * 0.22)) + "s");
+    }
+    window.addEventListener("resize", () => { const n = document.querySelector(".bottom-nav"); if (n) document.documentElement.style.setProperty("--nav-h", n.offsetHeight + "px"); });
+
     function renderStatsAndFeed() {
       const all = Object.values(playersObj).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+      renderTicker(all);
       const soldCount = all.filter(p => p.status === "SOLD").length;
       const rtmCount = all.filter(p => p.status === "SOLD" && p.viaRtm === true).length;
       const unsoldCount = all.filter(p => p.status === "UNSOLD").length;
