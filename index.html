@@ -717,6 +717,133 @@
     }
     .toast.rtm-toast { background: linear-gradient(135deg, #9333ea, #d97706); color: #fff; }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ===================== PREMIUM BROADCAST LAYER ===================== */
+    body {
+      background-image:
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .055 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+        radial-gradient(ellipse 62% 36% at 12% -6%, rgba(255, 236, 190, 0.22), transparent 70%),
+        radial-gradient(ellipse 62% 36% at 88% -6%, rgba(190, 210, 255, 0.15), transparent 70%),
+        radial-gradient(ellipse 95% 46% at 50% 112%, rgba(14, 100, 62, 0.34), transparent 70%),
+        radial-gradient(circle at 90% 32%, rgba(168, 85, 247, 0.12), transparent 42%),
+        linear-gradient(rgba(255,255,255,0.016) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.016) 1px, transparent 1px);
+      background-size: 160px 160px, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 34px 34px, 34px 34px;
+    }
+    .topbar {
+      background: linear-gradient(180deg, rgba(24, 33, 56, 0.94), rgba(7, 11, 20, 0.92));
+      border-bottom: 1px solid rgba(245, 185, 66, 0.4);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 10px 28px rgba(0,0,0,0.55), 0 1px 0 rgba(245,185,66,0.2);
+    }
+    .brand-logo {
+      border: 2px solid #fff3b8;
+      box-shadow: 0 0 0 2px #0b1020, 0 0 0 4px #d9a519, 0 0 20px rgba(245,185,66,0.5), inset 0 2px 6px rgba(0,0,0,0.5);
+    }
+    .icon-btn {
+      background: linear-gradient(180deg, rgba(44,58,96,0.9), rgba(18,26,48,0.95));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 4px 10px rgba(0,0,0,0.4);
+    }
+
+    .hero-card {
+      background:
+        linear-gradient(#f5d77a,#f5d77a) left 12px top 12px / 20px 2px no-repeat,
+        linear-gradient(#f5d77a,#f5d77a) left 12px top 12px / 2px 20px no-repeat,
+        linear-gradient(#f5d77a,#f5d77a) right 12px top 12px / 20px 2px no-repeat,
+        linear-gradient(#f5d77a,#f5d77a) right 12px top 12px / 2px 20px no-repeat,
+        linear-gradient(#f5d77a,#f5d77a) left 12px bottom 12px / 20px 2px no-repeat,
+        linear-gradient(#f5d77a,#f5d77a) left 12px bottom 12px / 2px 20px no-repeat,
+        linear-gradient(#f5d77a,#f5d77a) right 12px bottom 12px / 20px 2px no-repeat,
+        linear-gradient(#f5d77a,#f5d77a) right 12px bottom 12px / 2px 20px no-repeat,
+        radial-gradient(ellipse 70% 55% at 50% 0%, var(--hero-glow, rgba(245,185,66,0.24)), transparent 70%),
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.025) 0 2px, transparent 2px 4px),
+        linear-gradient(160deg, rgba(30, 42, 74, 0.97) 0%, rgba(9, 14, 28, 0.99) 100%);
+      border: 1.5px solid rgba(245, 185, 66, 0.5);
+      border-radius: 26px; padding: 30px 18px 26px;
+      box-shadow: 0 0 0 1px rgba(0,0,0,0.7), 0 0 0 3px rgba(245,185,66,0.12), 0 24px 54px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.18), inset 0 -30px 50px rgba(0,0,0,0.35);
+    }
+    .hero-card::after {
+      content: ""; position: absolute; left: 50%; top: -20px; width: 78%; height: 62%; transform: translateX(-50%);
+      background: radial-gradient(ellipse at 50% 0%, rgba(255,246,214,0.20), transparent 70%);
+      clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%); pointer-events: none;
+    }
+    .hero-avatar-stage::before {
+      content: ""; position: absolute; z-index: 2; width: 134px; height: 134px; border-radius: 50%;
+      background: conic-gradient(from 20deg, #fff3b8, #b07a0a, #f5d77a, #6b4a05, #fff3b8, #d9a519, #fff3b8);
+      -webkit-mask: radial-gradient(circle, transparent 59px, #000 60px); mask: radial-gradient(circle, transparent 59px, #000 60px);
+      box-shadow: 0 0 22px rgba(245,185,66,0.35);
+    }
+    .hero-avatar-stage.is-on-block::before, .hero-avatar-stage.is-rtm-pending::before { animation: rtmxSpin 6s linear infinite; }
+    .hero-avatar-wrap { border-width: 3px; box-shadow: 0 14px 34px rgba(0,0,0,0.7), inset 0 0 18px rgba(0,0,0,0.5); }
+    .hero-player { font-size: 36px; letter-spacing: 0.8px; text-transform: uppercase; text-shadow: 0 2px 0 rgba(0,0,0,0.5), 0 6px 18px rgba(0,0,0,0.55); }
+    .hero-price { font-size: 48px; letter-spacing: 1px; -webkit-text-stroke: 0.6px rgba(120, 53, 15, 0.55); filter: drop-shadow(0 2px 0 rgba(90,40,5,0.8)) drop-shadow(0 6px 16px rgba(245,185,66,0.35)); }
+    .hero-team-pill {
+      background: linear-gradient(180deg, rgba(255,255,255,0.16), rgba(255,255,255,0.04) 55%, rgba(0,0,0,0.2));
+      border: 1px solid rgba(255,255,255,0.22);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), inset 0 -8px 14px rgba(0,0,0,0.28), 0 12px 24px rgba(0,0,0,0.55);
+    }
+    .status-badge { box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 6px 16px rgba(0,0,0,0.4); }
+
+    .stat-box {
+      background: linear-gradient(180deg, rgba(36, 49, 82, 0.92), rgba(11, 17, 32, 0.96));
+      border: 1px solid rgba(255,255,255,0.11);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), inset 0 -12px 18px rgba(0,0,0,0.35), 0 10px 20px rgba(0,0,0,0.45);
+    }
+    .stat-box::before { content: ""; position: absolute; inset: 0 0 55% 0; background: linear-gradient(180deg, rgba(255,255,255,0.09), transparent); pointer-events: none; }
+    .stat-num { font-size: 27px; text-shadow: 0 0 16px currentColor, 0 2px 0 rgba(0,0,0,0.5); }
+    .sec-title { text-shadow: 0 2px 8px rgba(0,0,0,0.5); }
+
+    .feed-item {
+      background: linear-gradient(100deg, color-mix(in srgb, var(--row-accent, #f5b942) 17%, transparent), rgba(14, 21, 38, 0.94) 42%);
+      border: 1px solid rgba(255,255,255,0.1);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 10px 22px rgba(0,0,0,0.4);
+    }
+    .feed-item.is-rtm { background: linear-gradient(100deg, rgba(124,58,237,0.32), rgba(14,21,38,0.94) 45%); }
+    .feed-item::after { content: ""; position: absolute; inset: 0 0 60% 0; background: linear-gradient(180deg, rgba(255,255,255,0.06), transparent); pointer-events: none; }
+    .price-tag { font-size: 23px; background: linear-gradient(180deg, #fff5cc, #f5b942 55%, #b45309); -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 1px 0 rgba(90,40,5,0.8)); }
+    .player-avatar { border: 2px solid #f5d77a; box-shadow: 0 0 0 2px rgba(0,0,0,0.6), 0 6px 14px rgba(0,0,0,0.5); }
+
+    .team-card {
+      background:
+        linear-gradient(115deg, transparent 38%, rgba(255,255,255,0.06) 46%, transparent 54%),
+        radial-gradient(circle at 100% 0%, var(--team-tint, rgba(245,185,66,0.2)), transparent 60%),
+        linear-gradient(170deg, rgba(30,42,72,0.95), rgba(10,15,30,0.98));
+      border: 1px solid rgba(255,255,255,0.12);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.15), 0 14px 30px rgba(0,0,0,0.5);
+    }
+    .team-accent-bar { height: 5px; filter: drop-shadow(0 0 8px rgba(255,255,255,0.45)); }
+    .progress-track { height: 10px; background: rgba(0,0,0,0.5); box-shadow: inset 0 2px 5px rgba(0,0,0,0.7), 0 1px 0 rgba(255,255,255,0.08); position: relative; }
+    .progress-track::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 9px, rgba(0,0,0,0.55) 9px 10px); }
+    .progress-fill { position: relative; }
+    .progress-fill::after { content: ""; position: absolute; inset: 0 0 50% 0; background: rgba(255,255,255,0.35); border-radius: 99px; }
+
+    .pill { background: linear-gradient(180deg, rgba(44,58,96,0.88), rgba(16,24,44,0.95)); box-shadow: inset 0 1px 0 rgba(255,255,255,0.13), 0 4px 10px rgba(0,0,0,0.35); }
+    .pill.active { background: linear-gradient(180deg, #fde68a, #f5b942); color: #2a1a02; border-color: #fff3b8; box-shadow: inset 0 1px 0 rgba(255,255,255,0.6), 0 6px 16px rgba(245,185,66,0.35); }
+    .search-box { background: linear-gradient(180deg, rgba(10,15,30,0.9), rgba(22,31,56,0.9)); box-shadow: inset 0 3px 8px rgba(0,0,0,0.5); }
+
+    .bottom-nav {
+      left: 10px; right: 10px; bottom: 8px; border-radius: 24px; padding: 7px 6px 8px;
+      background: linear-gradient(180deg, rgba(30,41,70,0.9), rgba(8,13,24,0.96));
+      border: 1px solid rgba(255,255,255,0.13);
+      box-shadow: 0 16px 36px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.16);
+    }
+    .nav-btn.active { background: linear-gradient(180deg, rgba(245,185,66,0.26), rgba(245,185,66,0.06)); box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 0 20px rgba(245,185,66,0.2); }
+    .result-ticker {
+      left: 10px; right: 10px; bottom: calc(var(--nav-h, 70px) + 16px); border-radius: 14px;
+      border: 1px solid rgba(245,185,66,0.38); background: linear-gradient(180deg, rgba(24,33,56,0.96), rgba(7,11,20,0.97));
+      box-shadow: 0 12px 26px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.1);
+    }
+    body.has-ticker { padding-bottom: 156px; }
+
+    /* Bigger, richer persistent RTM card */
+    .hero-rtm-card-float { width: 60px; height: 84px; top: -20px; left: -28px; }
+    .hero-rtm-card-float .rtmc-ring { width: 22px; height: 22px; }
+    .hero-rtm-card-float .rtmc-mark { font-size: 21px; }
+    .hero-rtm-card-float .rtmc-sub { font-size: 6px; }
+    .hero-rtm-card-float .rtmc-corner { font-size: 10px; }
+    .rtmc-corner.br { top: auto; left: auto; bottom: 5px; right: 6px; transform: rotate(180deg); }
+    .rtmc-stripe { position: absolute; left: 0; right: 0; bottom: 14%; height: 3px; z-index: 2; background: linear-gradient(90deg, #f5d77a, #e879f9, #38bdf8, #f5d77a); opacity: 0.9; }
+    .rtmx-card .rtmc-corner.br { top: auto; left: auto; bottom: 16px; right: 20px; }
+    .rtmx-card .rtmc-stripe { bottom: 15%; height: 8px; }
   </style>
 </head>
 <body>
@@ -761,7 +888,7 @@
           <div class="sold-burst-layer" id="soldBurstLayer"></div>
           <div class="hero-ring-pulse" id="heroRingPulse"></div>
           <div class="hero-ring-pulse ring-2" id="heroRingPulse2"></div>
-          <div class="hero-rtm-card-float" id="heroRtmCardFloat"><div class="rtmc-face"><span class="rtmc-corner">R</span><div class="rtmc-ring"></div><div class="rtmc-mark">RTM</div><div class="rtmc-sub">RIGHT TO MATCH</div></div></div>
+          <div class="hero-rtm-card-float" id="heroRtmCardFloat"><div class="rtmc-face"><span class="rtmc-corner">R</span><span class="rtmc-corner br">R</span><i class="rtmc-stripe"></i><div class="rtmc-ring"></div><div class="rtmc-mark">RTM</div><div class="rtmc-sub">RIGHT TO MATCH</div></div></div>
           <div class="hero-avatar-wrap" id="heroAvatarWrap">
             <img id="heroAvatarImg" src="" alt="Player" />
             <div class="photo-shine"></div>
@@ -867,7 +994,7 @@
       <div class="rtmx-player" id="rtmxPlayer"></div>
     </div>
   </div>
-  <div class="rtmx-card" id="rtmxCard"><div class="rtmc-face"><span class="rtmc-corner">R</span><div class="rtmc-ring"></div><div class="rtmc-mark">RTM</div><div class="rtmc-sub">RIGHT TO MATCH</div></div></div>
+  <div class="rtmx-card" id="rtmxCard"><div class="rtmc-face"><span class="rtmc-corner">R</span><span class="rtmc-corner br">R</span><i class="rtmc-stripe"></i><div class="rtmc-ring"></div><div class="rtmc-mark">RTM</div><div class="rtmc-sub">RIGHT TO MATCH</div></div></div>
 
   <div class="result-ticker" id="resultTicker" aria-live="polite">
     <div class="tk-label"><svg class="ico" aria-hidden="true"><use href="#i-gavel"/></svg>RESULTS</div>
@@ -1236,7 +1363,13 @@
     }
 
     function replaySoldAnimation() {
-      if (!liveBanner || (liveBanner.mode !== "SOLD" && liveBanner.mode !== "UNSOLD")) return;
+      if (!liveBanner || (liveBanner.mode !== "SOLD" && liveBanner.mode !== "UNSOLD" && liveBanner.mode !== "RTM_PENDING")) return;
+      if (liveBanner.mode === "RTM_PENDING" || (liveBanner.mode === "SOLD" && liveBanner.viaRtm)) {
+        const tt = teamsObj[liveBanner.teamId] || { name: liveBanner.teamName, color: liveBanner.teamColor };
+        const sold = liveBanner.mode === "SOLD";
+        startRtmCinema(tt, liveBanner, sold ? () => { playPhotoStampAnimation("SOLD", tt.color || "#c084fc", true); playSoldChime(true); } : null);
+        return;
+      }
       const t = teamsObj[liveBanner.teamId];
       const color = (t && t.color) || liveBanner.teamColor || "#10b981";
       const isRtm = Boolean(liveBanner.viaRtm);
@@ -1273,10 +1406,10 @@
       window._rtmT1 = setTimeout(() => {
         ov.classList.add("out");
         const c = card.getBoundingClientRect(), r = stage.getBoundingClientRect();
-        const dx = (r.left - 22 + 25) - (c.left + c.width / 2), dy = (r.top - 16 + 35) - (c.top + c.height / 2);
+        const dx = (r.left - 28 + 30) - (c.left + c.width / 2), dy = (r.top - 20 + 42) - (c.top + c.height / 2);
         card.animate([
           { transform: "none" },
-          { transform: `translate(${dx}px, ${dy}px) scale(${50 / c.width}) rotate(-12deg)` }
+          { transform: `translate(${dx}px, ${dy}px) scale(${60 / c.width}) rotate(-12deg)` }
         ], { duration: 650, easing: "cubic-bezier(0.55, 0, 0.2, 1)", fill: "forwards" });
         window._rtmT2 = setTimeout(endRtmCinema, 660);
       }, 2400);
@@ -1428,9 +1561,10 @@
       if (animKey !== lastAnimatedKey && (mode === "SOLD" || mode === "UNSOLD" || isRtmPending)) {
         lastAnimatedKey = animKey;
         const liveEvent = initialLoadDone && liveBanner.updatedAt && liveBanner.updatedAt !== lastBannerUpdatedAt;
-        const wantCinema = liveEvent && (isRtmSale || isRtmPending) && window._rtmCinemaKey !== (liveBanner.playerName || "");
+        const wantCinema = (liveEvent || !window._rtmLoadShown) && (isRtmSale || isRtmPending) && window._rtmCinemaKey !== (liveBanner.playerName || "");
         const doStamp = () => playPhotoStampAnimation(mode, t.color || "#10b981", isRtmSale);
         if (wantCinema) window._rtmCinemaKey = liveBanner.playerName || "";
+        window._rtmLoadShown = true;
         if (mode === "SOLD" || mode === "UNSOLD") {
           if (wantCinema && isRtmSale) startRtmCinema(t, liveBanner, doStamp); else doStamp();
         } else if (wantCinema && isRtmPending) {
