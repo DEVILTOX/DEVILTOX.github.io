@@ -844,6 +844,52 @@
     .rtmc-stripe { position: absolute; left: 0; right: 0; bottom: 14%; height: 3px; z-index: 2; background: linear-gradient(90deg, #f5d77a, #e879f9, #38bdf8, #f5d77a); opacity: 0.9; }
     .rtmx-card .rtmc-corner.br { top: auto; left: auto; bottom: 16px; right: 20px; }
     .rtmx-card .rtmc-stripe { bottom: 15%; height: 8px; }
+
+    /* ===== Role cartoon scene beside player photo ===== */
+    .hero-scene { position: absolute; right: -96px; bottom: -4px; width: 88px; height: 115px; z-index: 4; pointer-events: none;
+      opacity: 0; transform: translateX(10px); transition: opacity 0.4s ease, transform 0.4s ease; filter: drop-shadow(0 8px 10px rgba(0,0,0,0.5)); }
+    .hero-scene.on { opacity: 1; transform: none; }
+    .hero-scene.dim { filter: grayscale(0.85) brightness(0.8) drop-shadow(0 8px 10px rgba(0,0,0,0.5)); }
+    .hero-scene svg { width: 100%; height: 100%; display: block; }
+    @media (max-width: 380px) { .hero-scene { width: 76px; height: 99px; right: -84px; } }
+    .sc-txt { font-family: 'Rajdhani', sans-serif; font-size: 17px; font-weight: 800; fill: #fde047; stroke: #7c2d12; stroke-width: 0.9px; paint-order: stroke; text-anchor: middle; opacity: 0; transform-origin: 46px 16px; animation: scPop 2.8s ease-out infinite; }
+    .sc-txt.mid { animation-name: scPopMid; } .sc-txt.late { animation-name: scPopLate; }
+    @keyframes scPop { 0%, 48% { opacity: 0; transform: scale(0.3); } 54% { opacity: 1; transform: scale(1.25); } 60%, 78% { opacity: 1; transform: scale(1); } 88%, 100% { opacity: 0; transform: scale(1); } }
+    @keyframes scPopMid { 0%, 64% { opacity: 0; transform: scale(0.3); } 70% { opacity: 1; transform: scale(1.25); } 76%, 92% { opacity: 1; transform: scale(1); } 98%, 100% { opacity: 0; } }
+    @keyframes scPopLate { 0%, 74% { opacity: 0; transform: scale(0.3); } 80% { opacity: 1; transform: scale(1.25); } 86%, 95% { opacity: 1; transform: scale(1); } 100% { opacity: 0; } }
+    .sc-body { animation: scBob 1.4s ease-in-out infinite; }
+    @keyframes scBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
+    .sc-ball { opacity: 0; } .sc-star { opacity: 0; }
+    .sc-bat .sc-swing, .sc-ar .sc-swing { transform-origin: 46px 56px; animation: scSwing 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+    @keyframes scSwing { 0%, 30% { transform: rotate(-52deg); } 36% { transform: rotate(-62deg); } 45% { transform: rotate(92deg); } 60% { transform: rotate(150deg); } 82% { transform: rotate(140deg); } 100% { transform: rotate(-52deg); } }
+    .sc-bat .sc-ball { animation: scBallBat 2.8s linear infinite; }
+    @keyframes scBallBat { 0% { transform: translate(-12px, 40px); opacity: 0; } 4% { opacity: 1; } 20% { transform: translate(0, 103px); } 45% { transform: translate(15px, 47px); opacity: 1; } 46% { opacity: 1; } 60% { transform: translate(-16px, -12px); opacity: 1; } 66%, 100% { transform: translate(-20px, -18px); opacity: 0; } }
+    .sc-ar .sc-ball { animation: scBallAr 2.8s linear infinite; }
+    @keyframes scBallAr { 0% { transform: translate(38px, 64px); opacity: 1; } 8% { transform: translate(36px, 60px); opacity: 1; } 24% { transform: translate(26px, 12px); opacity: 1; } 45% { transform: translate(15px, 47px); opacity: 1; } 62% { transform: translate(-16px, -14px); opacity: 1; } 68%, 100% { transform: translate(-20px, -18px); opacity: 0; } }
+    .sc-bat .sc-star, .sc-ar .sc-star { animation: scStarBat 2.8s ease-out infinite; }
+    @keyframes scStarBat { 0%, 43% { opacity: 0; transform: translate(13px, 46px) scale(0); } 46% { opacity: 1; transform: translate(13px, 46px) scale(1.3); } 56%, 100% { opacity: 0; transform: translate(13px, 46px) scale(1.9); } }
+    .sc-bowl .lg.a { transform-origin: 56px 80px; animation: scRunA 0.35s ease-in-out infinite alternate; }
+    .sc-bowl .lg.b { transform-origin: 60px 80px; animation: scRunA 0.35s ease-in-out infinite alternate-reverse; }
+    @keyframes scRunA { from { transform: rotate(-22deg); } to { transform: rotate(22deg); } }
+    .sc-bowl .sc-arm { transform-origin: 60px 54px; animation: scArm 2.8s ease-in-out infinite; }
+    @keyframes scArm { 0%, 26% { transform: rotate(0deg); } 47% { transform: rotate(-235deg); } 60%, 100% { transform: rotate(-360deg); } }
+    .sc-bowl .sc-hand { animation: scHand 2.8s steps(1) infinite; }
+    @keyframes scHand { 0% { opacity: 1; } 47% { opacity: 0; } 100% { opacity: 0; } }
+    .sc-bowl .sc-ball { animation: scBallBowl 2.8s linear infinite; }
+    @keyframes scBallBowl { 0%, 46% { transform: translate(42px, 41px); opacity: 0; } 47% { transform: translate(42px, 41px); opacity: 1; } 62% { transform: translate(22px, 103px); opacity: 1; } 74% { transform: translate(13px, 91px); opacity: 1; } 82%, 100% { transform: translate(-6px, 100px); opacity: 0; } }
+    .sc-bowl .sc-stumpsb { transform-origin: 12px 108px; animation: scStumpHit 2.8s ease-out infinite; }
+    @keyframes scStumpHit { 0%, 73% { transform: rotate(0deg); } 78% { transform: rotate(-16deg); } 96%, 100% { transform: rotate(0deg); } }
+    .sc-bowl .sc-bail { transform-origin: 12px 80px; animation: scBailFly 2.8s ease-out infinite; }
+    @keyframes scBailFly { 0%, 73% { transform: translate(0, 0) rotate(0); opacity: 1; } 84% { transform: translate(-4px, -16px) rotate(-40deg); opacity: 1; } 94% { transform: translate(-8px, 6px) rotate(-90deg); opacity: 0; } 100% { transform: none; opacity: 0; } }
+    .sc-wk .sc-wkarm { transform-origin: 58px 66px; animation: scWkArm 2.8s ease-in-out infinite; }
+    @keyframes scWkArm { 0%, 50% { transform: rotate(0deg); } 66%, 92% { transform: rotate(80deg); } 100% { transform: rotate(0deg); } }
+    .sc-wk .sc-glove { transform-origin: 44px 79px; animation: scGlove 2.8s ease-out infinite; }
+    @keyframes scGlove { 0%, 36% { transform: scale(1); } 40% { transform: scale(1.3); } 46%, 100% { transform: scale(1); } }
+    .sc-wk .sc-ball { animation: scBallWk 2.8s linear infinite; }
+    @keyframes scBallWk { 0% { transform: translate(-10px, 56px); opacity: 0; } 4% { opacity: 1; } 38% { transform: translate(44px, 78px); opacity: 1; } 55% { transform: translate(44px, 78px); opacity: 1; } 68% { transform: translate(42px, 49px); opacity: 1; } 92% { transform: translate(42px, 49px); opacity: 1; } 97%, 100% { transform: translate(42px, 49px); opacity: 0; } }
+    .sc-wk .sc-star { animation: scStarWk 2.8s ease-out infinite; }
+    @keyframes scStarWk { 0%, 37% { opacity: 0; transform: translate(44px, 78px) scale(0); } 40% { opacity: 1; transform: translate(44px, 78px) scale(1.3); } 50%, 100% { opacity: 0; transform: translate(44px, 78px) scale(1.9); } }
+    @media (prefers-reduced-motion: reduce) { .hero-scene * { animation: none !important; } }
   </style>
 </head>
 <body>
@@ -895,6 +941,7 @@
           </div>
           <div class="gavel-swing" aria-hidden="true"><svg><use href="#i-gavel"/></svg></div>
           <div class="photo-stamp" id="photoStamp">SOLD</div>
+          <div class="hero-scene" id="heroScene" aria-hidden="true"></div>
         </div>
         <div class="hero-player" id="heroPlayer">Waiting for Auction...</div>
         <div class="hero-tags" id="heroTags" style="display:none;">
@@ -1425,6 +1472,50 @@
       tkEl.addEventListener("selectstart", e => e.preventDefault());
     })();
 
+const HERO_SCENES = {
+      BAT: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 92 120" class="sc sc-bat"><ellipse cx="48" cy="110" rx="32" ry="4" fill="rgba(0,0,0,.45)"/>
+<path d="M76 108V82M82 108V82M88 108V82" stroke="#e8c07a" stroke-width="2.6" stroke-linecap="round"/><path d="M75 81h6M81 81h6" stroke="#fde047" stroke-width="1.8" stroke-linecap="round"/>
+<g transform="translate(8 0)"><g class="sc-body"><path d="M46 80L40 107M52 80L58 107" stroke="#f8fafc" stroke-width="7" stroke-linecap="round"/><path d="M40 108h-6M58 108h6" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/>
+<rect x="37" y="48" width="22" height="36" rx="9" style="fill:var(--sc)"/><rect x="37" y="66" width="22" height="3" fill="rgba(0,0,0,.25)"/>
+<circle cx="48" cy="38" r="10" fill="#f2c9a0"/><path d="M37 38a11 11 0 0 1 22 0v3H37z" fill="#1e3a8a"/><path d="M38 42v6M41 43v7M44 43v7" stroke="#cbd5e1" stroke-width="1.2" stroke-linecap="round"/><circle cx="44" cy="40" r="1.3" fill="#0f172a"/>
+<g class="sc-swing"><path d="M46 56L34 70" stroke="#f2c9a0" stroke-width="5" stroke-linecap="round"/><rect x="31" y="68" width="6" height="12" rx="3" fill="#92602a"/><rect x="28.5" y="78" width="11" height="26" rx="3" fill="#e8c07a" stroke="#92602a" stroke-width="1.2"/></g></g>
+<g class="sc-star"><path d="M0-9L2.5-3 9-2.5 4 1.5 5.5 8 0 4.5-5.5 8-4 1.5-9-2.5-2.5-3Z" fill="#fde047" stroke="#f97316" stroke-width=".8"/></g><g class="sc-ball"><circle r="3.6" fill="#ef4444"/><path d="M-2.5-1.5Q0 0-2.5 1.5M2.5-1.5Q0 0 2.5 1.5" stroke="#fff" stroke-width=".8" fill="none"/></g></g><text class="sc-txt" x="46" y="16">SIX!</text></svg>`,
+      BOWL: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 92 120" class="sc sc-bowl"><ellipse cx="48" cy="110" rx="32" ry="4" fill="rgba(0,0,0,.45)"/>
+<g class="sc-stumpsb"><path d="M6 108V82M12 108V82M18 108V82" stroke="#e8c07a" stroke-width="2.6" stroke-linecap="round"/></g>
+<g class="sc-bail"><path d="M5 81h6M11 81h6" stroke="#fde047" stroke-width="1.8" stroke-linecap="round"/></g>
+<g class="sc-body"><g class="lg a"><path d="M56 80L50 106" stroke="#f8fafc" stroke-width="7" stroke-linecap="round"/><path d="M50 108h-6" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/></g>
+<g class="lg b"><path d="M60 80L66 106" stroke="#f8fafc" stroke-width="7" stroke-linecap="round"/><path d="M66 108h-6" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/></g>
+<rect x="47" y="47" width="22" height="35" rx="9" style="fill:var(--sc)"/><rect x="47" y="66" width="22" height="3" fill="rgba(0,0,0,.25)"/>
+<circle cx="58" cy="37" r="10" fill="#f2c9a0"/><path d="M47 36a11 11 0 0 1 22 0z" style="fill:var(--sc)"/><path d="M47 36H39Q40 33 47 33z" fill="#0f172a"/><circle cx="52" cy="39" r="1.3" fill="#0f172a"/>
+<path d="M52 56L42 64" stroke="#f2c9a0" stroke-width="5" stroke-linecap="round"/>
+<g class="sc-arm"><path d="M60 54L60 74" stroke="#f2c9a0" stroke-width="5" stroke-linecap="round"/><g class="sc-hand"><circle cx="60" cy="77" r="3.6" fill="#ef4444"/></g></g></g>
+<g class="sc-ball"><circle r="3.6" fill="#ef4444"/><path d="M-2.5-1.5Q0 0-2.5 1.5M2.5-1.5Q0 0 2.5 1.5" stroke="#fff" stroke-width=".8" fill="none"/></g><text class="sc-txt late" x="46" y="16">BOWLED!</text></svg>`,
+      WK: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 92 120" class="sc sc-wk"><ellipse cx="48" cy="110" rx="32" ry="4" fill="rgba(0,0,0,.45)"/>
+<path d="M26 108V86M32 108V86M38 108V86" stroke="#e8c07a" stroke-width="2.6" stroke-linecap="round"/><path d="M25 85h6M31 85h6" stroke="#fde047" stroke-width="1.8" stroke-linecap="round"/>
+<g class="sc-body"><path d="M64 88L52 97L54 107M68 88L58 99L60 107" stroke="#f8fafc" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M54 108h-6M60 108h-6" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/>
+<rect x="56" y="58" width="22" height="34" rx="9" transform="rotate(-18 66 80)" style="fill:var(--sc)"/>
+<circle cx="58" cy="50" r="9.5" fill="#f2c9a0"/><path d="M48.5 50a9.5 9.5 0 0 1 19 0z" style="fill:var(--sc)"/><path d="M48.5 50H41Q42 47 48.5 47z" fill="#0f172a"/><circle cx="52" cy="52" r="1.3" fill="#0f172a"/>
+<g class="sc-wkarm"><path d="M58 66L45 78" stroke="#f2c9a0" stroke-width="5" stroke-linecap="round"/><g class="sc-glove"><circle cx="44" cy="79" r="5.5" fill="#fcd34d" stroke="#b45309" stroke-width="1.2"/><path d="M41 77l-2-3M44 75l-1-4M47 76l1-3" stroke="#b45309" stroke-width="1.4" stroke-linecap="round"/></g></g></g>
+<g class="sc-star"><path d="M0-9L2.5-3 9-2.5 4 1.5 5.5 8 0 4.5-5.5 8-4 1.5-9-2.5-2.5-3Z" fill="#fde047" stroke="#f97316" stroke-width=".8"/></g><g class="sc-ball"><circle r="3.6" fill="#ef4444"/><path d="M-2.5-1.5Q0 0-2.5 1.5M2.5-1.5Q0 0 2.5 1.5" stroke="#fff" stroke-width=".8" fill="none"/></g><text class="sc-txt mid" x="46" y="16">HOWZAT!</text></svg>`,
+      AR: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 92 120" class="sc sc-ar"><ellipse cx="48" cy="110" rx="32" ry="4" fill="rgba(0,0,0,.45)"/>
+<path d="M76 108V82M82 108V82M88 108V82" stroke="#e8c07a" stroke-width="2.6" stroke-linecap="round"/><path d="M75 81h6M81 81h6" stroke="#fde047" stroke-width="1.8" stroke-linecap="round"/>
+<g transform="translate(8 0)"><g class="sc-body"><path d="M46 80L40 107M52 80L58 107" stroke="#f8fafc" stroke-width="7" stroke-linecap="round"/><path d="M40 108h-6M58 108h6" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/>
+<rect x="37" y="48" width="22" height="36" rx="9" style="fill:var(--sc)"/><rect x="37" y="66" width="22" height="3" fill="rgba(0,0,0,.25)"/>
+<circle cx="48" cy="38" r="10" fill="#f2c9a0"/><path d="M37 38a11 11 0 0 1 22 0v3H37z" fill="#1e3a8a"/><path d="M38 42v6M41 43v7M44 43v7" stroke="#cbd5e1" stroke-width="1.2" stroke-linecap="round"/><circle cx="44" cy="40" r="1.3" fill="#0f172a"/>
+<g class="sc-swing"><path d="M46 56L34 70" stroke="#f2c9a0" stroke-width="5" stroke-linecap="round"/><rect x="31" y="68" width="6" height="12" rx="3" fill="#92602a"/><rect x="28.5" y="78" width="11" height="26" rx="3" fill="#e8c07a" stroke="#92602a" stroke-width="1.2"/></g></g>
+<g class="sc-star"><path d="M0-9L2.5-3 9-2.5 4 1.5 5.5 8 0 4.5-5.5 8-4 1.5-9-2.5-2.5-3Z" fill="#fde047" stroke="#f97316" stroke-width=".8"/></g><g class="sc-ball"><circle r="3.6" fill="#ef4444"/><path d="M-2.5-1.5Q0 0-2.5 1.5M2.5-1.5Q0 0 2.5 1.5" stroke="#fff" stroke-width=".8" fill="none"/></g></g><text class="sc-txt" x="46" y="16">SIX!</text></svg>`
+    };
+    function setHeroScene(role, col, mode) {
+      const el = document.getElementById("heroScene");
+      if (!el) return;
+      const r = String(role || "BAT").toUpperCase();
+      const k = /WK|KEEP/.test(r) ? "WK" : /AR|ALL/.test(r) ? "AR" : /BOWL/.test(r) ? "BOWL" : "BAT";
+      if (el.dataset.role !== k) { el.innerHTML = HERO_SCENES[k]; el.dataset.role = k; }
+      el.style.setProperty("--sc", col || "#f5b942");
+      el.classList.add("on");
+      el.classList.toggle("dim", mode === "UNSOLD");
+    }
+
     let lastAnimatedKey = "";
 
     function renderHero() {
@@ -1451,6 +1542,7 @@
         badge.className = "status-badge status-STANDBY";
         badge.textContent = "AUCTION STANDBY";
         stage.style.display = "none";
+        const hs = document.getElementById("heroScene"); if (hs) hs.classList.remove("on");
         stage.classList.remove("animate-sold", "animate-rtm", "animate-unsold", "is-on-block", "is-rtm-pending");
         rtmFloat.classList.remove("show");
         stampEl.className = "photo-stamp";
@@ -1504,6 +1596,7 @@
         ? "#c084fc"
         : mode === "SOLD" ? (t.color || "#10b981") : mode === "UNSOLD" ? "#ef4444" : "#38bdf8";
       stage.style.display = "grid";
+      setHeroScene(liveBanner.role, accentCol, mode);
 
       stage.classList.toggle("is-on-block", mode === "ON_BLOCK");
       stage.classList.toggle("is-rtm-pending", isRtmPending);
