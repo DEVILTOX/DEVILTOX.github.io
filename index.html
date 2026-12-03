@@ -634,6 +634,57 @@
     .tk-tag.unsold { color: #fecaca; background: rgba(239,68,68,0.2); border: 1px solid rgba(239,68,68,0.45); }
     @media (prefers-reduced-motion: reduce) { .tk-track { animation: none; } .tk-view { overflow-x: auto; } }
 
+    /* ===== RTM full-screen cinematic ===== */
+    .rtm-cinema {
+      position: fixed; inset: 0; z-index: 300; display: none; cursor: pointer; overflow: hidden;
+      background: radial-gradient(circle at 50% 42%, rgba(124,58,237,0.55), rgba(10,4,24,0.95) 62%);
+      -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    }
+    .rtm-cinema.on { display: block; animation: rtmxFade 0.35s ease both; }
+    .rtm-cinema.out { animation: rtmxOut 0.55s ease forwards; }
+    @keyframes rtmxFade { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes rtmxOut { from { opacity: 1; } to { opacity: 0; } }
+    .rtmx-rays {
+      position: absolute; left: 50%; top: 42%; width: 150vmax; height: 150vmax; margin: -75vmax 0 0 -75vmax;
+      background: repeating-conic-gradient(from 0deg, rgba(253,224,71,0.15) 0 6deg, transparent 6deg 18deg);
+      -webkit-mask-image: radial-gradient(circle, #000 0, transparent 52%); mask-image: radial-gradient(circle, #000 0, transparent 52%);
+      animation: rtmxSpin 16s linear infinite; pointer-events: none;
+    }
+    @keyframes rtmxSpin { to { transform: rotate(360deg); } }
+    .rtmx-text {
+      position: absolute; left: 0; right: 0; top: calc(42% + 176px); text-align: center; padding: 0 16px;
+      font-family: 'Rajdhani', sans-serif; opacity: 0; animation: rtmxText 0.5s ease 0.85s forwards;
+    }
+    @keyframes rtmxText { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    .rtmx-kicker { font-size: 15px; font-weight: 800; letter-spacing: 3px; color: #f5d77a; }
+    .rtmx-team { font-size: 38px; font-weight: 800; line-height: 1.05; margin: 4px 0; text-shadow: 0 3px 16px rgba(0,0,0,0.6); }
+    .rtmx-player { font-size: 20px; font-weight: 700; color: #e9d5ff; }
+    .rtmx-card {
+      position: fixed; left: 50%; top: 42%; margin: -147px 0 0 -105px; width: 210px; height: 294px;
+      z-index: 301; display: none; pointer-events: none; will-change: transform;
+      filter: drop-shadow(0 22px 30px rgba(0,0,0,0.75)) drop-shadow(0 0 36px rgba(168,85,247,0.7));
+    }
+    .rtmx-card.on { display: block; animation: rtmxIn 1.05s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+    @keyframes rtmxIn {
+      0% { opacity: 0; transform: perspective(700px) translateY(160px) scale(0.2) rotateY(-540deg) rotate(-24deg); }
+      55% { opacity: 1; transform: perspective(700px) translateY(-18px) scale(1.14) rotateY(-24deg) rotate(3deg); }
+      78% { transform: perspective(700px) scale(0.97) rotateY(8deg); }
+      100% { opacity: 1; transform: perspective(700px) none; }
+    }
+    .rtmx-card .rtmc-face { border-radius: 18px; border-width: 4px; box-shadow: inset 0 0 0 5px #2a0c4a, inset 0 0 0 7px rgba(245,215,122,0.7), inset 0 2px 0 rgba(255,255,255,0.45); }
+    .rtmx-card .rtmc-corner { font-size: 30px; top: 16px; left: 20px; }
+    .rtmx-card .rtmc-ring { width: 74px; height: 74px; margin-bottom: 10px; }
+    .rtmx-card .rtmc-mark { font-size: 64px; letter-spacing: 3px; }
+    .rtmx-card .rtmc-sub { font-size: 14px; letter-spacing: 3px; margin-top: 10px; }
+    .hero-rtm-card-float.hold { opacity: 0; }
+    .hero-rtm-card-float.land { animation: rtmLand 0.5s ease, rtmCardFloat 3.2s ease-in-out infinite; }
+    @keyframes rtmLand { 0% { filter: brightness(2.2) drop-shadow(0 0 22px #fde047); } 100% { filter: none; } }
+
+    /* ticker: hold-to-pause without text-select menu */
+    .result-ticker, .result-ticker * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    .tk-view { touch-action: pan-y; }
+    .tk-track.paused { animation-play-state: paused; }
+
     /* Modal */
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 100;
@@ -808,6 +859,16 @@
   </div>
 
   <!-- Bottom Navigation -->
+  <div class="rtm-cinema" id="rtmCinema" onclick="endRtmCinema()" aria-hidden="true">
+    <div class="rtmx-rays"></div>
+    <div class="rtmx-text">
+      <div class="rtmx-kicker">RIGHT TO MATCH USED</div>
+      <div class="rtmx-team" id="rtmxTeam"></div>
+      <div class="rtmx-player" id="rtmxPlayer"></div>
+    </div>
+  </div>
+  <div class="rtmx-card" id="rtmxCard"><div class="rtmc-face"><span class="rtmc-corner">R</span><div class="rtmc-ring"></div><div class="rtmc-mark">RTM</div><div class="rtmc-sub">RIGHT TO MATCH</div></div></div>
+
   <div class="result-ticker" id="resultTicker" aria-live="polite">
     <div class="tk-label"><svg class="ico" aria-hidden="true"><use href="#i-gavel"/></svg>RESULTS</div>
     <div class="tk-view"><div class="tk-track" id="tkTrack"></div></div>
@@ -1185,6 +1246,52 @@
 
     const ICO_GAVEL = '<svg class="ico" aria-hidden="true"><use href="#i-gavel"/></svg>';
     const ICO_CARD = '<svg class="ico" aria-hidden="true"><use href="#i-card"/></svg>';
+    function endRtmCinema() {
+      clearTimeout(window._rtmT1); clearTimeout(window._rtmT2);
+      const ov = document.getElementById("rtmCinema"), card = document.getElementById("rtmxCard");
+      const fl = document.getElementById("heroRtmCardFloat");
+      if (!ov.classList.contains("on")) return;
+      card.getAnimations().forEach(a => a.cancel());
+      ov.classList.remove("on", "out"); card.classList.remove("on");
+      fl.classList.remove("hold"); fl.classList.add("land");
+      setTimeout(() => fl.classList.remove("land"), 600);
+      const cb = window._rtmDone; window._rtmDone = null;
+      if (cb) cb();
+    }
+
+    function startRtmCinema(t, b, done) {
+      const ov = document.getElementById("rtmCinema"), card = document.getElementById("rtmxCard");
+      const fl = document.getElementById("heroRtmCardFloat"), stage = document.getElementById("heroAvatarStage");
+      endRtmCinema();
+      window._rtmDone = done || null;
+      fl.classList.add("hold");
+      const tn = document.getElementById("rtmxTeam");
+      tn.textContent = (t && t.name) || "Team"; tn.style.color = (t && t.color) || "#fde047";
+      document.getElementById("rtmxPlayer").textContent = b.playerName || "";
+      ov.classList.remove("out"); void ov.offsetWidth;
+      ov.classList.add("on"); card.classList.add("on");
+      window._rtmT1 = setTimeout(() => {
+        ov.classList.add("out");
+        const c = card.getBoundingClientRect(), r = stage.getBoundingClientRect();
+        const dx = (r.left - 22 + 25) - (c.left + c.width / 2), dy = (r.top - 16 + 35) - (c.top + c.height / 2);
+        card.animate([
+          { transform: "none" },
+          { transform: `translate(${dx}px, ${dy}px) scale(${50 / c.width}) rotate(-12deg)` }
+        ], { duration: 650, easing: "cubic-bezier(0.55, 0, 0.2, 1)", fill: "forwards" });
+        window._rtmT2 = setTimeout(endRtmCinema, 660);
+      }, 2400);
+    }
+
+    (function () {
+      const tkEl = document.getElementById("resultTicker");
+      const trk = () => document.getElementById("tkTrack");
+      const hold = () => trk().classList.add("paused"), free = () => trk().classList.remove("paused");
+      tkEl.addEventListener("pointerdown", hold);
+      ["pointerup", "pointercancel", "pointerleave"].forEach(e => tkEl.addEventListener(e, free));
+      tkEl.addEventListener("contextmenu", e => e.preventDefault());
+      tkEl.addEventListener("selectstart", e => e.preventDefault());
+    })();
+
     let lastAnimatedKey = "";
 
     function renderHero() {
@@ -1317,10 +1424,17 @@
       }
 
       const animKey = `${mode}_${isRtmSale ? 1 : 0}_${liveBanner.updatedAt || 0}_${liveBanner.playerName || ""}`;
+      if (!(isRtmSale || isRtmPending)) window._rtmCinemaKey = "";
       if (animKey !== lastAnimatedKey && (mode === "SOLD" || mode === "UNSOLD" || isRtmPending)) {
         lastAnimatedKey = animKey;
+        const liveEvent = initialLoadDone && liveBanner.updatedAt && liveBanner.updatedAt !== lastBannerUpdatedAt;
+        const wantCinema = liveEvent && (isRtmSale || isRtmPending) && window._rtmCinemaKey !== (liveBanner.playerName || "");
+        const doStamp = () => playPhotoStampAnimation(mode, t.color || "#10b981", isRtmSale);
+        if (wantCinema) window._rtmCinemaKey = liveBanner.playerName || "";
         if (mode === "SOLD" || mode === "UNSOLD") {
-          playPhotoStampAnimation(mode, t.color || "#10b981", isRtmSale);
+          if (wantCinema && isRtmSale) startRtmCinema(t, liveBanner, doStamp); else doStamp();
+        } else if (wantCinema && isRtmPending) {
+          startRtmCinema(t, liveBanner, null);
         }
         if (initialLoadDone && liveBanner.updatedAt && liveBanner.updatedAt !== lastBannerUpdatedAt) {
           if (mode === "SOLD") {
