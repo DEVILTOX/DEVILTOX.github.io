@@ -12,6 +12,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
+    .ico{width:1.2em;height:1.2em;vertical-align:-.22em;display:inline-block;flex:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+
     :root {
       --bg: #070b14;
       --surface: rgba(17, 25, 44, 0.88);
@@ -186,6 +188,13 @@
       color: #ffffff; border: 1px solid rgba(253, 224, 71, 0.65);
       box-shadow: 0 6px 22px rgba(168, 85, 247, 0.38);
     }
+    .btn-rtm-sell { position: relative; overflow: hidden; }
+    .btn-rtm-sell::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,0.4) 48%, transparent 62%);
+      background-size: 260% 100%; background-position: 130% 0; animation: rtmBtnSheen 3.2s linear infinite;
+    }
+    @keyframes rtmBtnSheen { to { background-position: -130% 0; } }
     .btn-rtm-alert {
       background: rgba(168, 85, 247, 0.18); color: #e9d5ff;
       border: 1px solid rgba(192, 132, 252, 0.5);
@@ -245,6 +254,21 @@
   </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="gv-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c98a4b"/><stop offset=".45" stop-color="#8a4b1f"/><stop offset="1" stop-color="#4a230a"/></linearGradient>
+<linearGradient id="gv-brass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b8"/><stop offset=".5" stop-color="#d9a519"/><stop offset="1" stop-color="#7a5606"/></linearGradient>
+<linearGradient id="cd-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b0f6b"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#2a0c4a"/></linearGradient>
+<symbol id="i-gavel" viewBox="0 0 80 80">
+<rect x="35" y="30" width="10" height="44" rx="4" fill="url(#gv-wood)"/><ellipse cx="40" cy="75" rx="7" ry="3.5" fill="url(#gv-brass)"/>
+<rect x="12" y="8" width="56" height="26" rx="7" fill="url(#gv-wood)"/>
+<rect x="12" y="8" width="10" height="26" rx="3" fill="url(#gv-brass)"/><rect x="58" y="8" width="10" height="26" rx="3" fill="url(#gv-brass)"/>
+<rect x="25" y="11" width="30" height="4" rx="2" fill="#fff" opacity=".22"/><rect x="25" y="27" width="30" height="3" rx="1.5" fill="#000" opacity=".25"/>
+</symbol>
+<symbol id="i-card" viewBox="0 0 40 56">
+<rect x="2" y="2" width="36" height="52" rx="6" fill="url(#cd-bg)" stroke="url(#gv-brass)" stroke-width="2.5"/>
+<rect x="7" y="7" width="26" height="42" rx="3" fill="none" stroke="#f5d77a" stroke-opacity=".7"/>
+<path d="M20 17l3.2 6.6 7.2 1-5.2 5.1 1.2 7.2L20 33.5l-6.4 3.4 1.2-7.2-5.2-5.1 7.2-1z" fill="url(#gv-brass)"/>
+</symbol></defs></svg>
 
   <!-- PIN Lock -->
   <div class="lock-screen" id="lockScreen">
@@ -267,7 +291,7 @@
   </header>
 
   <div class="tabs">
-    <button class="tab-btn active" onclick="switchPane('auction', this)">🔨 Auction</button>
+    <button class="tab-btn active" onclick="switchPane('auction', this)"><svg class="ico" aria-hidden="true"><use href="#i-gavel"/></svg> Auction</button>
     <button class="tab-btn" onclick="switchPane('teams', this)">🛡️ Teams</button>
     <button class="tab-btn" onclick="switchPane('settings', this)">⚙️ Settings</button>
   </div>
@@ -341,17 +365,17 @@
           <span>🔔 Send Push Notification to all users on phone</span>
         </label>
 
-        <button class="btn btn-sold" onclick="markSold(false)">🔨 MARK SOLD &amp; UPDATE LIVE</button>
+        <button class="btn btn-sold" onclick="markSold(false)"><svg class="ico" aria-hidden="true"><use href="#i-gavel"/></svg> MARK SOLD &amp; UPDATE LIVE</button>
 
         <!-- Dedicated RTM Controls (Limit: 1 per team) -->
         <div class="rtm-panel-box">
           <div class="rtm-panel-head">
-            <span>🃏 Right To Match (RTM Card)</span>
+            <span><svg class="ico" aria-hidden="true"><use href="#i-card"/></svg> Right To Match (RTM Card)</span>
             <span style="font-size:11px;color:#e9d5ff;">Limit: 1 / Team</span>
           </div>
           <div class="btn-grid" style="margin-top:0;">
             <button class="btn btn-rtm-alert" id="btnTriggerRtm" onclick="triggerRtmBanner()">⚡ RTM Live Banner</button>
-            <button class="btn btn-rtm-sell" id="btnSellRtm" onclick="markSold(true)">🃏 SELL VIA RTM</button>
+            <button class="btn btn-rtm-sell" id="btnSellRtm" onclick="markSold(true)"><svg class="ico" aria-hidden="true"><use href="#i-card"/></svg> SELL VIA RTM</button>
           </div>
         </div>
 
@@ -741,7 +765,7 @@
       const st = getTeamStats(team);
       if (st.rtmRemaining > 0) {
         bar.className = "rtm-status-bar avail";
-        bar.innerHTML = `<span>🃏 ${esc(team.short || team.name)} RTM AVAILABLE (${st.rtmRemaining}/${st.rtmLimit})</span><span>Purse: ${esc(fmtMoney(st.remaining))}</span>`;
+        bar.innerHTML = `<span><svg class="ico" aria-hidden="true"><use href="#i-card"/></svg> ${esc(team.short || team.name)} RTM AVAILABLE (${st.rtmRemaining}/${st.rtmLimit})</span><span>Purse: ${esc(fmtMoney(st.remaining))}</span>`;
         sellRtmBtn.disabled = false;
         triggerRtmBtn.disabled = false;
       } else {
@@ -1245,7 +1269,7 @@
         tList.innerHTML = teams.map(t => {
           const st = getTeamStats(t);
           const rtmHtml = st.rtmRemaining > 0
-            ? `<span class="rtm-badge avail">🃏 RTM ${st.rtmRemaining}/${st.rtmLimit}</span>`
+            ? `<span class="rtm-badge avail"><svg class="ico" aria-hidden="true"><use href="#i-card"/></svg> RTM ${st.rtmRemaining}/${st.rtmLimit}</span>`
             : `<span class="rtm-badge used">RTM USED</span>`;
           return `
             <div class="list-item">
@@ -1281,7 +1305,7 @@
           const avatarSrc = getPlayerAvatar(p, p.status === "SOLD" ? tColor : "#f5b942");
           const fallbackSrc = getCartoonAvatarUrl(p.name, p.role, p.status === "SOLD" ? tColor : "#f5b942");
           const uncapTxt = p.playerType === "UNCAPPED" ? " • Uncapped" : "";
-          const rtmChip = isRtm ? `<span class="rtm-badge avail">🃏 RTM</span>` : "";
+          const rtmChip = isRtm ? `<span class="rtm-badge avail"><svg class="ico" aria-hidden="true"><use href="#i-card"/></svg> RTM</span>` : "";
           const sub = p.status === "SOLD"
             ? `${esc(p.role)}${uncapTxt} • ${isRtm ? "RTM to" : "Sold to"} <strong>${esc((t && t.name) || p.teamName)}</strong> for <strong style="color:var(--gold);">${esc(fmtMoney(p.price))}</strong>`
             : `${esc(p.role)}${uncapTxt} • <span style="color:var(--red);">UNSOLD</span>`;
