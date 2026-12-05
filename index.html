@@ -1697,6 +1697,16 @@ const HERO_SCENES = {
     // Real animation files: put them in /anim as bat / bowl / wk / ar  (.mp4 .webm .webp .gif or Lottie .json).
     const USE_BUILTIN_CARTOON = false;
     const ANIM_CACHE = {};
+    function animDbg(msg) {
+      if (!/[?&]debug/.test(location.search)) return;
+      let d = document.getElementById("animDbg");
+      if (!d) {
+        d = document.createElement("div"); d.id = "animDbg";
+        d.style.cssText = "position:fixed;left:8px;right:8px;top:70px;z-index:9999;background:rgba(0,0,0,.88);color:#7dd3fc;font:12px monospace;padding:8px;border-radius:8px;white-space:pre-wrap;pointer-events:none";
+        document.body.appendChild(d);
+      }
+      d.textContent += msg + "\n";
+    }
     const ANIM_TYPES = [["mp4", "video"], ["webm", "video"], ["webp", "img"], ["gif", "img"], ["json", "lottie"]];
     function loadLottieLib() {
       return window.lottie ? Promise.resolve() : new Promise((res, rej) => {
@@ -1712,14 +1722,17 @@ const HERO_SCENES = {
           const url = "./anim/" + k.toLowerCase() + "." + ext;
           const r = await fetch(url, { method: "HEAD" });
           const ct = r.headers.get("content-type") || "";
+          animDbg(url + " -> " + r.status + " " + ct);
           if (r.ok && !ct.includes("text/html")) return (ANIM_CACHE[k] = { url, type });
         } catch (e) {}
       }
       try {
         const r = await fetch("./anim/idle.mp4", { method: "HEAD" });
         const ct = r.headers.get("content-type") || "";
+        animDbg("idle.mp4 -> " + r.status + " " + ct);
         if (r.ok && !ct.includes("text/html")) return (ANIM_CACHE[k] = { url: "./anim/idle.mp4", type: "video", idle: true });
-      } catch (e) {}
+      } catch (e) { animDbg("idle fetch error: " + e); }
+      animDbg("no animation file found for " + k);
       return (ANIM_CACHE[k] = null);
     }
     async function mountScene(el, k) {
@@ -1733,7 +1746,8 @@ const HERO_SCENES = {
       el.classList.add("media"); if (f.idle) el.classList.add("stand");
       if (f.type === "video") {
         el.innerHTML = '<video src="' + f.url + '" autoplay muted loop playsinline webkit-playsinline preload="auto"></video>';
-        const v = el.querySelector("video"); v.muted = true; v.play().catch(() => {});
+        const v = el.querySelector("video"); v.muted = true; v.play().catch(e => animDbg("play blocked: " + e));
+        v.onerror = () => animDbg("video error"); v.onloadeddata = () => animDbg("video loaded OK");
       } else if (f.type === "img") {
         el.innerHTML = '<img src="' + f.url + '" alt="">';
       } else {
@@ -1750,7 +1764,7 @@ const HERO_SCENES = {
       if (!el) return;
       const r = String(role || "BAT").toUpperCase();
       const k = /WK|KEEP/.test(r) ? "WK" : /AR|ALL/.test(r) ? "AR" : /BOWL/.test(r) ? "BOWL" : "BAT";
-      if (el.dataset.role !== k) { el.dataset.role = k; mountScene(el, k); }
+      if (el.dataset.role !== k) { el.dataset.role = k; animDbg("build v3, role " + k); mountScene(el, k); }
       el.style.setProperty("--sc", col || "#f5b942");
       el.classList.toggle("on", el.dataset.ready === "1");
       el.classList.toggle("dim", mode === "UNSOLD");
