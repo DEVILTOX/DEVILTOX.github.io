@@ -1987,7 +1987,7 @@ const HERO_SCENES = {
           teamWrap.style.display = "none";
         }
       } else if (mode === "ON_BLOCK") {
-        priceEl.textContent = liveBanner.price ? "Base: " + fmtMoney(liveBanner.price) : "Bidding Live...";
+        priceEl.textContent = liveBanner.price ? (liveBanner.bidding ? "Current Bid: " : "Base: ") + fmtMoney(liveBanner.price) + (liveBanner.bidding && liveBanner.leadTeam ? " \u2022 " + liveBanner.leadTeam : "") : "Bidding Live...";
         priceEl.style.display = "block";
         teamWrap.style.display = "none";
       } else {
