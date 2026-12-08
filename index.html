@@ -1057,6 +1057,8 @@
     /* standing 3D idle character beside the photo */
     .hero-scene.media.stand { width: 72px; height: 166px; right: -82px; top: -8px; bottom: auto; border-radius: 16px; border-width: 2.5px; }
     @media (max-width: 380px) { .hero-scene.media.stand { width: 64px; height: 148px; right: -74px; } }
+    .bid-bump { animation: bidBump 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.3); }
+    @keyframes bidBump { 0% { transform: scale(0.8); filter: brightness(1.8); } 60% { transform: scale(1.14); } 100% { transform: scale(1); filter: none; } }
   </style>
 </head>
 <body>
@@ -1924,7 +1926,7 @@ const HERO_SCENES = {
         badge.textContent = "⚡ RTM CARD ACTIVATED!";
       } else {
         badge.className = "status-badge status-" + mode;
-        badge.innerHTML = mode === "SOLD" ? ICO_GAVEL + " SOLD!" : mode === "UNSOLD" ? "❌ UNSOLD" : "🔥 ON THE BLOCK";
+        badge.innerHTML = mode === "SOLD" ? ICO_GAVEL + " SOLD!" : mode === "UNSOLD" ? "❌ UNSOLD" : (liveBanner.bidding ? "🔥 BIDDING LIVE" : "🔥 ON THE BLOCK");
       }
 
       playerEl.textContent = liveBanner.playerName || "Player";
@@ -1987,9 +1989,24 @@ const HERO_SCENES = {
           teamWrap.style.display = "none";
         }
       } else if (mode === "ON_BLOCK") {
-        priceEl.textContent = liveBanner.price ? (liveBanner.bidding ? "Current Bid: " : "Base: ") + fmtMoney(liveBanner.price) + (liveBanner.bidding && liveBanner.leadTeam ? " \u2022 " + liveBanner.leadTeam : "") : "Bidding Live...";
+        const lead = liveBanner.leadTeamId && teamsObj[liveBanner.leadTeamId];
+        priceEl.textContent = liveBanner.price ? (liveBanner.bidding ? "Current Bid: " : "Base: ") + fmtMoney(liveBanner.price) : "Bidding Live...";
         priceEl.style.display = "block";
-        teamWrap.style.display = "none";
+        if (liveBanner.bidding && liveBanner.price && window._lastBidShown !== liveBanner.price + "|" + (liveBanner.leadTeamId || "")) {
+          window._lastBidShown = liveBanner.price + "|" + (liveBanner.leadTeamId || "");
+          priceEl.classList.remove("bid-bump"); void priceEl.offsetWidth; priceEl.classList.add("bid-bump");
+        }
+        if (liveBanner.bidding && lead) {
+          teamLogoEl.innerHTML = renderTeamBadgeHtml(lead, 30);
+          teamName.textContent = lead.name + " • Leading";
+          teamWrap.style.display = "block";
+        } else if (liveBanner.bidding && liveBanner.leadTeam) {
+          teamLogoEl.innerHTML = "";
+          teamName.textContent = liveBanner.leadTeam + " • Leading";
+          teamWrap.style.display = "block";
+        } else {
+          teamWrap.style.display = "none";
+        }
       } else {
         priceEl.style.display = "none";
         teamWrap.style.display = "none";
