@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MPAL 2027 • 250 Photos Auto-Renamer & ZIP</title>
+  <title>MPAL 2027 • Screenshot & Photo Face Cropper</title>
   <meta name="theme-color" content="#070b14" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -13,7 +13,7 @@
       --bg: #070b14;
       --surface: #11192c;
       --surface-2: #1c2742;
-      --border: rgba(255, 255, 255, 0.1);
+      --border: rgba(255, 255, 255, 0.11);
       --gold: #f5b942;
       --gold-bright: #fde047;
       --green: #10b981;
@@ -23,7 +23,7 @@
       --text: #f8fafc;
       --muted: #94a3b8;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
       font-family: 'Outfit', system-ui, sans-serif;
       background: var(--bg); color: var(--text);
@@ -36,7 +36,7 @@
       padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
     .topbar h1 {
-      font-family: 'Rajdhani', sans-serif; font-size: 21px; font-weight: 800; color: var(--gold);
+      font-family: 'Rajdhani', sans-serif; font-size: 20px; font-weight: 800; color: var(--gold);
     }
     .container { max-width: 820px; margin: 0 auto; padding: 14px; }
     .card {
@@ -44,7 +44,7 @@
       border-radius: 16px; padding: 15px; margin-bottom: 14px;
     }
     .btn {
-      border: none; border-radius: 11px; padding: 11px 15px;
+      border: none; border-radius: 11px; padding: 11px 14px;
       font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
@@ -67,10 +67,10 @@
     }
     .search-inp:focus { border-color: var(--gold); }
 
-    /* Unmatched Tray */
+    /* Unmatched Screenshots Tray */
     .unmatched-box {
-      display: none; background: rgba(168, 85, 247, 0.12);
-      border: 1px solid rgba(192, 132, 252, 0.45); border-radius: 15px;
+      display: none; background: rgba(168, 85, 247, 0.14);
+      border: 1.5px solid rgba(192, 132, 252, 0.55); border-radius: 15px;
       padding: 12px; margin-bottom: 14px;
     }
     .unmatched-box.show { display: block; }
@@ -78,41 +78,83 @@
       display: flex; gap: 10px; overflow-x: auto; padding: 6px 2px;
     }
     .u-thumb {
-      flex-shrink: 0; width: 76px; text-align: center; cursor: pointer;
-      padding: 5px; border-radius: 10px; border: 2px solid transparent; background: var(--bg);
+      flex-shrink: 0; width: 78px; text-align: center; cursor: pointer;
+      padding: 5px; border-radius: 11px; border: 2px solid transparent; background: var(--bg);
+      position: relative;
     }
-    .u-thumb.selected { border-color: var(--gold-bright); background: rgba(245,185,66,0.16); }
-    .u-thumb img { width: 54px; height: 54px; border-radius: 50%; object-fit: cover; object-position: top center; display: block; margin: 0 auto 4px; }
+    .u-thumb.selected { border-color: var(--gold-bright); background: rgba(245,185,66,0.18); }
+    .u-thumb img { width: 54px; height: 68px; border-radius: 8px; object-fit: cover; object-position: top center; display: block; margin: 0 auto 4px; }
     .u-thumb span { display: block; font-size: 10px; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     /* Players Grid */
     .grid {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px;
+      display: grid; grid-template-columns: repeat(1, 1fr); gap: 9px;
     }
-    @media (min-width: 600px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (min-width: 520px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 760px) { .grid { grid-template-columns: repeat(3, 1fr); } }
     .p-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: 13px;
-      padding: 10px; display: flex; align-items: center; gap: 9px; cursor: pointer;
+      padding: 10px; display: flex; align-items: center; justify-content: space-between; gap: 9px; cursor: pointer;
       transition: 0.15s;
     }
-    .p-card.has-photo { border-color: rgba(16, 185, 129, 0.55); background: rgba(16, 185, 129, 0.08); }
+    .p-card.has-photo { border-color: rgba(16, 185, 129, 0.58); background: rgba(16, 185, 129, 0.08); }
     .p-card.assign-target { border-color: var(--gold-bright); animation: pulseTarget 1.1s infinite; }
     @keyframes pulseTarget { 0%,100% { box-shadow: 0 0 0 rgba(245,185,66,0); } 50% { box-shadow: 0 0 16px rgba(245,185,66,0.45); } }
+    .p-left { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
     .p-avatar {
-      width: 46px; height: 46px; border-radius: 50%; background: var(--surface-2);
+      width: 48px; height: 48px; border-radius: 50%; background: var(--surface-2);
       border: 2px solid rgba(255,255,255,0.15); overflow: hidden; flex-shrink: 0;
       display: grid; place-items: center; font-family: 'Rajdhani', sans-serif; font-weight: 800; color: var(--gold);
     }
     .p-card.has-photo .p-avatar { border-color: var(--green); }
     .p-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
     .p-meta { min-width: 0; flex: 1; }
-    .p-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .p-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
+    .p-name { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .p-sub { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+    .crop-mini-btn {
+      background: rgba(245,185,66,0.16); border: 1px solid rgba(245,185,66,0.45);
+      color: var(--gold-bright); font-size: 10.5px; font-weight: 700;
+      padding: 5px 8px; border-radius: 8px; cursor: pointer; flex-shrink: 0;
+    }
+
+    /* Interactive Face Cropper Modal */
+    .crop-modal {
+      position: fixed; inset: 0; z-index: 250;
+      background: rgba(5, 8, 16, 0.92); backdrop-filter: blur(10px);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .crop-modal.open { display: flex; }
+    .crop-sheet {
+      width: 100%; max-width: 410px; background: var(--surface);
+      border: 1.5px solid rgba(245, 185, 66, 0.55); border-radius: 22px;
+      padding: 18px 16px; text-align: center;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.75);
+    }
+    .crop-title { font-family: 'Rajdhani', sans-serif; font-size: 22px; font-weight: 800; color: var(--gold); }
+    .crop-hint { font-size: 12px; color: var(--muted); margin: 3px 0 12px; }
+    .crop-stage-wrap {
+      position: relative; width: 250px; height: 250px; margin: 0 auto 12px;
+      border-radius: 50%; overflow: hidden;
+      border: 3.5px solid var(--gold-bright);
+      background: #070b14;
+      box-shadow: 0 0 0 6px rgba(245,185,66,0.15), 0 12px 30px rgba(0,0,0,0.6);
+      touch-action: none; cursor: grab;
+    }
+    .crop-stage-wrap:active { cursor: grabbing; }
+    .crop-stage-wrap canvas { width: 100%; height: 100%; display: block; }
+    .zoom-row {
+      display: flex; align-items: center; gap: 10px; margin: 10px 6px 12px;
+      font-size: 12px; color: var(--muted); font-weight: 700;
+    }
+    .zoom-row input[type="range"] { flex: 1; accent-color: var(--gold); height: 6px; }
+    .preset-row { display: flex; justify-content: center; gap: 7px; margin-bottom: 14px; }
+    .crop-actions { display: grid; grid-template-columns: 1fr 1.4fr; gap: 9px; }
 
     .toast {
       position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px);
-      z-index: 200; background: var(--gold); color: #1a1102; padding: 10px 18px;
+      z-index: 300; background: var(--gold); color: #1a1102; padding: 10px 18px;
       border-radius: 999px; font-size: 13px; font-weight: 800; opacity: 0; pointer-events: none; transition: 0.2s;
+      max-width: 92vw; text-align: center;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
@@ -121,33 +163,33 @@
   <div class="toast" id="toast"></div>
 
   <header class="topbar">
-    <h1>📸 MPAL Photo Mapper</h1>
+    <h1>📸 Screenshot &amp; Photo Setup</h1>
     <a href="./mic.html" class="btn btn-blue btn-sm" style="text-decoration:none;">Open Mic ↗</a>
   </header>
 
   <main class="container">
     <div class="card">
       <p style="font-size:13px;color:#cbd5e1;line-height:1.5;margin-bottom:12px;">
-        Apne phone/PC se <strong>saari player photos ek saath select karo</strong>. Jin photos mein player ka naam ya Lot No likha hoga wo <strong>khud match</strong> ho jayengi, aur baaki ko 1-tap se assign karke seedha <strong>photos.zip</strong> download kar lo!
+        Apne <strong>Screenshots (SS) ya Photos</strong> select karo — har screenshot ke liye <strong>Face Cropper</strong> khulega jisse tum ungli se drag &amp; zoom karke sirf player ka chehra circle mein set kar sakte ho, aur phir ek click mein <strong>photos.zip</strong> download kar lo!
       </p>
       <div class="action-bar">
-        <button class="btn btn-gold" onclick="document.getElementById('bulkFiles').click()">📁 Select Photos (Bulk)</button>
+        <button class="btn btn-gold" onclick="document.getElementById('bulkFiles').click()">📦 Select ZIP / Photos</button>
         <button class="btn btn-green" id="downloadZipBtn" onclick="exportPhotosZip()">⬇ Download photos.zip (0)</button>
       </div>
-      <input type="file" id="bulkFiles" accept="image/*" multiple style="display:none;" onchange="handleBulkSelect(event)" />
+      <input type="file" id="bulkFiles" accept="image/*,.zip,application/zip,application/x-zip-compressed" multiple style="display:none;" onchange="handleBulkSelect(event)" />
       <input type="file" id="singleFile" accept="image/*" style="display:none;" onchange="handleSingleSelect(event)" />
 
       <div class="stats-row">
-        <span>Matched: <strong id="matchedCount" style="color:var(--green);">0</strong> / <strong id="totalCount">250</strong></span>
-        <span>Unmatched Queue: <strong id="unmatchedCount" style="color:#d8b4fe;">0</strong></span>
-        <span>Auto-compressed (300×300 JPG)</span>
+        <span>Set Photos: <strong id="matchedCount" style="color:var(--green);">0</strong> / <strong id="totalCount">250</strong></span>
+        <span>Pending SS Queue: <strong id="unmatchedCount" style="color:#d8b4fe;">0</strong></span>
+        <span>300×300 Face JPG</span>
       </div>
     </div>
 
-    <!-- Unmatched Photos Queue -->
+    <!-- Unmatched Screenshots Tray -->
     <div class="unmatched-box" id="unmatchedBox">
       <div style="font-size:12px;font-weight:700;color:#fef08a;margin-bottom:4px;">
-        ⚠️ Niche wali photos ka naam match nahi hua — kisi photo par tap karke niche uske player par tap karo:
+        📱 Selected Screenshot par tap karo, phir niche uske Player par tap karke face crop set karo:
       </div>
       <div class="unmatched-strip" id="unmatchedStrip"></div>
     </div>
@@ -157,12 +199,58 @@
     <div class="grid" id="playersGrid"></div>
   </main>
 
+  <!-- INTERACTIVE FACE CROPPER MODAL -->
+  <div class="crop-modal" id="cropModal">
+    <div class="crop-sheet">
+      <div class="crop-title" id="cropPlayerTitle">Set Face Photo</div>
+      <div class="crop-hint">Ungli se drag karke chehra circle mein lao • Slider se zoom karo</div>
+
+      <div class="crop-stage-wrap" id="cropStage">
+        <canvas id="cropCanvas" width="300" height="300"></canvas>
+      </div>
+
+      <div class="zoom-row">
+        <span>🔍 Zoom</span>
+        <input type="range" id="zoomSlider" min="1" max="5" step="0.05" value="1.6" oninput="onZoomSlider(this.value)" />
+        <span id="zoomValText">1.6x</span>
+      </div>
+
+      <div class="preset-row">
+        <button class="btn btn-muted btn-sm" onclick="applyCropPreset('ss_top')">📱 SS Upper Face</button>
+        <button class="btn btn-muted btn-sm" onclick="applyCropPreset('center')">🎯 Center</button>
+        <button class="btn btn-muted btn-sm" onclick="applyCropPreset('fit')">🖼️ Fit</button>
+      </div>
+
+      <div class="crop-actions">
+        <button class="btn btn-muted" onclick="closeCropModal()">Cancel</button>
+        <button class="btn btn-gold" onclick="saveCroppedFace()">✅ Save Face Photo</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     let players = [];
-    const matchedPhotos = {}; // id -> { slug, dataUrl, bytes }
-    let unmatchedQueue = [];  // [{ id, origName, dataUrl, bytes }]
+    // matchedPhotos[id] = { slug, dataUrl, bytes, origImg, cropState }
+    const matchedPhotos = {};
+    // unmatchedQueue = [{ id, origName, thumbUrl, imgObj }]
+    let unmatchedQueue = [];
     let selectedUnmatchedIdx = -1;
     let targetPlayerIdForSingle = null;
+
+    // Active Cropper Session State
+    let cropSession = {
+      player: null,
+      img: null,
+      fromQueueIdx: null,
+      scale: 1.5,
+      minScale: 1,
+      offsetX: 0,
+      offsetY: 0,
+      dragging: false,
+      lastX: 0,
+      lastY: 0,
+      pinchDist: 0
+    };
 
     function showToast(msg) {
       const t = document.getElementById("toast");
@@ -176,60 +264,125 @@
       return String(s || "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
     }
 
-    // Compress any image to crisp 300x300 JPEG (~18-25KB) + return Uint8Array bytes
-    function processImageFile(file) {
+    function loadBlobAsImage(blob) {
       return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onerror = reject;
-        reader.onload = (ev) => {
-          const img = new Image();
-          img.onerror = reject;
-          img.onload = () => {
-            const size = 300;
-            const canvas = document.createElement("canvas");
-            canvas.width = size;
-            canvas.height = size;
-            const ctx = canvas.getContext("2d");
-            ctx.fillStyle = "#0f172a";
-            ctx.fillRect(0, 0, size, size);
-            const minSide = Math.min(img.width, img.height);
-            const sx = (img.width - minSide) / 2;
-            const sy = Math.max(0, (img.height - minSide) / 5);
-            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-            const dataUrl = canvas.toDataURL("image/jpeg", 0.84);
-            const b64 = dataUrl.split(",")[1];
-            const bin = atob(b64);
-            const bytes = new Uint8Array(bin.length);
-            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-            resolve({ dataUrl, bytes });
-          };
-          img.src = ev.target.result;
-        };
-        reader.readAsDataURL(file);
+        const url = URL.createObjectURL(blob);
+        const img = new Image();
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Invalid image")); };
+        img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+        img.src = url;
       });
+    }
+
+    function loadFileAsImage(file) {
+      return loadBlobAsImage(file);
+    }
+
+    async function extractImagesFromZipFile(zipFile) {
+      const buf = await zipFile.arrayBuffer();
+      const view = new DataView(buf);
+      const bytes = new Uint8Array(buf);
+      const dec = new TextDecoder("utf-8");
+
+      // Locate End of Central Directory (EOCD)
+      let eocdOffset = -1;
+      for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65558); i--) {
+        if (view.getUint32(i, true) === 0x06054b50) {
+          eocdOffset = i;
+          break;
+        }
+      }
+      if (eocdOffset < 0) throw new Error("Invalid ZIP file");
+
+      const totalEntries = view.getUint16(eocdOffset + 10, true);
+      let cdOffset = view.getUint32(eocdOffset + 16, true);
+      const extracted = [];
+
+      for (let idx = 0; idx < totalEntries; idx++) {
+        if (cdOffset + 46 > bytes.length || view.getUint32(cdOffset, true) !== 0x02014b50) break;
+        const method = view.getUint16(cdOffset + 10, true);
+        const compSize = view.getUint32(cdOffset + 20, true);
+        const nameLen = view.getUint16(cdOffset + 28, true);
+        const extraLen = view.getUint16(cdOffset + 30, true);
+        const commentLen = view.getUint16(cdOffset + 32, true);
+        const localHeaderOffset = view.getUint32(cdOffset + 42, true);
+
+        const rawPath = dec.decode(bytes.subarray(cdOffset + 46, cdOffset + 46 + nameLen));
+        cdOffset += 46 + nameLen + extraLen + commentLen;
+
+        // Skip directories & macOS hidden metadata
+        if (rawPath.endsWith("/") || rawPath.includes("__MACOSX/") || rawPath.split("/").pop().startsWith(".")) continue;
+        const baseName = rawPath.split("/").pop();
+        if (!/\.(jpg|jpeg|png|webp|avif|gif|bmp|jfif)$/i.test(baseName)) continue;
+
+        if (localHeaderOffset + 30 > bytes.length || view.getUint32(localHeaderOffset, true) !== 0x04034b50) continue;
+        const lNameLen = view.getUint16(localHeaderOffset + 26, true);
+        const lExtraLen = view.getUint16(localHeaderOffset + 28, true);
+        const dataStart = localHeaderOffset + 30 + lNameLen + lExtraLen;
+        const compData = bytes.subarray(dataStart, dataStart + compSize);
+
+        let rawImgBytes = null;
+        if (method === 0) {
+          rawImgBytes = compData;
+        } else if (method === 8 && typeof DecompressionStream !== "undefined") {
+          const ds = new DecompressionStream("deflate-raw");
+          const writer = ds.writable.getWriter();
+          writer.write(compData);
+          writer.close();
+          const outBuf = await new Response(ds.readable).arrayBuffer();
+          rawImgBytes = new Uint8Array(outBuf);
+        }
+
+        if (rawImgBytes) {
+          extracted.push({ name: baseName, blob: new Blob([rawImgBytes]) });
+        }
+      }
+      return extracted;
+    }
+
+    function autoCropCanvasToOutput(img, isTallScreenshot) {
+      const size = 300;
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(0, 0, size, size);
+
+      if (isTallScreenshot) {
+        // Smart default for phone screenshots: focus upper-center face area
+        const cropW = img.width * 0.65;
+        const sx = (img.width - cropW) / 2;
+        const sy = img.height * 0.14;
+        ctx.drawImage(img, sx, sy, cropW, cropW, 0, 0, size, size);
+      } else {
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = Math.max(0, (img.height - minSide) / 5);
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+      }
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.86);
+      const bin = atob(dataUrl.split(",")[1]);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return { dataUrl, bytes };
     }
 
     function matchPlayerByFilename(filename) {
       const base = filename.replace(/\.[^.]+$/, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
       if (!base) return null;
-
-      // Exact number match (e.g., "1.jpg" or "lot 45.png")
       const numOnly = base.match(/^(?:lot\s*)?(\d{1,3})$/);
       if (numOnly) {
         const id = parseInt(numOnly[1], 10);
         return players.find(p => p.id === id) || null;
       }
-
-      // Exact full name or slug match
       for (const p of players) {
         const pNorm = p.name.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-        if (base === pNorm || base.includes(pNorm) || pNorm.includes(base) && base.length >= 6) {
+        if (base === pNorm || base.includes(pNorm) || (pNorm.includes(base) && base.length >= 6)) {
           return p;
         }
       }
-
-      // Unique surname / token match
-      const tokens = base.split(/\s+/).filter(w => w.length >= 4);
+      const tokens = base.split(/\s+/).filter(w => w.length >= 4 && w !== "screenshot");
       for (const tok of tokens) {
         const hits = players.filter(p => p.name.toLowerCase().split(/\s+/).includes(tok));
         if (hits.length === 1) return hits[0];
@@ -240,22 +393,40 @@
     async function handleBulkSelect(e) {
       const files = Array.from(e.target.files || []);
       if (!files.length) return;
-      showToast(`⏳ Processing ${files.length} photos...`);
+      showToast(`⏳ Processing ${files.length} file(s)...`);
       let autoCount = 0;
 
+      // Expand any .zip files into individual image entries (converts .webp/.png/.avif/.jpeg -> .jpg automatically)
+      const itemsToProcess = [];
       for (const f of files) {
+        if (/\.zip$/i.test(f.name)) {
+          try {
+            const zipItems = await extractImagesFromZipFile(f);
+            itemsToProcess.push(...zipItems);
+          } catch (err) {
+            showToast(`⚠️ ZIP read error: ${f.name}`);
+          }
+        } else {
+          itemsToProcess.push({ name: f.name, blob: f });
+        }
+      }
+
+      for (const item of itemsToProcess) {
         try {
-          const { dataUrl, bytes } = await processImageFile(f);
-          const hit = matchPlayerByFilename(f.name);
+          const img = await loadBlobAsImage(item.blob);
+          const isTallSS = (img.height / img.width) > 1.35;
+          const hit = matchPlayerByFilename(item.name);
           if (hit) {
-            matchedPhotos[hit.id] = { slug: hit.slug, dataUrl, bytes };
+            const out = autoCropCanvasToOutput(img, isTallSS);
+            matchedPhotos[hit.id] = { slug: hit.slug, dataUrl: out.dataUrl, bytes: out.bytes, origImg: img };
             autoCount++;
           } else {
+            const thumbOut = autoCropCanvasToOutput(img, isTallSS);
             unmatchedQueue.push({
               id: Date.now() + Math.random(),
-              origName: f.name,
-              dataUrl,
-              bytes
+              origName: item.name,
+              thumbUrl: thumbOut.dataUrl,
+              imgObj: img
             });
           }
         } catch (err) {}
@@ -265,7 +436,11 @@
         selectedUnmatchedIdx = 0;
       }
       updateUI();
-      showToast(`✅ ${autoCount} auto-matched! ${unmatchedQueue.length} manual queue mein.`);
+      if (autoCount && !unmatchedQueue.length) {
+        showToast(`✅ ${autoCount} photos .JPG me convert & auto-match ho gayi!`);
+      } else {
+        showToast(`✅ ${autoCount} auto-matched, ${unmatchedQueue.length} queue mein (tap karke set karo)`);
+      }
       e.target.value = "";
     }
 
@@ -275,12 +450,10 @@
       const p = players.find(x => x.id === targetPlayerIdForSingle);
       if (!p) return;
       try {
-        const { dataUrl, bytes } = await processImageFile(f);
-        matchedPhotos[p.id] = { slug: p.slug, dataUrl, bytes };
-        updateUI();
-        showToast(`✅ ${p.name} → ${p.slug}.jpg ready!`);
+        const img = await loadFileAsImage(f);
+        openCropModal(p, img, null);
       } catch (err) {
-        showToast("❌ Photo load nahi hui");
+        showToast("❌ Image load nahi hui");
       }
       e.target.value = "";
     }
@@ -294,20 +467,201 @@
       const p = players.find(x => x.id === playerId);
       if (!p) return;
 
-      // If an unmatched photo is selected, assign it to this player!
+      // If an unmatched screenshot is selected, open Face Cropper for this player!
       if (selectedUnmatchedIdx >= 0 && unmatchedQueue[selectedUnmatchedIdx]) {
-        const item = unmatchedQueue.splice(selectedUnmatchedIdx, 1)[0];
-        matchedPhotos[p.id] = { slug: p.slug, dataUrl: item.dataUrl, bytes: item.bytes };
-        selectedUnmatchedIdx = unmatchedQueue.length ? 0 : -1;
-        updateUI();
-        showToast(`✅ Assigned to ${p.name} (${p.slug}.jpg)!`);
+        const item = unmatchedQueue[selectedUnmatchedIdx];
+        openCropModal(p, item.imgObj, selectedUnmatchedIdx);
         return;
       }
 
-      // Otherwise open single file picker for this player
+      // Otherwise pick a screenshot/photo from device for this player
       targetPlayerIdForSingle = p.id;
       document.getElementById("singleFile").click();
     }
+
+    function reCropPlayer(ev, playerId) {
+      ev.stopPropagation();
+      const p = players.find(x => x.id === playerId);
+      const m = matchedPhotos[playerId];
+      if (!p || !m || !m.origImg) return;
+      openCropModal(p, m.origImg, null);
+    }
+
+    // ==================== INTERACTIVE FACE CROPPER ====================
+    function openCropModal(player, img, fromQueueIdx) {
+      cropSession.player = player;
+      cropSession.img = img;
+      cropSession.fromQueueIdx = fromQueueIdx;
+
+      const stageSize = 300;
+      cropSession.minScale = Math.max(stageSize / img.width, stageSize / img.height);
+      const isTallSS = (img.height / img.width) > 1.35;
+
+      document.getElementById("cropPlayerTitle").textContent = `#${player.id} ${player.name}`;
+      document.getElementById("cropModal").classList.add("open");
+
+      applyCropPreset(isTallSS ? "ss_top" : "center");
+    }
+
+    function closeCropModal() {
+      document.getElementById("cropModal").classList.remove("open");
+      cropSession.player = null;
+      cropSession.img = null;
+    }
+
+    function applyCropPreset(mode) {
+      const img = cropSession.img;
+      if (!img) return;
+      const stageSize = 300;
+      const minS = cropSession.minScale;
+
+      if (mode === "ss_top") {
+        // Zoom into upper-center face region of a mobile screenshot
+        cropSession.scale = minS * 1.65;
+        const drawW = img.width * cropSession.scale;
+        const drawH = img.height * cropSession.scale;
+        cropSession.offsetX = (stageSize - drawW) / 2;
+        cropSession.offsetY = -drawH * 0.14;
+      } else if (mode === "center") {
+        cropSession.scale = minS * 1.15;
+        const drawW = img.width * cropSession.scale;
+        const drawH = img.height * cropSession.scale;
+        cropSession.offsetX = (stageSize - drawW) / 2;
+        cropSession.offsetY = (stageSize - drawH) * 0.25;
+      } else {
+        cropSession.scale = minS;
+        const drawW = img.width * cropSession.scale;
+        const drawH = img.height * cropSession.scale;
+        cropSession.offsetX = (stageSize - drawW) / 2;
+        cropSession.offsetY = (stageSize - drawH) / 2;
+      }
+
+      const relZoom = Number((cropSession.scale / minS).toFixed(2));
+      const slider = document.getElementById("zoomSlider");
+      slider.value = Math.min(5, Math.max(1, relZoom));
+      document.getElementById("zoomValText").textContent = slider.value + "x";
+      clampAndDrawCrop();
+    }
+
+    function onZoomSlider(val) {
+      const img = cropSession.img;
+      if (!img) return;
+      const stageSize = 300;
+      const oldScale = cropSession.scale;
+      const newScale = cropSession.minScale * parseFloat(val);
+      const cx = stageSize / 2;
+      const cy = stageSize / 2;
+      cropSession.offsetX = cx - ((cx - cropSession.offsetX) / oldScale) * newScale;
+      cropSession.offsetY = cy - ((cy - cropSession.offsetY) / oldScale) * newScale;
+      cropSession.scale = newScale;
+      document.getElementById("zoomValText").textContent = Number(val).toFixed(1) + "x";
+      clampAndDrawCrop();
+    }
+
+    function clampAndDrawCrop() {
+      const img = cropSession.img;
+      if (!img) return;
+      const canvas = document.getElementById("cropCanvas");
+      const ctx = canvas.getContext("2d");
+      const stageSize = 300;
+      const drawW = img.width * cropSession.scale;
+      const drawH = img.height * cropSession.scale;
+
+      // Keep image covering the 300x300 circle
+      if (cropSession.offsetX > 0) cropSession.offsetX = 0;
+      if (cropSession.offsetY > 0) cropSession.offsetY = 0;
+      if (cropSession.offsetX < stageSize - drawW) cropSession.offsetX = stageSize - drawW;
+      if (cropSession.offsetY < stageSize - drawH) cropSession.offsetY = stageSize - drawH;
+
+      ctx.fillStyle = "#070b14";
+      ctx.fillRect(0, 0, stageSize, stageSize);
+      ctx.drawImage(img, cropSession.offsetX, cropSession.offsetY, drawW, drawH);
+    }
+
+    function saveCroppedFace() {
+      const p = cropSession.player;
+      const img = cropSession.img;
+      if (!p || !img) return;
+      const canvas = document.getElementById("cropCanvas");
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.86);
+      const bin = atob(dataUrl.split(",")[1]);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+
+      matchedPhotos[p.id] = {
+        slug: p.slug,
+        dataUrl,
+        bytes,
+        origImg: img
+      };
+
+      if (cropSession.fromQueueIdx != null && unmatchedQueue[cropSession.fromQueueIdx]) {
+        unmatchedQueue.splice(cropSession.fromQueueIdx, 1);
+        selectedUnmatchedIdx = unmatchedQueue.length ? 0 : -1;
+      }
+
+      closeCropModal();
+      updateUI();
+      showToast(`✅ ${p.name} ka face set ho gaya (${p.slug}.jpg)!`);
+    }
+
+    // Touch & Mouse Drag + Pinch-to-Zoom on Crop Stage
+    const stageEl = document.getElementById("cropStage");
+    stageEl.addEventListener("mousedown", (e) => {
+      cropSession.dragging = true;
+      cropSession.lastX = e.clientX;
+      cropSession.lastY = e.clientY;
+    });
+    window.addEventListener("mousemove", (e) => {
+      if (!cropSession.dragging) return;
+      const scaleFactor = 300 / stageEl.clientWidth;
+      cropSession.offsetX += (e.clientX - cropSession.lastX) * scaleFactor;
+      cropSession.offsetY += (e.clientY - cropSession.lastY) * scaleFactor;
+      cropSession.lastX = e.clientX;
+      cropSession.lastY = e.clientY;
+      clampAndDrawCrop();
+    });
+    window.addEventListener("mouseup", () => { cropSession.dragging = false; });
+
+    stageEl.addEventListener("touchstart", (e) => {
+      if (e.touches.length === 1) {
+        cropSession.dragging = true;
+        cropSession.lastX = e.touches[0].clientX;
+        cropSession.lastY = e.touches[0].clientY;
+      } else if (e.touches.length === 2) {
+        cropSession.dragging = false;
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        cropSession.pinchDist = Math.hypot(dx, dy);
+      }
+    }, { passive: true });
+
+    stageEl.addEventListener("touchmove", (e) => {
+      e.preventDefault();
+      if (e.touches.length === 1 && cropSession.dragging) {
+        const scaleFactor = 300 / stageEl.clientWidth;
+        cropSession.offsetX += (e.touches[0].clientX - cropSession.lastX) * scaleFactor;
+        cropSession.offsetY += (e.touches[0].clientY - cropSession.lastY) * scaleFactor;
+        cropSession.lastX = e.touches[0].clientX;
+        cropSession.lastY = e.touches[0].clientY;
+        clampAndDrawCrop();
+      } else if (e.touches.length === 2 && cropSession.pinchDist > 0) {
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        const newDist = Math.hypot(dx, dy);
+        const slider = document.getElementById("zoomSlider");
+        const curRel = parseFloat(slider.value);
+        const nextRel = Math.min(5, Math.max(1, curRel * (newDist / cropSession.pinchDist)));
+        cropSession.pinchDist = newDist;
+        slider.value = nextRel.toFixed(2);
+        onZoomSlider(slider.value);
+      }
+    }, { passive: false });
+
+    stageEl.addEventListener("touchend", () => {
+      cropSession.dragging = false;
+      cropSession.pinchDist = 0;
+    });
 
     function updateUI() {
       const mKeys = Object.keys(matchedPhotos);
@@ -322,7 +676,7 @@
         uBox.classList.add("show");
         uStrip.innerHTML = unmatchedQueue.map((u, idx) => `
           <div class="u-thumb ${idx === selectedUnmatchedIdx ? "selected" : ""}" onclick="selectUnmatched(${idx})">
-            <img src="${u.dataUrl}" alt="" />
+            <img src="${u.thumbUrl}" alt="" />
             <span>${esc(u.origName)}</span>
           </div>
         `).join("");
@@ -344,19 +698,22 @@
         const m = matchedPhotos[p.id];
         return `
           <div class="p-card ${m ? "has-photo" : ""} ${assigning ? "assign-target" : ""}" onclick="onPlayerCardClick(${p.id})">
-            <div class="p-avatar">
-              ${m ? `<img src="${m.dataUrl}" alt="${esc(p.name)}" />` : `#${p.id}`}
+            <div class="p-left">
+              <div class="p-avatar">
+                ${m ? `<img src="${m.dataUrl}" alt="${esc(p.name)}" />` : `#${p.id}`}
+              </div>
+              <div class="p-meta">
+                <div class="p-name">${esc(p.name)}</div>
+                <div class="p-sub">#${p.id} • ${esc(p.role)} • ${m ? esc(p.slug + ".jpg") : "Tap to add SS"}</div>
+              </div>
             </div>
-            <div class="p-meta">
-              <div class="p-name">${esc(p.name)}</div>
-              <div class="p-sub">#${p.id} • ${esc(p.role)} • ${m ? esc(p.slug + ".jpg") : "Tap to add"}</div>
-            </div>
+            ${m ? `<button class="crop-mini-btn" onclick="reCropPlayer(event, ${p.id})">✂️ Crop</button>` : ""}
           </div>
         `;
       }).join("");
     }
 
-    // Pure Zero-Dependency ZIP Builder (Store method - instant & 100% compatible with Android/Windows/GitHub)
+    // Zero-Dependency ZIP Builder
     function buildZipBlob(entries) {
       const crcTable = new Uint32Array(256);
       for (let i = 0; i < 256; i++) {
@@ -384,15 +741,11 @@
         const lv = new DataView(lfh.buffer);
         lv.setUint32(0, 0x04034b50, true);
         lv.setUint16(4, 20, true);
-        lv.setUint16(6, 0, true);
-        lv.setUint16(8, 0, true); // store
-        lv.setUint16(10, 0, true);
-        lv.setUint16(12, 0, true);
+        lv.setUint16(8, 0, true);
         lv.setUint32(14, crc, true);
         lv.setUint32(18, data.length, true);
         lv.setUint32(22, data.length, true);
         lv.setUint16(26, nameBytes.length, true);
-        lv.setUint16(28, 0, true);
         lfh.set(nameBytes, 30);
 
         const cdh = new Uint8Array(46 + nameBytes.length);
@@ -400,19 +753,11 @@
         cv.setUint32(0, 0x02014b50, true);
         cv.setUint16(4, 20, true);
         cv.setUint16(6, 20, true);
-        cv.setUint16(8, 0, true);
         cv.setUint16(10, 0, true);
-        cv.setUint16(12, 0, true);
-        cv.setUint16(14, 0, true);
         cv.setUint32(16, crc, true);
         cv.setUint32(20, data.length, true);
         cv.setUint32(24, data.length, true);
         cv.setUint16(28, nameBytes.length, true);
-        cv.setUint16(30, 0, true);
-        cv.setUint16(32, 0, true);
-        cv.setUint16(34, 0, true);
-        cv.setUint16(36, 0, true);
-        cv.setUint32(38, 0, true);
         cv.setUint32(42, offset, true);
         cdh.set(nameBytes, 46);
 
@@ -425,20 +770,17 @@
       const eocd = new Uint8Array(22);
       const ev = new DataView(eocd.buffer);
       ev.setUint32(0, 0x06054b50, true);
-      ev.setUint16(4, 0, true);
-      ev.setUint16(6, 0, true);
       ev.setUint16(8, entries.length, true);
       ev.setUint16(10, entries.length, true);
       ev.setUint32(12, cdSize, true);
       ev.setUint32(16, offset, true);
-      ev.setUint16(20, 0, true);
 
       return new Blob([...localChunks, ...centralChunks, eocd], { type: "application/zip" });
     }
 
     function exportPhotosZip() {
       const keys = Object.keys(matchedPhotos);
-      if (!keys.length) return showToast("Pehle kam se kam 1 photo select karo!");
+      if (!keys.length) return showToast("Pehle kam se kam 1 screenshot/photo set karo!");
       const entries = keys.map(k => ({
         path: "photos/" + matchedPhotos[k].slug + ".jpg",
         bytes: matchedPhotos[k].bytes
@@ -452,7 +794,7 @@
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 4000);
-      showToast(`📦 photos.zip (${entries.length} photos) downloaded!`);
+      showToast(`📦 photos.zip (${entries.length} face photos) downloaded!`);
     }
 
     fetch("./players.json")

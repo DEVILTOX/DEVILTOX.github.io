@@ -276,24 +276,36 @@
 
     /* Team Quick Tap Grid */
     .teams-tap-grid {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px;
     }
-    @media (min-width: 540px) { .teams-tap-grid { grid-template-columns: repeat(3, 1fr); } }
     .team-tap-btn {
-      display: flex; align-items: center; gap: 8px; text-align: left;
-      padding: 8px 9px; border-radius: 12px;
-      background: rgba(7, 11, 20, 0.72); border: 1px solid var(--border);
+      display: flex; align-items: center; gap: 9px; text-align: left;
+      padding: 10px 10px; border-radius: 13px;
+      background: rgba(7, 11, 20, 0.76); border: 1px solid var(--border);
       color: #fff; font-family: inherit; cursor: pointer; transition: 0.14s;
       position: relative; overflow: hidden;
     }
     .team-tap-btn:active { transform: scale(0.97); }
     .team-tap-btn.leading {
-      border-color: var(--gold); background: rgba(245, 185, 66, 0.14);
-      box-shadow: 0 0 16px rgba(245, 185, 66, 0.22);
+      border-color: var(--gold); background: rgba(245, 185, 66, 0.16);
+      box-shadow: 0 0 16px rgba(245, 185, 66, 0.24);
     }
     .team-tap-meta { min-width: 0; flex: 1; }
-    .team-tap-short { font-family: 'Rajdhani', sans-serif; font-size: 14px; font-weight: 800; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .team-tap-sub { font-size: 10px; color: var(--muted); margin-top: 2px; display: flex; gap: 5px; align-items: center; }
+    .team-tap-full {
+      font-size: 13px; font-weight: 700; line-height: 1.2; color: #fff;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+      overflow: hidden; word-break: break-word;
+    }
+    .team-tap-short-row {
+      display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 3px;
+    }
+    .team-short-pill {
+      font-family: 'Rajdhani', sans-serif; font-size: 11px; font-weight: 800;
+      letter-spacing: 0.6px; color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 0px 6px; border-radius: 4px; text-transform: uppercase;
+    }
+    .team-tap-sub { font-size: 10.5px; color: var(--muted); margin-top: 4px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
     .rtm-mini { font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 4px; }
     .rtm-mini.ok { background: rgba(168,85,247,0.3); color: #fef08a; border: 1px solid rgba(216,180,254,0.5); }
     .rtm-mini.no { background: rgba(148,163,184,0.12); color: #64748b; text-decoration: line-through; }
@@ -823,11 +835,17 @@
       const lotId = catalogItem && catalogItem.id;
       const localCandidates = [
         `./photos/${slug}.jpg`,
+        `./photos/${slug}.jpeg`,
         `./photos/${slug}.png`,
         `./photos/${slug}.webp`
       ];
       if (lotId) {
-        localCandidates.push(`./photos/${lotId}.jpg`, `./photos/${lotId}.png`);
+        localCandidates.push(
+          `./photos/${lotId}.jpg`,
+          `./photos/${lotId}.jpeg`,
+          `./photos/${lotId}.png`,
+          `./photos/${lotId}.webp`
+        );
       }
 
       const localFound = await probeLocalPhoto(localCandidates);
@@ -1579,16 +1597,39 @@
       inp.value = "";
     }
 
-    // ==================== WEB SPEECH API ====================
-    function setupRecognition() {
+    // ==================== WEB SPEECH API (ANDROID CHROME / MIUI SAFE) ====================
+    let micStreamUnlocked = false;
+    let restartTimer = null;
+
+    async function ensureMicPermission() {
+      if (micStreamUnlocked) return true;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        // Fallback if mediaDevices is unavailable, let SpeechRecognition try directly
+        return true;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream.getTracks().forEach(t => t.stop());
+        micStreamUnlocked = true;
+        return true;
+      } catch (err) {
+        showToast("❌ Mic permission Allow karo (Address bar 🔒 -> Permissions)", "err");
+        document.getElementById("liveSpeechText").textContent =
+          "❌ Mic blocked hai: Chrome address bar ke left side 🔒 icon par tap karke Microphone 'Allow' karo.";
+        return false;
+      }
+    }
+
+    function createFreshRecognition() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) {
-        document.getElementById("liveSpeechText").textContent = "❌ Is browser mein Voice Mic support nahi hai. Chrome browser use karo!";
+        document.getElementById("liveSpeechText").textContent =
+          "❌ Is browser mein Voice Mic support nahi hai. Google Chrome use karo!";
         return null;
       }
       const rec = new SR();
       rec.lang = voiceLang;
-      rec.continuous = false; // Safer on Android Chrome; we cleanly auto-restart in onend
+      rec.continuous = false; // Android Chrome works best with single-utterance + fresh instance loop
       rec.interimResults = true;
       rec.maxAlternatives = 1;
 
@@ -1616,11 +1657,29 @@
       };
 
       rec.onerror = (e) => {
-        if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+        const err = e && e.error ? e.error : "unknown";
+        if (err === "no-speech" || err === "aborted") {
+          // Normal silence timeout on Android Chrome — onend will cleanly restart if Auto ON
+          return;
+        }
+        if (err === "not-allowed" || err === "service-not-allowed") {
+          manualStop = true;
+          micStreamUnlocked = false;
+          isListening = false;
+          updateMicUI();
+          showToast("❌ Mic Permission Denied! Chrome Settings me Allow karo.", "err");
+          document.getElementById("liveSpeechText").textContent =
+            "❌ Permission Denied: Chrome ke upar 🔒 icon -> Permissions -> Microphone Allow karo.";
+        } else if (err === "audio-capture") {
           manualStop = true;
           isListening = false;
           updateMicUI();
-          showToast("❌ Chrome Mic permission Allow karo!", "err");
+          showToast("❌ Mic busy hai (doosra tab/app mic use kar raha hai)", "err");
+          document.getElementById("liveSpeechText").textContent =
+            "❌ Mic kisi aur tab ya app mein khula hai — usko band karke dubara 🎙️ dabao.";
+        } else if (err === "network") {
+          document.getElementById("liveSpeechText").textContent =
+            "⚠️ Voice recognition ke liye internet / Google app connection check karo.";
         }
       };
 
@@ -1628,38 +1687,57 @@
         isListening = false;
         updateMicUI();
         if (continuousMode && !manualStop) {
-          clearTimeout(window._recRestart);
-          window._recRestart = setTimeout(() => {
+          clearTimeout(restartTimer);
+          restartTimer = setTimeout(() => {
             if (continuousMode && !manualStop && !isListening) {
-              try { rec.lang = voiceLang; rec.start(); } catch (err) {}
+              startFreshListening();
             }
-          }, 320);
+          }, 350);
+        } else if (manualStop) {
+          document.getElementById("liveSpeechText").textContent = "Mic paused. Dobara bolne ke liye 🎙️ dabao.";
         }
       };
 
       return rec;
     }
 
-    function toggleMic() {
-      if (!recognition) recognition = setupRecognition();
-      if (!recognition) return;
+    function startFreshListening() {
+      if (recognition) {
+        try { recognition.onend = null; recognition.onerror = null; recognition.abort(); } catch (e) {}
+        recognition = null;
+      }
+      const rec = createFreshRecognition();
+      if (!rec) return;
+      recognition = rec;
+      try {
+        rec.start();
+      } catch (e) {
+        setTimeout(() => {
+          if (!manualStop) {
+            try { rec.start(); } catch (err) {}
+          }
+        }, 280);
+      }
+    }
 
+    async function toggleMic() {
+      clearTimeout(restartTimer);
       if (isListening) {
         manualStop = true;
-        try { recognition.stop(); } catch (e) {}
+        if (recognition) {
+          try { recognition.stop(); } catch (e) {}
+        }
         isListening = false;
         updateMicUI();
         document.getElementById("liveSpeechText").textContent = "Mic paused. Dobara bolne ke liye 🎙️ dabao.";
-      } else {
-        manualStop = false;
-        recognition.lang = voiceLang;
-        try {
-          recognition.start();
-        } catch (e) {
-          try { recognition.stop(); } catch (err) {}
-          setTimeout(() => { try { recognition.start(); } catch (err) {} }, 250);
-        }
+        return;
       }
+
+      manualStop = false;
+      document.getElementById("liveSpeechText").textContent = "⏳ Mic chalu ho raha hai...";
+      const ok = await ensureMicPermission();
+      if (!ok) return;
+      startFreshListening();
     }
 
     function updateMicUI() {
@@ -1818,14 +1896,19 @@
         const rtmBadge = st.rtmRemaining > 0
           ? `<span class="rtm-mini ok">RTM ${st.rtmRemaining}</span>`
           : `<span class="rtm-mini no">RTM 0</span>`;
+        const fullName = t.name || t.short || "Team";
+        const shortCode = t.short || (fullName.slice(0, 3).toUpperCase());
         return `
           <button class="team-tap-btn ${isLead ? "leading" : ""}" onclick="placeBid('${esc(t.id)}')" oncontextmenu="event.preventDefault(); activateRtm('${esc(t.id)}');">
-            ${renderTeamBadgeHtml(t, 32)}
+            ${renderTeamBadgeHtml(t, 36)}
             <div class="team-tap-meta">
-              <div class="team-tap-short">${esc(t.short || t.name)}</div>
+              <div class="team-tap-full">${esc(fullName)}</div>
+              <div class="team-tap-short-row">
+                <span class="team-short-pill">${esc(shortCode)}</span>
+                ${rtmBadge}
+              </div>
               <div class="team-tap-sub">
                 <span style="color:var(--gold);font-weight:700;">${esc(fmtMoney(st.remaining))}</span>
-                ${rtmBadge}
               </div>
             </div>
           </button>

@@ -125,7 +125,7 @@
     "role": "BAT",
     "type": "CAPPED",
     "country": "SA",
-    "team": "Pool",
+    "team": "DC",
     "base": 2.0,
     "slug": "david-miller"
   },
@@ -315,7 +315,7 @@
     "role": "BAT",
     "type": "CAPPED",
     "country": "IND",
-    "team": "Pool",
+    "team": "DC",
     "base": 0.75,
     "slug": "prithvi-shaw"
   },
@@ -655,7 +655,7 @@
     "role": "WK",
     "type": "CAPPED",
     "country": "IND",
-    "team": "LSG",
+    "team": "DC",
     "base": 2.0,
     "slug": "rishabh-pant"
   },
@@ -745,7 +745,7 @@
     "role": "WK",
     "type": "CAPPED",
     "country": "SA",
-    "team": "Pool",
+    "team": "MI",
     "base": 2.0,
     "slug": "quinton-de-kock"
   },
@@ -785,7 +785,7 @@
     "role": "WK",
     "type": "CAPPED",
     "country": "AUS",
-    "team": "PBKS",
+    "team": "LSG",
     "base": 1.5,
     "slug": "josh-inglis"
   },
@@ -835,7 +835,7 @@
     "role": "WK",
     "type": "CAPPED",
     "country": "NZ",
-    "team": "Pool",
+    "team": "KKR",
     "base": 1.0,
     "slug": "tim-seifert"
   },
@@ -1005,7 +1005,7 @@
     "role": "AR",
     "type": "CAPPED",
     "country": "IND",
-    "team": "MI",
+    "team": "PBKS",
     "base": 2.0,
     "slug": "hardik-pandya"
   },
@@ -1075,7 +1075,7 @@
     "role": "AR",
     "type": "CAPPED",
     "country": "IND",
-    "team": "Pool",
+    "team": "RCB",
     "base": 2.0,
     "slug": "venkatesh-iyer"
   },
@@ -1105,7 +1105,7 @@
     "role": "AR",
     "type": "CAPPED",
     "country": "IND",
-    "team": "Pool",
+    "team": "MI",
     "base": 1.5,
     "slug": "shardul-thakur"
   },
@@ -1165,7 +1165,7 @@
     "role": "AR",
     "type": "CAPPED",
     "country": "ENG",
-    "team": "SRH",
+    "team": "CSK",
     "base": 2.0,
     "slug": "liam-livingstone"
   },
@@ -1175,7 +1175,7 @@
     "role": "AR",
     "type": "CAPPED",
     "country": "ENG",
-    "team": "Pool",
+    "team": "LSG",
     "base": 2.0,
     "slug": "sam-curran"
   },
@@ -1195,7 +1195,7 @@
     "role": "AR",
     "type": "CAPPED",
     "country": "AUS",
-    "team": "Pool",
+    "team": "KKR",
     "base": 2.0,
     "slug": "cameron-green"
   },
@@ -1395,7 +1395,7 @@
     "role": "AR",
     "type": "CAPPED",
     "country": "AUS",
-    "team": "SRH",
+    "team": "CSK",
     "base": 0.75,
     "slug": "jack-edwards"
   },
@@ -1585,7 +1585,7 @@
     "role": "AR",
     "type": "UNCAPPED",
     "country": "IND",
-    "team": "PBKS",
+    "team": "GT",
     "base": 0.3,
     "slug": "suryansh-shedge"
   },
@@ -1665,7 +1665,7 @@
     "role": "BOWL",
     "type": "CAPPED",
     "country": "IND",
-    "team": "PBKS",
+    "team": "MI",
     "base": 2.0,
     "slug": "arshdeep-singh"
   },
@@ -1675,7 +1675,7 @@
     "role": "BOWL",
     "type": "CAPPED",
     "country": "IND",
-    "team": "LSG",
+    "team": "RR",
     "base": 2.0,
     "slug": "mohammed-shami"
   },
@@ -1695,7 +1695,7 @@
     "role": "BOWL",
     "type": "CAPPED",
     "country": "IND",
-    "team": "DC",
+    "team": "LSG",
     "base": 2.0,
     "slug": "kuldeep-yadav"
   },
@@ -1765,7 +1765,7 @@
     "role": "BOWL",
     "type": "CAPPED",
     "country": "IND",
-    "team": "Pool",
+    "team": "RR",
     "base": 1.5,
     "slug": "ravi-bishnoi"
   },
@@ -1775,7 +1775,7 @@
     "role": "BOWL",
     "type": "CAPPED",
     "country": "IND",
-    "team": "DC",
+    "team": "SRH",
     "base": 1.5,
     "slug": "t-natarajan"
   },
@@ -1785,7 +1785,7 @@
     "role": "BOWL",
     "type": "CAPPED",
     "country": "IND",
-    "team": "SRH",
+    "team": "GT",
     "base": 1.5,
     "slug": "harshal-patel"
   },
@@ -1795,7 +1795,7 @@
     "role": "BOWL",
     "type": "CAPPED",
     "country": "IND",
-    "team": "CSK",
+    "team": "SRH",
     "base": 1.5,
     "slug": "khaleel-ahmed"
   },
@@ -2035,7 +2035,7 @@
     "role": "BOWL",
     "type": "CAPPED",
     "country": "AUS",
-    "team": "CSK",
+    "team": "SRH",
     "base": 1.5,
     "slug": "nathan-ellis"
   },
@@ -2345,7 +2345,7 @@
     "role": "BOWL",
     "type": "UNCAPPED",
     "country": "IND",
-    "team": "Pool",
+    "team": "KKR",
     "base": 0.5,
     "slug": "kartik-tyagi"
   },
@@ -2445,7 +2445,7 @@
     "role": "BOWL",
     "type": "UNCAPPED",
     "country": "IND",
-    "team": "SRH",
+    "team": "DC",
     "base": 0.3,
     "slug": "zeeshan-ansari"
   },
@@ -2498,5 +2498,245 @@
     "team": "LSG",
     "base": 0.3,
     "slug": "akash-singh"
+  },
+  {
+    "id": 251,
+    "name": "Harnoor Singh",
+    "role": "BAT",
+    "type": "UNCAPPED",
+    "country": "IND",
+    "team": "PBKS",
+    "base": 0.3,
+    "slug": "harnoor-singh"
+  },
+  {
+    "id": 252,
+    "name": "Jayant Yadav",
+    "role": "AR",
+    "type": "CAPPED",
+    "country": "IND",
+    "team": "GT",
+    "base": 0.75,
+    "slug": "jayant-yadav"
+  },
+  {
+    "id": 253,
+    "name": "Tom Banton",
+    "role": "WK",
+    "type": "CAPPED",
+    "country": "ENG",
+    "team": "GT",
+    "base": 1.0,
+    "slug": "tom-banton"
+  },
+  {
+    "id": 254,
+    "name": "Prashant Solanki",
+    "role": "BOWL",
+    "type": "UNCAPPED",
+    "country": "IND",
+    "team": "KKR",
+    "base": 0.3,
+    "slug": "prashant-solanki"
+  },
+  {
+    "id": 255,
+    "name": "Saurabh Dubey",
+    "role": "BOWL",
+    "type": "UNCAPPED",
+    "country": "IND",
+    "team": "KKR",
+    "base": 0.3,
+    "slug": "saurabh-dubey"
+  },
+  {
+    "id": 256,
+    "name": "Arjun Tendulkar",
+    "role": "AR",
+    "type": "UNCAPPED",
+    "country": "IND",
+    "team": "LSG",
+    "base": 0.3,
+    "slug": "arjun-tendulkar"
+  },
+  {
+    "id": 257,
+    "name": "Arshin Kulkarni",
+    "role": "AR",
+    "type": "UNCAPPED",
+    "country": "IND",
+    "team": "LSG",
+    "base": 0.3,
+    "slug": "arshin-kulkarni"
+  },
+  {
+    "id": 258,
+    "name": "Raghu Sharma",
+    "role": "BOWL",
+    "type": "UNCAPPED",
+    "country": "IND",
+    "team": "MI",
+    "base": 0.3,
+    "slug": "raghu-sharma"
+  },
+  {
+    "id": 259,
+    "name": "Gurnoor Brar",
+    "role": "BOWL",
+    "type": "UNCAPPED",
+    "country": "IND",
+    "team": "PBKS",
+    "base": 0.3,
+    "slug": "gurnoor-brar"
+  },
+  {
+    "id": 260,
+    "name": "Abhinandan Singh",
+    "role": "BOWL",
+    "type": "UNCAPPED",
+    "country": "IND",
+    "team": "RCB",
+    "base": 0.3,
+    "slug": "abhinandan-singh"
+  },
+  {
+    "id": 261,
+    "name": "Jordan Cox",
+    "role": "WK",
+    "type": "CAPPED",
+    "country": "ENG",
+    "team": "RCB",
+    "base": 1.0,
+    "slug": "jordan-cox"
+  },
+  {
+    "id": 262,
+    "name": "Brijesh Sharma",
+    "role": "BOWL",
+    "type": "UNCAPPED",
+    "country": "IND",
+    "team": "RR",
+    "base": 0.3,
+    "slug": "brijesh-sharma"
+  },
+  {
+    "id": 263,
+    "name": "Manimaran Siddharth",
+    "role": "BOWL",
+    "type": "UNCAPPED",
+    "country": "IND",
+    "team": "RR",
+    "base": 0.5,
+    "slug": "manimaran-siddharth"
+  },
+  {
+    "id": 264,
+    "name": "Shubham Dubey",
+    "role": "BAT",
+    "type": "UNCAPPED",
+    "country": "IND",
+    "team": "RR",
+    "base": 0.5,
+    "slug": "shubham-dubey"
+  },
+  {
+    "id": 265,
+    "name": "Sushant Mishra",
+    "role": "BOWL",
+    "type": "UNCAPPED",
+    "country": "IND",
+    "team": "RR",
+    "base": 0.3,
+    "slug": "sushant-mishra"
+  },
+  {
+    "id": 266,
+    "name": "Yash Raj Punja",
+    "role": "BOWL",
+    "type": "UNCAPPED",
+    "country": "IND",
+    "team": "RR",
+    "base": 0.3,
+    "slug": "yash-raj-punja"
+  },
+  {
+    "id": 267,
+    "name": "Brydon Carse",
+    "role": "AR",
+    "type": "CAPPED",
+    "country": "ENG",
+    "team": "SRH",
+    "base": 1.0,
+    "slug": "brydon-carse"
+  },
+  {
+    "id": 268,
+    "name": "Harsh Dubey",
+    "role": "AR",
+    "type": "UNCAPPED",
+    "country": "IND",
+    "team": "SRH",
+    "base": 0.3,
+    "slug": "harsh-dubey"
+  },
+  {
+    "id": 269,
+    "name": "Krains Fuletra",
+    "role": "BOWL",
+    "type": "UNCAPPED",
+    "country": "IND",
+    "team": "SRH",
+    "base": 0.3,
+    "slug": "krains-fuletra"
+  },
+  {
+    "id": 270,
+    "name": "Smaran Ravichandran",
+    "role": "BAT",
+    "type": "UNCAPPED",
+    "country": "IND",
+    "team": "SRH",
+    "base": 0.3,
+    "slug": "smaran-ravichandran"
+  },
+  {
+    "id": 271,
+    "name": "Ramakrishna Ghosh",
+    "role": "AR",
+    "type": "UNCAPPED",
+    "country": "IND",
+    "team": "CSK",
+    "base": 0.3,
+    "slug": "ramakrishna-ghosh"
+  },
+  {
+    "id": 272,
+    "name": "Kyle Jamieson",
+    "role": "BOWL",
+    "type": "CAPPED",
+    "country": "NZ",
+    "team": "DC",
+    "base": 1.5,
+    "slug": "kyle-jamieson"
+  },
+  {
+    "id": 273,
+    "name": "Madhav Tiwari",
+    "role": "AR",
+    "type": "UNCAPPED",
+    "country": "IND",
+    "team": "DC",
+    "base": 0.3,
+    "slug": "madhav-tiwari"
+  },
+  {
+    "id": 274,
+    "name": "Tripurana Vijay",
+    "role": "AR",
+    "type": "UNCAPPED",
+    "country": "IND",
+    "team": "DC",
+    "base": 0.3,
+    "slug": "tripurana-vijay"
   }
 ]
