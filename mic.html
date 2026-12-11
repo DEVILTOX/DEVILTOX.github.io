@@ -1,0 +1,1862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MPAL 2027 • Voice Auctioneer (Mic)</title>
+  <meta name="theme-color" content="#070b14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="icon" type="image/png" href="./icon-192.png?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Rajdhani:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: rgba(17, 25, 44, 0.88);
+      --surface-solid: #11192c;
+      --surface-2: #1c2742;
+      --border: rgba(255, 255, 255, 0.1);
+      --gold: #f5b942;
+      --gold-bright: #fde047;
+      --green: #10b981;
+      --red: #ef4444;
+      --blue: #38bdf8;
+      --purple: #a855f7;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Outfit', system-ui, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 85% 45% at 50% -10%, rgba(245, 185, 66, 0.16), transparent 65%),
+        radial-gradient(circle at 88% 20%, rgba(168, 85, 247, 0.14), transparent 45%),
+        radial-gradient(circle at 12% 80%, rgba(56, 189, 248, 0.10), transparent 45%),
+        linear-gradient(rgba(255,255,255,0.016) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.016) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+      background-attachment: fixed;
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 132px;
+      overflow-x: hidden;
+    }
+
+    /* PIN Lock Screen */
+    .lock-screen {
+      position: fixed; inset: 0; z-index: 300; background: var(--bg);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .lock-card {
+      width: 100%; max-width: 360px; background: var(--surface-solid);
+      border: 1.5px solid rgba(245,185,66,0.4); border-radius: 22px;
+      padding: 28px 22px; text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+    .lock-card h2 { font-family: 'Rajdhani', sans-serif; font-size: 28px; color: var(--gold); margin-bottom: 6px; }
+    .lock-card p { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+    .pin-input {
+      width: 100%; background: rgba(7, 11, 20, 0.9); border: 1px solid var(--border);
+      color: #fff; padding: 12px; border-radius: 12px; font-family: inherit;
+      text-align: center; font-size: 20px; letter-spacing: 5px; outline: none; margin-bottom: 14px;
+    }
+    .pin-input:focus { border-color: var(--gold); }
+
+    /* Topbar */
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(7, 11, 20, 0.88); backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(245, 185, 66, 0.2);
+      padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .brand-left { display: flex; align-items: center; gap: 9px; }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%; background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+    }
+    .topbar h1 {
+      font-family: 'Rajdhani', sans-serif; font-size: 20px; font-weight: 800;
+      background: linear-gradient(180deg, #fff 10%, #f5b942 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      line-height: 1.05;
+    }
+    .top-sub { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
+    .top-links { display: flex; align-items: center; gap: 6px; }
+    .chip-btn {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      padding: 6px 10px; border-radius: 9px; font-family: inherit; font-size: 11px;
+      font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .chip-btn.active { background: rgba(16, 185, 129, 0.18); border-color: rgba(16, 185, 129, 0.5); color: #6ee7b7; }
+    .chip-btn.gold { background: rgba(245,185,66,0.16); border-color: rgba(245,185,66,0.45); color: var(--gold-bright); }
+
+    .container { max-width: 720px; margin: 0 auto; padding: 14px; }
+
+    /* Live Voice Stage Card */
+    .stage-card {
+      position: relative; overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 0%, var(--stage-glow, rgba(245, 185, 66, 0.22)), transparent 65%),
+        linear-gradient(155deg, rgba(24, 35, 62, 0.96) 0%, rgba(11, 17, 32, 0.98) 100%);
+      border: 1.5px solid rgba(245, 185, 66, 0.4);
+      border-radius: 22px; padding: 18px 16px; text-align: center;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+      margin-bottom: 14px;
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+    .stage-card.rtm-active {
+      border-color: rgba(192, 132, 252, 0.78);
+      box-shadow: 0 16px 44px rgba(168, 85, 247, 0.34);
+    }
+    .stage-top-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px;
+    }
+    .stage-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 12px; border-radius: 999px; font-size: 11px; font-weight: 800;
+      letter-spacing: 1px; text-transform: uppercase;
+      background: rgba(245, 185, 66, 0.16); color: var(--gold-bright);
+      border: 1px solid rgba(245, 185, 66, 0.4);
+    }
+    .stage-badge.live { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.5); }
+    .stage-badge.warn { background: rgba(245, 158, 11, 0.28); color: #fde047; border-color: #f59e0b; animation: pulseFast 0.9s infinite; }
+    .stage-badge.rtm { background: linear-gradient(90deg, #7e22ce, #c026d3, #d97706); color: #fff; border-color: #fde047; animation: pulseFast 1s infinite; }
+    .stage-badge.sold { background: rgba(16, 185, 129, 0.26); color: #6ee7b7; border-color: #34d399; }
+    @keyframes pulseFast { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+
+    .stage-player-row {
+      display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 10px;
+      text-align: left;
+    }
+    .stage-avatar {
+      width: 78px; height: 78px; border-radius: 50%;
+      border: 3px solid var(--gold); background: var(--surface-solid);
+      overflow: hidden; flex-shrink: 0; box-shadow: 0 8px 22px rgba(0,0,0,0.5);
+    }
+    .stage-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+    .stage-info { min-width: 0; }
+    .stage-name {
+      font-family: 'Rajdhani', sans-serif; font-size: 30px; font-weight: 800; line-height: 1.05;
+      color: #fff; word-break: break-word;
+    }
+    .stage-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; }
+    .tag {
+      font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 5px;
+      background: rgba(255,255,255,0.09); color: #cbd5e1; letter-spacing: 0.5px;
+    }
+    .tag.rtm { background: rgba(168,85,247,0.35); color: #fef08a; border: 1px solid rgba(253,224,71,0.55); }
+
+    .bid-display-box {
+      background: rgba(7, 11, 20, 0.58); border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 16px; padding: 12px 14px; margin-bottom: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .bid-amount-wrap { text-align: left; }
+    .bid-lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.7px; font-weight: 700; }
+    .bid-val {
+      font-family: 'Rajdhani', sans-serif; font-size: 40px; font-weight: 800; line-height: 1;
+      background: linear-gradient(180deg, #fff9db 0%, #f5b942 55%, #d97706 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .leader-pill {
+      display: inline-flex; align-items: center; gap: 9px;
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16);
+      padding: 6px 13px 6px 7px; border-radius: 999px; max-width: 100%;
+    }
+    .leader-meta { text-align: left; min-width: 0; }
+    .leader-name { font-size: 14px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 170px; }
+    .leader-sub { font-size: 11px; color: var(--gold); font-weight: 600; }
+
+    .team-logo-wrap {
+      border-radius: 50%; border: 2px solid var(--gold);
+      background: var(--surface-solid); overflow: hidden;
+      display: grid; place-items: center; flex-shrink: 0;
+      font-family: 'Rajdhani', sans-serif; font-weight: 700;
+    }
+    .team-logo-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .team-logo-wrap span { width: 100%; height: 100%; display: grid; place-items: center; }
+
+    /* Bid trail chips */
+    .bid-trail {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .bid-trail::-webkit-scrollbar { display: none; }
+    .trail-chip {
+      flex-shrink: 0; font-size: 11px; font-weight: 600; color: #cbd5e1;
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1);
+      padding: 4px 9px; border-radius: 999px;
+    }
+    .trail-chip.latest { background: rgba(245,185,66,0.18); border-color: rgba(245,185,66,0.45); color: var(--gold-bright); }
+
+        /* Duplicate Candidate Picker Bar */
+    .picker-box {
+      display: none;
+      background: linear-gradient(135deg, rgba(88, 28, 135, 0.32), rgba(17, 25, 44, 0.96));
+      border: 1.5px solid rgba(245, 185, 66, 0.65);
+      border-radius: 16px; padding: 11px 12px; margin-bottom: 13px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+    }
+    .picker-box.show { display: block; animation: fadeDown 0.2s ease; }
+    @keyframes fadeDown { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+    .picker-head {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11px; font-weight: 800; color: var(--gold-bright);
+      text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 8px;
+    }
+    .picker-list { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 3px; }
+    .pick-card {
+      flex-shrink: 0; display: flex; align-items: center; gap: 8px;
+      background: rgba(7, 11, 20, 0.85); border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 12px; padding: 7px 10px; cursor: pointer; color: #fff;
+      font-family: inherit; text-align: left;
+    }
+    .pick-card:active { transform: scale(0.96); border-color: var(--gold); }
+    .pick-num {
+      font-family: 'Rajdhani', sans-serif; font-size: 13px; font-weight: 800;
+      background: var(--gold); color: #1b1102; padding: 2px 6px; border-radius: 6px;
+    }
+
+    /* Live Transcript Bar */
+    .transcript-box {
+      background: var(--surface); border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 15px; padding: 11px 13px; margin-bottom: 14px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .transcript-box.listening {
+      border-color: rgba(239, 68, 68, 0.65);
+      box-shadow: 0 0 22px rgba(239, 68, 68, 0.22);
+    }
+    .wave-bars { display: flex; align-items: center; gap: 3px; height: 22px; flex-shrink: 0; }
+    .wave-bars span {
+      width: 3px; height: 6px; border-radius: 99px; background: var(--muted); transition: 0.15s;
+    }
+    .transcript-box.listening .wave-bars span {
+      background: #f87171; animation: waveAnim 0.7s ease-in-out infinite alternate;
+    }
+    .transcript-box.listening .wave-bars span:nth-child(2) { animation-delay: 0.15s; }
+    .transcript-box.listening .wave-bars span:nth-child(3) { animation-delay: 0.3s; }
+    .transcript-box.listening .wave-bars span:nth-child(4) { animation-delay: 0.45s; }
+    @keyframes waveAnim { from { height: 5px; } to { height: 22px; } }
+    .transcript-text { flex: 1; min-width: 0; font-size: 13px; color: #e2e8f0; }
+    .transcript-text small { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* Quick Controls Card */
+    .card {
+      background: var(--surface); backdrop-filter: blur(10px);
+      border: 1px solid var(--border); border-radius: 17px;
+      padding: 14px; margin-bottom: 13px;
+    }
+    .card-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      margin-bottom: 10px;
+    }
+    .card-title {
+      font-family: 'Rajdhani', sans-serif; font-size: 16px; font-weight: 800;
+      color: var(--gold); letter-spacing: 0.5px; text-transform: uppercase;
+    }
+
+    .quick-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-bottom: 10px; }
+    .text-inp {
+      width: 100%; background: rgba(7, 11, 20, 0.85); border: 1px solid var(--border);
+      color: #fff; padding: 10px 12px; border-radius: 11px; font-family: inherit; font-size: 13px; outline: none;
+    }
+    .text-inp:focus { border-color: var(--gold); }
+
+    .step-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; align-items: center; }
+    .step-pill {
+      padding: 6px 10px; border-radius: 9px; font-size: 12px; font-weight: 700;
+      background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: var(--muted); cursor: pointer;
+    }
+    .step-pill.active { background: rgba(245,185,66,0.2); border-color: var(--gold); color: var(--gold-bright); }
+
+    /* Team Quick Tap Grid */
+    .teams-tap-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+    }
+    @media (min-width: 540px) { .teams-tap-grid { grid-template-columns: repeat(3, 1fr); } }
+    .team-tap-btn {
+      display: flex; align-items: center; gap: 8px; text-align: left;
+      padding: 8px 9px; border-radius: 12px;
+      background: rgba(7, 11, 20, 0.72); border: 1px solid var(--border);
+      color: #fff; font-family: inherit; cursor: pointer; transition: 0.14s;
+      position: relative; overflow: hidden;
+    }
+    .team-tap-btn:active { transform: scale(0.97); }
+    .team-tap-btn.leading {
+      border-color: var(--gold); background: rgba(245, 185, 66, 0.14);
+      box-shadow: 0 0 16px rgba(245, 185, 66, 0.22);
+    }
+    .team-tap-meta { min-width: 0; flex: 1; }
+    .team-tap-short { font-family: 'Rajdhani', sans-serif; font-size: 14px; font-weight: 800; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .team-tap-sub { font-size: 10px; color: var(--muted); margin-top: 2px; display: flex; gap: 5px; align-items: center; }
+    .rtm-mini { font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 4px; }
+    .rtm-mini.ok { background: rgba(168,85,247,0.3); color: #fef08a; border: 1px solid rgba(216,180,254,0.5); }
+    .rtm-mini.no { background: rgba(148,163,184,0.12); color: #64748b; text-decoration: line-through; }
+
+    /* Action Buttons */
+    .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 10px; }
+    .btn {
+      border: none; border-radius: 12px; padding: 12px 12px;
+      font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer;
+      transition: transform 0.12s, opacity 0.15s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-sold { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
+    .btn-rtm { background: linear-gradient(135deg, #7e22ce, #a855f7, #d97706); color: #fff; border: 1px solid rgba(253,224,71,0.65); }
+    .btn-unsold { background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.45); }
+    .btn-muted { background: var(--surface-2); color: #e2e8f0; border: 1px solid var(--border); }
+    .btn-gold { background: linear-gradient(135deg, #fde047, #f5b942); color: #1c1202; }
+
+    /* Voice Guide Accordion */
+    .guide-list { display: grid; grid-template-columns: 1fr; gap: 6px; font-size: 12px; color: #cbd5e1; }
+    .guide-item {
+      background: rgba(7, 11, 20, 0.65); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 10px; display: flex; justify-content: space-between; gap: 8px;
+    }
+    .guide-cmd { color: var(--gold-bright); font-weight: 700; }
+
+    /* Sticky Bottom Voice Mic Dock */
+    .mic-dock {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 90;
+      background: rgba(7, 11, 20, 0.94); backdrop-filter: blur(18px);
+      border-top: 1px solid rgba(245, 185, 66, 0.25);
+      padding: 10px 16px 14px;
+      display: flex; align-items: center; justify-content: center; gap: 14px;
+    }
+    .dock-side-btn {
+      background: var(--surface-2); border: 1px solid var(--border); color: #e2e8f0;
+      padding: 9px 12px; border-radius: 12px; font-family: inherit; font-size: 11px; font-weight: 700;
+      cursor: pointer; min-width: 78px; text-align: center;
+    }
+    .dock-side-btn.on { background: rgba(168,85,247,0.24); border-color: #c084fc; color: #f3e8ff; }
+
+    .mic-orb {
+      width: 68px; height: 68px; border-radius: 50%; border: 2.5px solid var(--gold-bright);
+      background: linear-gradient(135deg, #f5b942, #d97706);
+      color: #1a1002; font-size: 28px; cursor: pointer;
+      display: grid; place-items: center; flex-shrink: 0;
+      box-shadow: 0 0 24px rgba(245, 185, 66, 0.45);
+      transition: transform 0.15s, background 0.2s, box-shadow 0.2s;
+      position: relative;
+    }
+    .mic-orb:active { transform: scale(0.93); }
+    .mic-orb.listening {
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      border-color: #fecaca; color: #fff;
+      box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+      animation: micPulse 1.3s infinite;
+    }
+    @keyframes micPulse {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      70% { box-shadow: 0 0 0 18px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+
+    .toast {
+      position: fixed; top: 68px; left: 50%; transform: translateX(-50%) translateY(-18px);
+      z-index: 250; background: linear-gradient(135deg, #fde047, #f5b942); color: #1a1102;
+      padding: 9px 18px; border-radius: 999px; font-size: 13px; font-weight: 800;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.55); opacity: 0; pointer-events: none; transition: 0.22s;
+      max-width: 92vw; text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.err { background: linear-gradient(135deg, #ef4444, #b91c1c); color: #fff; }
+    .toast.rtm { background: linear-gradient(135deg, #9333ea, #d97706); color: #fff; }
+  </style>
+</head>
+<body>
+
+  <!-- Admin PIN Lock -->
+  <div class="lock-screen" id="lockScreen">
+    <div class="lock-card">
+      <h2>🎙️ MPAL Voice Mic</h2>
+      <p>Auctioneer PIN daalo aur sirf bol kar live auction chalao.</p>
+      <input type="password" inputmode="numeric" id="pinInput" class="pin-input" placeholder="PIN (2027)" onkeydown="if(event.key==='Enter') checkPin()" />
+      <button class="btn btn-gold" style="width:100%;" onclick="checkPin()">Unlock Voice Studio</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <header class="topbar">
+    <div class="brand-left">
+      <span class="brand-dot" id="connDot"></span>
+      <div>
+        <h1 id="leagueTitle">🎙️ MPAL Voice Mic</h1>
+        <div class="top-sub" id="connText">Connecting Firebase...</div>
+      </div>
+    </div>
+    <div class="top-links">
+      <button class="chip-btn" id="langBtn" onclick="toggleLang()" title="Switch Voice Language">🇮🇳 EN-IN</button>
+      <button class="chip-btn" id="ttsBtn" onclick="toggleTts()" title="Voice Reply">🔇 Mute</button>
+      <a class="chip-btn" href="./photo-mapper.html" title="Map 250 Photos">📸 Photos</a>
+      <a class="chip-btn gold" href="./index.html" target="_blank">Live ↗</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- LIVE VOICE STAGE -->
+    <section class="stage-card" id="stageCard">
+      <div class="stage-top-row">
+        <span class="stage-badge" id="stageBadge">🎙️ READY FOR VOICE</span>
+        <div style="display:flex;gap:6px;">
+          <button class="chip-btn" onclick="undoLastBid()" title="Undo Last Bid">↩ Undo</button>
+          <button class="chip-btn" onclick="resetStage()" title="Clear Stage">Reset</button>
+        </div>
+      </div>
+
+      <div class="stage-player-row">
+        <div class="stage-avatar" id="stageAvatarWrap">
+          <img id="stageAvatarImg" src="" alt="Player" />
+        </div>
+        <div class="stage-info">
+          <div class="stage-name" id="stagePlayerName">Seedha Bolo: "Virat Kohli"</div>
+          <div class="stage-tags" id="stageTags">
+            <span class="tag" id="stageRoleTag" onclick="cycleRole()" title="Tap to change role" style="cursor:pointer;">BAT ↻</span>
+            <span class="tag" id="stageTypeTag">CAPPED</span>
+            <span class="tag rtm" id="stageRtmTag" style="display:none;">🃏 RTM ACTIVE</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bid-display-box">
+        <div class="bid-amount-wrap">
+          <div class="bid-lbl" id="bidLabel">CURRENT BID</div>
+          <div class="bid-val" id="stageBidVal">₹ 0 Cr</div>
+        </div>
+        <div class="leader-pill" id="leaderPill" style="display:none;">
+          <span id="leaderLogo"></span>
+          <div class="leader-meta">
+            <div class="leader-name" id="leaderName">No Bidder</div>
+            <div class="leader-sub" id="leaderSub">Purse Left</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bid-trail" id="bidTrail"></div>
+    </section>
+
+        <!-- DUPLICATE NAME PICKER BAR -->
+    <div class="picker-box" id="candidatePickerBox">
+      <div class="picker-head">
+        <span id="pickerTitle">🎯 Multiple Players Found — Tap ya bolo "Option 1 / 2"</span>
+        <button class="chip-btn" onclick="closeCandidatePicker()">✕</button>
+      </div>
+      <div class="picker-list" id="candidatePickerList"></div>
+    </div>
+
+    <!-- LIVE SPEECH TRANSCRIPT -->
+    <div class="transcript-box" id="transcriptBox">
+      <div class="wave-bars" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <div class="transcript-text">
+        <div id="liveSpeechText">Niche 🎙️ Mic dabao aur seedha bolo — e.g. "Virat Kohli" ya "Bumrah 2 crore"</div>
+        <small id="lastActionText">Last command: none</small>
+      </div>
+    </div>
+
+    <!-- QUICK CONTROLS & MANUAL FALLBACK -->
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">⚡ Quick Voice / Tap Controls</span>
+        <label style="display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);cursor:pointer;">
+          <input type="checkbox" id="pushCheck" checked style="accent-color:var(--gold);" /> Push Alert
+        </label>
+      </div>
+
+      <!-- Command / Player Input Backup -->
+      <div class="quick-row">
+        <input type="text" id="manualCmdInput" class="text-inp" placeholder="Seedha likho ya bolo (e.g. 'Virat Kohli' ya 'KSK 5.5')" onkeydown="if(event.key==='Enter') runManualCmd()" />
+        <button class="btn btn-gold" style="padding:10px 14px;" onclick="runManualCmd()">Go</button>
+      </div>
+
+      <!-- Auto Increment Step -->
+      <div class="step-pills">
+        <span style="font-size:11px;color:var(--muted);font-weight:700;">Auto +Step:</span>
+        <button class="step-pill" onclick="setStep(0.25, this)">+0.25</button>
+        <button class="step-pill active" onclick="setStep(0.5, this)">+0.5</button>
+        <button class="step-pill" onclick="setStep(1, this)">+1</button>
+        <button class="step-pill" onclick="setStep(2, this)">+2</button>
+        <button class="step-pill" onclick="setStep(5, this)">+5</button>
+      </div>
+
+      <!-- Teams Quick Tap (Also shows Purse & RTM 1/1) -->
+      <div class="teams-tap-grid" id="teamsTapGrid">
+        <div style="grid-column:1/-1;text-align:center;color:var(--muted);font-size:12px;padding:12px;">Loading teams from Firebase...</div>
+      </div>
+
+      <!-- Finalize Actions -->
+      <div class="action-grid">
+        <button class="btn btn-sold" id="btnSold" onclick="finalizeSale(false)">🔨 SOLD</button>
+        <button class="btn btn-rtm" id="btnRtmSold" onclick="handleRtmButton()">🃏 RTM CARD</button>
+        <button class="btn btn-muted" onclick="announceGoing()">🔥 Going Once/Twice</button>
+        <button class="btn btn-unsold" onclick="markUnsold()">❌ UNSOLD</button>
+      </div>
+    </div>
+
+    <!-- VOICE COMMANDS CHEAT SHEET -->
+    <div class="card">
+      <div class="card-head" style="margin-bottom:8px;">
+        <span class="card-title">🗣️ Kya Bolna Hai (Voice Commands)</span>
+        <a href="./admin.html" class="chip-btn">Full Admin ↗</a>
+      </div>
+      <div class="guide-list">
+        <div class="guide-item"><span class="guide-cmd">"Virat Kohli" / "Number 45"</span><span>250-pool se exact photo + role + base</span></div>
+        <div class="guide-item"><span class="guide-cmd">"Jaiswal" / "Sharma"</span><span>Same surname ho toh Picker khulega</span></div>
+        <div class="guide-item"><span class="guide-cmd">"[Team Name] 5.5 crore"</span><span>Direct team bid set karega</span></div>
+        <div class="guide-item"><span class="guide-cmd">Sirf "[Team Name]" bolo</span><span>Auto +Step badha kar bid laga dega</span></div>
+        <div class="guide-item"><span class="guide-cmd">"Plus 50 lakh" / "Badhao"</span><span>Current bid ko aage badhayega</span></div>
+        <div class="guide-item"><span class="guide-cmd">"Going once" / "Going twice"</span><span>Final call warning flash karega</span></div>
+        <div class="guide-item"><span class="guide-cmd">"RTM [Team]" → "RTM Sold"</span><span>RTM Banner &amp; 1-limit RTM Sale</span></div>
+        <div class="guide-item"><span class="guide-cmd">"Sold" / "Unsold" / "Undo"</span><span>Instant Firebase + OneSignal Push</span></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- STICKY MIC DOCK -->
+  <div class="mic-dock">
+    <button class="dock-side-btn on" id="contBtn" onclick="toggleContinuous()">🔁 Auto ON</button>
+    <button class="mic-orb" id="micOrb" onclick="toggleMic()" aria-label="Start Voice Mic">🎙️</button>
+    <button class="dock-side-btn" id="micStateBtn" onclick="toggleMic()">Tap to Speak</button>
+  </div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDVRLQsnVKUWG7C_usEljZiUGuGHnVlRE8",
+      authDomain: "mpal-769ee.firebaseapp.com",
+      databaseURL: "https://mpal-769ee-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "mpal-769ee",
+      storageBucket: "mpal-769ee.firebasestorage.app",
+      messagingSenderId: "291925978263",
+      appId: "1:291925978263:web:e1fd60bed70359c722cdd2"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    // Shared Firebase Data
+    let settings = {
+      leagueName: "MPAL 2027",
+      currencyPrefix: "₹",
+      currencySuffix: "Cr",
+      defaultPurse: 100,
+      maxPlayers: 15,
+      defaultRtmLimit: 1,
+      adminPin: "2027",
+      oneSignalAppId: ""
+    };
+    let teamsObj = {};
+    let playersObj = {};
+
+    // Current Voice Auction Stage State
+    let stage = {
+      playerName: "",
+      role: "BAT",
+      playerType: "CAPPED",
+      photo: "",
+      currentBid: 0,
+      leadingTeamId: "",
+      rtmMode: false,
+      rtmTeamId: "",
+      goingCount: 0,
+      history: [] // stack for undo: { bid, teamId, rtmMode, rtmTeamId }
+    };
+
+    let bidStep = 0.5;
+    let voiceLang = "en-IN";
+    let continuousMode = true;
+    let ttsEnabled = false;
+    let isListening = false;
+    let recognition = null;
+    let manualStop = false;
+
+    // Helpers
+    function esc(str) {
+      return String(str || "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+    }
+    function roundClean(num) {
+      const n = Number(num || 0);
+      return Number.isInteger(n) ? n : Number(n.toFixed(2));
+    }
+    function fmtMoney(val) {
+      const clean = roundClean(val);
+      const p = settings.currencyPrefix || "";
+      const s = settings.currencySuffix ? " " + settings.currencySuffix : "";
+      return p + clean + s;
+    }
+    function showToast(msg, type = "") {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.className = "toast show" + (type ? " " + type : "");
+      clearTimeout(window._t);
+      window._t = setTimeout(() => t.classList.remove("show"), 3000);
+    }
+
+    function playBeep(type = "bid") {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = ctx.currentTime;
+        const notes = type === "sold"
+          ? [523.25, 659.25, 783.99]
+          : type === "rtm"
+          ? [523.25, 659.25, 783.99, 1046.5]
+          : type === "warn"
+          ? [440, 392]
+          : [660];
+        notes.forEach((f, i) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = type === "rtm" ? "sine" : "triangle";
+          osc.frequency.setValueAtTime(f, now + i * 0.07);
+          g.gain.setValueAtTime(0.16, now + i * 0.07);
+          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.25);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(now + i * 0.07); osc.stop(now + i * 0.07 + 0.25);
+        });
+      } catch (e) {}
+    }
+
+    function speakFeedback(text) {
+      if (!ttsEnabled || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = voiceLang;
+        u.rate = 1.08;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    // Cartoon Avatar Fallback (same style as main app)
+    function hashName(str) {
+      let h = 0;
+      const s = String(str || "Player").toLowerCase().trim();
+      for (let i = 0; i < s.length; i++) { h = ((h << 5) - h) + s.charCodeAt(i); h |= 0; }
+      return Math.abs(h);
+    }
+    function getCartoonAvatarUrl(name, role, accentColor) {
+      const h = hashName(name);
+      const skins = ["#f4c29f", "#e5a97c", "#d08b5b", "#c68642"];
+      const hairs = ["#1e1b18", "#2d221c", "#111827", "#4a3222"];
+      const jersey = accentColor && /^#[0-9a-f]{6}$/i.test(accentColor) ? accentColor : "#2563eb";
+      const skin = skins[h % skins.length];
+      const hair = hairs[(h >> 2) % hairs.length];
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <rect width="100" height="100" fill="#131e36"/>
+        <circle cx="50" cy="48" r="44" fill="none" stroke="rgba(245,185,66,0.22)" stroke-width="2"/>
+        <path d="M16 100 C18 76 32 71 50 71 C68 71 82 76 84 100 Z" fill="${jersey}"/>
+        <rect x="43" y="63" width="14" height="12" rx="5" fill="${skin}"/>
+        <rect x="33" y="33" width="34" height="35" rx="16" fill="${skin}"/>
+        <path d="M31 41 C30 24 44 21 50 24 C56 19 70 25 69 41 C63 34 37 34 31 41 Z" fill="${hair}"/>
+        <circle cx="43" cy="48" r="2.3" fill="#0f172a"/><circle cx="57" cy="48" r="2.3" fill="#0f172a"/>
+        <path d="M44 58 Q50 62 56 58" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/>
+      </svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg.replace(/\s+/g, " ").trim());
+    }
+
+    function renderTeamBadgeHtml(team, size = 34) {
+      const color = (team && team.color) || "#f5b942";
+      const short = esc((team && team.short) || "TM");
+      const name = esc((team && team.name) || "Team");
+      if (team && team.logo && String(team.logo).trim()) {
+        return `<div class="team-logo-wrap" style="width:${size}px;height:${size}px;border-color:${esc(color)};"><img src="${esc(team.logo)}" alt="${name}" onerror="this.style.display='none';this.nextElementSibling.style.display='grid';" /><span style="display:none;background:${esc(color)}22;color:#fff;font-size:${Math.max(10, Math.round(size*0.32))}px;">${short}</span></div>`;
+      }
+      return `<div class="team-logo-wrap" style="width:${size}px;height:${size}px;border-color:${esc(color)};background:${esc(color)}26;"><span style="color:#fff;font-size:${Math.max(10, Math.round(size*0.32))}px;">${short}</span></div>`;
+    }
+
+    function getTeamStats(team) {
+      const list = Object.values(playersObj).filter(p => p.status === "SOLD" && p.teamId === team.id);
+      const spent = list.reduce((sum, p) => sum + Number(p.price || 0), 0);
+      const budget = Number(team.budget != null ? team.budget : settings.defaultPurse);
+      const remaining = Math.max(0, roundClean(budget - spent));
+      const rtmLimit = Number(team.rtmLimit != null ? team.rtmLimit : (settings.defaultRtmLimit != null ? settings.defaultRtmLimit : 1));
+      const rtmUsed = list.filter(p => p.viaRtm === true).length;
+      const rtmRemaining = Math.max(0, rtmLimit - rtmUsed);
+      return { list, spent, budget, remaining, rtmLimit, rtmUsed, rtmRemaining };
+    }
+
+    // PIN Lock (shares session with admin.html)
+    if (sessionStorage.getItem("mpal_admin_ok") === "1") {
+      document.getElementById("lockScreen").style.display = "none";
+    }
+    function checkPin() {
+      const entered = document.getElementById("pinInput").value.trim();
+      const actual = String(settings.adminPin || "2027");
+      if (entered === actual) {
+        sessionStorage.setItem("mpal_admin_ok", "1");
+        document.getElementById("lockScreen").style.display = "none";
+        showToast("🎙️ Voice Studio Unlocked!");
+      } else {
+        showToast("❌ Galat PIN!", "err");
+      }
+    }
+
+    // OneSignal Push (exact same logic as admin.html)
+    async function sendPushNotification(title, message, iconUrl) {
+      const appId = (settings.oneSignalAppId || "").trim();
+      const restKey = (localStorage.getItem("mpal_os_rest_key") || "").trim();
+      if (!appId || !restKey) return { skipped: true };
+
+      const cleanKey = restKey.replace(/^Os_v2_/i, "os_v2_");
+      const authHeader = cleanKey.startsWith("os_v2_") ? "Key " + cleanKey : "Basic " + cleanKey;
+      const appUrl = window.location.href.replace(/mic\.html.*$/i, "index.html");
+      const validIcon = (iconUrl && iconUrl.startsWith("https://")) ? iconUrl : undefined;
+
+      async function trySegment(segmentName) {
+        const payload = {
+          app_id: appId,
+          included_segments: [segmentName],
+          headings: { en: title },
+          contents: { en: message },
+          url: appUrl
+        };
+        if (validIcon) payload.chrome_web_icon = validIcon;
+        const res = await fetch("https://api.onesignal.com/notifications", {
+          method: "POST",
+          headers: { "Content-Type": "application/json; charset=utf-8", "Authorization": authHeader },
+          body: JSON.stringify(payload)
+        });
+        return await res.json();
+      }
+      try {
+        let data = await trySegment("Total Subscriptions");
+        if (data.errors) data = await trySegment("Subscribed Users");
+        return data;
+      } catch (err) {
+        return { error: err.message };
+      }
+    }
+
+    // Instant Known Cricketer Roles Dictionary
+    const KNOWN_ROLES = {
+      "virat kohli": "BAT", "rohit sharma": "BAT", "shubman gill": "BAT", "yashasvi jaiswal": "BAT",
+      "suryakumar yadav": "BAT", "shreyas iyer": "BAT", "rinku singh": "BAT", "ruturaj gaikwad": "BAT",
+      "tilak varma": "BAT", "sai sudharsan": "BAT", "rajat patidar": "BAT", "travis head": "BAT",
+      "faf du plessis": "BAT", "david warner": "BAT", "david miller": "BAT", "kane williamson": "BAT",
+      "steve smith": "BAT", "babar azam": "BAT", "ab de villiers": "BAT", "chris gayle": "BAT",
+      "sachin tendulkar": "BAT", "suresh raina": "BAT", "shikhar dhawan": "BAT", "ajinkya rahane": "BAT",
+      "ms dhoni": "WK", "mahendra singh dhoni": "WK", "dhoni": "WK", "rishabh pant": "WK",
+      "kl rahul": "WK", "sanju samson": "WK", "ishan kishan": "WK", "jos buttler": "WK",
+      "heinrich klaasen": "WK", "nicholas pooran": "WK", "phil salt": "WK", "quinton de kock": "WK",
+      "jitesh sharma": "WK", "dhruv jurel": "WK", "dinesh karthik": "WK", "jonny bairstow": "WK",
+      "hardik pandya": "AR", "ravindra jadeja": "AR", "axar patel": "AR", "shivam dube": "AR",
+      "abhishek sharma": "AR", "sunil narine": "AR", "andre russell": "AR", "glenn maxwell": "AR",
+      "sam curran": "AR", "ben stokes": "AR", "cameron green": "AR", "mitchell marsh": "AR",
+      "liam livingstone": "AR", "marcus stoinis": "AR", "nitish kumar reddy": "AR", "washington sundar": "AR",
+      "krunal pandya": "AR", "venkatesh iyer": "AR", "rachin ravindra": "AR", "pat cummins": "BOWL",
+      "jasprit bumrah": "BOWL", "bumrah": "BOWL", "mohammed shami": "BOWL", "mohammed siraj": "BOWL",
+      "arshdeep singh": "BOWL", "kuldeep yadav": "BOWL", "yuzvendra chahal": "BOWL", "ravichandran ashwin": "BOWL",
+      "mitchell starc": "BOWL", "rashid khan": "BOWL", "trent boult": "BOWL", "kagiso rabada": "BOWL",
+      "matheesha pathirana": "BOWL", "varun chakravarthy": "BOWL", "harshit rana": "BOWL", "mayank yadav": "BOWL",
+      "bhuvneshwar kumar": "BOWL", "harshal patel": "BOWL", "t natarajan": "BOWL", "josh hazlewood": "BOWL",
+      "jofra archer": "BOWL", "shaheen afridi": "BOWL", "noor ahmad": "BOWL", "ravi bishnoi": "BOWL"
+    };
+
+    function guessRoleFromText(txt) {
+      const s = String(txt || "").toLowerCase();
+      if (/wicket[\s-]*keeper|wicketkeeper/.test(s)) return "WK";
+      if (/all[\s-]*rounder|allrounder/.test(s)) return "AR";
+      if (/fast bowler|pace bowler|spin bowler|leg[\s-]*break|off[\s-]*break|left-arm orthodox|bowler/.test(s) && !/batsman|batter/.test(s.split(".")[0])) return "BOWL";
+      if (/bowler/.test(s) && !/batsman|batter/.test(s)) return "BOWL";
+      if (/batsman|batter/.test(s)) return "BAT";
+      return null;
+    }
+
+    function detectKnownRole(name) {
+      const low = String(name || "").toLowerCase().trim();
+      if (KNOWN_ROLES[low]) return KNOWN_ROLES[low];
+      for (const [k, v] of Object.entries(KNOWN_ROLES)) {
+        if (low.length >= 5 && (k.includes(low) || low.includes(k))) return v;
+      }
+      return null;
+    }
+
+    // 250-Player Catalog (loaded from ./players.json)
+    let playerCatalog = [];
+    let pendingCandidates = [];
+
+    fetch("./players.json")
+      .then(r => r.json())
+      .then(list => {
+        if (Array.isArray(list)) {
+          playerCatalog = list;
+          const sub = document.getElementById("connText");
+          if (sub && sub.textContent.includes("Connected")) {
+            sub.textContent = `Firebase Live • ${playerCatalog.length} Players Ready`;
+          }
+        }
+      })
+      .catch(() => {});
+
+    function slugifyName(name) {
+      return String(name || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    }
+
+    function probeLocalPhoto(candidates) {
+      return new Promise((resolve) => {
+        let idx = 0;
+        function next() {
+          if (idx >= candidates.length) return resolve(null);
+          const url = candidates[idx++];
+          const im = new Image();
+          im.onload = () => resolve(url);
+          im.onerror = next;
+          im.src = url;
+        }
+        next();
+      });
+    }
+
+    // 3-Layer Photo System:
+    // Layer 1: ./photos/{slug|id}.{jpg|png|webp} (user's own photos)
+    // Layer 2: Wikipedia auto-photo (for CAPPED players)
+    // Layer 3: Automatic role-based Cartoon Avatar (fallback)
+    async function resolvePlayerMedia(rawName, roleWasExplicit = false, catalogItem = null) {
+      const slug = (catalogItem && catalogItem.slug) || slugifyName(rawName);
+      const lotId = catalogItem && catalogItem.id;
+      const localCandidates = [
+        `./photos/${slug}.jpg`,
+        `./photos/${slug}.png`,
+        `./photos/${slug}.webp`
+      ];
+      if (lotId) {
+        localCandidates.push(`./photos/${lotId}.jpg`, `./photos/${lotId}.png`);
+      }
+
+      const localFound = await probeLocalPhoto(localCandidates);
+      if (localFound && stage.playerName.toLowerCase() === rawName.toLowerCase()) {
+        // User provided a real photo in ./photos/ -> always display it!
+        stage.photo = localFound;
+        stage.hasLocalPhoto = true;
+        renderStage();
+        syncOnBlockToFirebase();
+        return;
+      }
+
+      if (stage.playerType === "UNCAPPED") return;
+
+      async function queryWiki(term) {
+        const url = "https://en.wikipedia.org/w/api.php?action=query&origin=*&format=json&generator=search&gsrlimit=4&prop=pageimages|extracts&piprop=thumbnail&pithumbsize=320&exintro=1&explaintext=1&exsentences=2&gsrsearch=" + encodeURIComponent(term);
+        const res = await fetch(url);
+        const data = await res.json();
+        const pages = data && data.query && data.query.pages ? Object.values(data.query.pages) : [];
+        pages.sort((a, b) => (a.index || 99) - (b.index || 99));
+        for (const p of pages) {
+          if (p.thumbnail && p.thumbnail.source) {
+            return { img: p.thumbnail.source, extract: p.extract || "", title: p.title || "" };
+          }
+        }
+        if (pages[0]) return { img: null, extract: pages[0].extract || "", title: pages[0].title || "" };
+        return null;
+      }
+      try {
+        let info = await queryWiki(rawName + " cricketer");
+        if (!info || !info.img) {
+          const info2 = await queryWiki(rawName);
+          if (info2 && info2.img) info = info2;
+        }
+        if (info && stage.playerName.toLowerCase() === rawName.toLowerCase()) {
+          let changed = false;
+          if (info.img) {
+            stage.photo = info.img;
+            changed = true;
+          }
+          if (!roleWasExplicit && info.extract) {
+            const wikiRole = guessRoleFromText(info.extract);
+            if (wikiRole && wikiRole !== stage.role) {
+              stage.role = wikiRole;
+              changed = true;
+            }
+          }
+          if (changed) {
+            renderStage();
+            syncOnBlockToFirebase();
+          }
+        }
+      } catch (e) {}
+    }
+
+    function openCandidatePicker(matches, queryLabel) {
+      pendingCandidates = matches.slice(0, 8);
+      const box = document.getElementById("candidatePickerBox");
+      const title = document.getElementById("pickerTitle");
+      const list = document.getElementById("candidatePickerList");
+      title.textContent = `🎯 "${queryLabel}" se ${matches.length} players mile — Tap ya bolo "Option 1 / 2"`;
+      list.innerHTML = pendingCandidates.map((p, idx) => `
+        <button class="pick-card" onclick="pickCandidate(${idx})">
+          <span class="pick-num">#${idx + 1}</span>
+          <div>
+            <div style="font-size:13px;font-weight:700;">${esc(p.name)}</div>
+            <div style="font-size:10px;color:var(--muted);">Lot ${p.id} • ${esc(p.role)} • ${esc(fmtMoney(p.base))}</div>
+          </div>
+        </button>
+      `).join("");
+      box.classList.add("show");
+      playBeep("warn");
+      showToast(`🎯 ${matches.length} matching players — sahi wala select karo!`);
+    }
+
+    function closeCandidatePicker() {
+      pendingCandidates = [];
+      document.getElementById("candidatePickerBox").classList.remove("show");
+    }
+
+    function pickCandidate(idx) {
+      const p = pendingCandidates[idx];
+      if (!p) return;
+      closeCandidatePicker();
+      startNewPlayer(p.name, p.role, p.base, p.type, p);
+    }
+
+    function searchCatalogByQuery(cleanName, explicitLotId = null) {
+      if (!playerCatalog.length) return { exact: null, matches: [] };
+      const soldSet = new Set(
+        Object.values(playersObj)
+          .filter(x => x.status === "SOLD")
+          .map(x => String(x.name || "").toLowerCase().trim())
+      );
+
+      if (explicitLotId != null) {
+        const byId = playerCatalog.find(p => p.id === explicitLotId);
+        return byId ? { exact: byId, matches: [byId] } : { exact: null, matches: [] };
+      }
+
+      const q = cleanName.toLowerCase().trim();
+      // 1. Exact full name match
+      const exactFull = playerCatalog.find(p => p.name.toLowerCase() === q);
+      if (exactFull) return { exact: exactFull, matches: [exactFull] };
+
+      // 2. Partial / surname / token match (prefer unsold/available players first)
+      const qWords = q.split(/\s+/).filter(w => w.length >= 3);
+      let hits = playerCatalog.filter(p => {
+        const pn = p.name.toLowerCase();
+        if (pn.includes(q)) return true;
+        return qWords.length > 0 && qWords.every(w => pn.includes(w));
+      });
+
+      const availHits = hits.filter(p => !soldSet.has(p.name.toLowerCase()));
+      if (availHits.length) hits = availHits;
+
+      if (hits.length === 1) return { exact: hits[0], matches: hits };
+      if (hits.length > 1) return { exact: null, matches: hits };
+      return { exact: null, matches: [] };
+    }
+
+    function cycleRole() {
+      if (!stage.playerName) return;
+      const order = ["BAT", "BOWL", "AR", "WK"];
+      const idx = order.indexOf(stage.role);
+      stage.role = order[(idx + 1) % order.length];
+      renderStage();
+      syncOnBlockToFirebase();
+      showToast("Role updated: " + stage.role);
+    }
+
+    // Sync current stage to Firebase liveBanner
+    async function syncOnBlockToFirebase() {
+      if (!stage.playerName) return;
+      const activeTeamId = stage.rtmMode ? stage.rtmTeamId : stage.leadingTeamId;
+      const t = teamsObj[activeTeamId];
+      await db.ref("liveBanner").set({
+        mode: stage.rtmMode ? "RTM_PENDING" : "ON_BLOCK",
+        playerName: stage.playerName,
+        role: stage.role,
+        playerType: stage.playerType,
+        photo: (stage.hasLocalPhoto || stage.playerType === "CAPPED") ? stage.photo : "",
+        teamId: t ? t.id : "",
+        teamName: t ? t.name : "",
+        teamColor: t ? (t.color || "#f5b942") : "#38bdf8",
+        teamLogo: t ? (t.logo || "") : "",
+        price: roundClean(stage.currentBid),
+        viaRtm: Boolean(stage.rtmMode),
+        updatedAt: Date.now()
+      });
+    }
+
+    // Stage Actions
+    function pushHistory() {
+      stage.history.push({
+        bid: stage.currentBid,
+        teamId: stage.leadingTeamId,
+        rtmMode: stage.rtmMode,
+        rtmTeamId: stage.rtmTeamId
+      });
+      if (stage.history.length > 25) stage.history.shift();
+    }
+
+    function startNewPlayer(name, role = null, basePrice = 0, playerType = null, catalogItem = null) {
+      const cleanName = (catalogItem && catalogItem.name) || name.trim().replace(/\b\w/g, c => c.toUpperCase());
+      if (!cleanName) return;
+      closeCandidatePicker();
+      const roleWasExplicit = Boolean(role || (catalogItem && catalogItem.role));
+      const detectedRole = role || (catalogItem && catalogItem.role) || detectKnownRole(cleanName) || "BAT";
+      const detectedType = playerType || (catalogItem && catalogItem.type) || "CAPPED";
+      const finalBase = (basePrice && basePrice > 0) ? basePrice : (catalogItem && catalogItem.base ? catalogItem.base : 0);
+
+      stage = {
+        playerName: cleanName,
+        lotId: catalogItem ? catalogItem.id : null,
+        role: detectedRole,
+        playerType: detectedType,
+        photo: "",
+        hasLocalPhoto: false,
+        currentBid: roundClean(finalBase),
+        leadingTeamId: "",
+        rtmMode: false,
+        rtmTeamId: "",
+        goingCount: 0,
+        history: []
+      };
+      renderStage();
+      syncOnBlockToFirebase();
+      resolvePlayerMedia(cleanName, roleWasExplicit, catalogItem);
+      playBeep("bid");
+      const lotTxt = catalogItem ? `#${catalogItem.id} ` : "";
+      showToast(`🔥 ${lotTxt}${cleanName} (${detectedRole})${finalBase ? " • " + fmtMoney(finalBase) : ""}`);
+      speakFeedback(`${cleanName}`);
+    }
+
+    function placeBid(teamId, explicitAmount = null) {
+      if (!stage.playerName) {
+        showToast("Pehle player bolo: 'Player [Naam]'", "err");
+        return;
+      }
+      const team = teamsObj[teamId];
+      if (!team) {
+        showToast("Team nahi mili!", "err");
+        return;
+      }
+      const st = getTeamStats(team);
+
+      let newBid;
+      if (explicitAmount != null && !isNaN(explicitAmount) && explicitAmount > 0) {
+        newBid = roundClean(explicitAmount);
+      } else {
+        if (!stage.leadingTeamId && stage.currentBid > 0) {
+          // First bidder takes the base price
+          newBid = roundClean(stage.currentBid);
+        } else {
+          newBid = roundClean((stage.currentBid || 0) + bidStep);
+        }
+      }
+
+      if (newBid > st.remaining) {
+        playBeep("warn");
+        showToast(`❌ ${team.short || team.name} ka purse kam hai! Left: ${fmtMoney(st.remaining)}`, "err");
+        speakFeedback(`${team.name} purse low`);
+        return;
+      }
+
+      pushHistory();
+      stage.currentBid = newBid;
+      stage.leadingTeamId = team.id;
+      stage.goingCount = 0;
+      if (stage.rtmMode) {
+        stage.rtmMode = false;
+        stage.rtmTeamId = "";
+      }
+      renderStage();
+      syncOnBlockToFirebase();
+      playBeep("bid");
+      showToast(`🔨 ${team.short || team.name} → ${fmtMoney(newBid)}`);
+      speakFeedback(`${team.name}, ${newBid}`);
+    }
+
+    function raiseCurrentBid(delta) {
+      if (!stage.playerName) return showToast("Pehle player set karo!", "err");
+      const newBid = roundClean((stage.currentBid || 0) + (delta || bidStep));
+      if (stage.leadingTeamId && teamsObj[stage.leadingTeamId]) {
+        const st = getTeamStats(teamsObj[stage.leadingTeamId]);
+        if (newBid > st.remaining) {
+          return showToast(`❌ Purse limit cross! Left: ${fmtMoney(st.remaining)}`, "err");
+        }
+      }
+      pushHistory();
+      stage.currentBid = newBid;
+      stage.goingCount = 0;
+      renderStage();
+      syncOnBlockToFirebase();
+      playBeep("bid");
+      showToast(`⬆️ Bid → ${fmtMoney(newBid)}`);
+    }
+
+    async function activateRtm(teamId) {
+      if (!stage.playerName) return showToast("Pehle player set karo!", "err");
+      const tId = teamId || stage.leadingTeamId;
+      if (!tId || !teamsObj[tId]) return showToast("RTM ke liye Team ka naam bolo!", "err");
+      const team = teamsObj[tId];
+      const st = getTeamStats(team);
+      if (st.rtmRemaining <= 0) {
+        playBeep("warn");
+        showToast(`⛔ ${team.name} ka RTM Card (1/1) khatam ho chuka hai!`, "err");
+        speakFeedback(`${team.name} RTM already used`);
+        return;
+      }
+      if (stage.currentBid > st.remaining) {
+        return showToast(`❌ ${team.short} ke paas ${fmtMoney(stage.currentBid)} purse nahi hai!`, "err");
+      }
+
+      pushHistory();
+      stage.rtmMode = true;
+      stage.rtmTeamId = team.id;
+      stage.goingCount = 0;
+      renderStage();
+      await syncOnBlockToFirebase();
+      playBeep("rtm");
+      showToast(`⚡ RTM CARD ACTIVATED: ${team.name}!`, "rtm");
+      speakFeedback(`RTM card activated by ${team.name}`);
+
+      if (document.getElementById("pushCheck").checked) {
+        sendPushNotification(
+          `⚡ RTM ACTIVATED • ${settings.leagueName || "MPAL 2027"}`,
+          `${team.name} ne ${stage.playerName} ke liye RTM Card pull kiya hai (${fmtMoney(stage.currentBid)})!`,
+          stage.photo
+        );
+      }
+    }
+
+    function handleRtmButton() {
+      if (stage.rtmMode && stage.rtmTeamId) {
+        finalizeSale(true);
+      } else if (stage.leadingTeamId) {
+        activateRtm(stage.leadingTeamId);
+      } else {
+        showToast("Pehle RTM Team tap karo ya bolo 'RTM [Team Name]'", "rtm");
+      }
+    }
+
+    function announceGoing(forceLevel = null) {
+      if (!stage.playerName) return;
+      stage.goingCount = forceLevel || (stage.goingCount >= 2 ? 1 : stage.goingCount + 1);
+      renderStage();
+      playBeep("warn");
+      const txt = stage.goingCount === 1 ? "⚠️ GOING ONCE!" : "🔥 GOING TWICE! LAST CALL!";
+      showToast(txt);
+      speakFeedback(stage.goingCount === 1 ? "Going once" : "Going twice");
+    }
+
+    async function finalizeSale(viaRtm = false) {
+      if (!stage.playerName) return showToast("Koi player active nahi hai!", "err");
+      const useRtm = Boolean(viaRtm || stage.rtmMode);
+      const tId = useRtm ? (stage.rtmTeamId || stage.leadingTeamId) : stage.leadingTeamId;
+      if (!tId || !teamsObj[tId]) return showToast("Koi team bid par nahi hai!", "err");
+      if (!stage.currentBid || stage.currentBid <= 0) return showToast("Bid amount 0 se zyada hona chahiye!", "err");
+
+      const team = teamsObj[tId];
+      const st = getTeamStats(team);
+      if (useRtm && st.rtmRemaining <= 0) {
+        return showToast(`⛔ ${team.name} ka RTM (1/1) already used hai!`, "err");
+      }
+      if (stage.currentBid > st.remaining) {
+        return showToast(`❌ Purse kam hai! Left: ${fmtMoney(st.remaining)}`, "err");
+      }
+
+      const ref = db.ref("players").push();
+      const ts = Date.now();
+      const pPhoto = (stage.hasLocalPhoto || stage.playerType === "CAPPED") ? stage.photo : "";
+
+      await ref.set({
+        id: ref.key,
+        name: stage.playerName,
+        role: stage.role,
+        playerType: stage.playerType,
+        photo: pPhoto,
+        status: "SOLD",
+        viaRtm: useRtm,
+        teamId: team.id,
+        teamName: team.name,
+        price: roundClean(stage.currentBid),
+        timestamp: ts
+      });
+
+      await db.ref("liveBanner").set({
+        mode: "SOLD",
+        playerName: stage.playerName,
+        role: stage.role,
+        playerType: stage.playerType,
+        photo: pPhoto,
+        teamId: team.id,
+        teamName: team.name,
+        teamColor: team.color || "#f5b942",
+        teamLogo: team.logo || "",
+        price: roundClean(stage.currentBid),
+        viaRtm: useRtm,
+        updatedAt: ts
+      });
+
+      playBeep(useRtm ? "rtm" : "sold");
+      const soldMsg = useRtm
+        ? `🃏 RTM SOLD! ${stage.playerName} → ${team.name} (${fmtMoney(stage.currentBid)})`
+        : `🔨 SOLD! ${stage.playerName} → ${team.name} (${fmtMoney(stage.currentBid)})`;
+      showToast(soldMsg, useRtm ? "rtm" : "");
+      speakFeedback(`${stage.playerName} sold to ${team.name} for ${stage.currentBid}`);
+
+      if (document.getElementById("pushCheck").checked) {
+        sendPushNotification(
+          useRtm ? `🃏 RTM SOLD! ${settings.leagueName || "MPAL 2027"}` : `🔨 SOLD! ${settings.leagueName || "MPAL 2027"}`,
+          useRtm
+            ? `${team.name} ne RTM Card use karke ${stage.playerName} ko ${fmtMoney(stage.currentBid)} mein retain kiya!`
+            : `${stage.playerName} (${stage.role}) sold to ${team.name} for ${fmtMoney(stage.currentBid)}!`,
+          pPhoto
+        );
+      }
+
+      // Clear local stage for next player (keep liveBanner as SOLD for viewers!)
+      stage = { playerName: "", role: "BAT", playerType: "CAPPED", photo: "", currentBid: 0, leadingTeamId: "", rtmMode: false, rtmTeamId: "", goingCount: 0, history: [] };
+      renderStage();
+    }
+
+    async function markUnsold() {
+      if (!stage.playerName) return showToast("Koi player active nahi hai!", "err");
+      const ref = db.ref("players").push();
+      const ts = Date.now();
+      const pPhoto = (stage.hasLocalPhoto || stage.playerType === "CAPPED") ? stage.photo : "";
+
+      await ref.set({
+        id: ref.key,
+        name: stage.playerName,
+        role: stage.role,
+        playerType: stage.playerType,
+        photo: pPhoto,
+        status: "UNSOLD",
+        viaRtm: false,
+        teamId: "",
+        teamName: "",
+        price: 0,
+        timestamp: ts
+      });
+      await db.ref("liveBanner").set({
+        mode: "UNSOLD",
+        playerName: stage.playerName,
+        role: stage.role,
+        playerType: stage.playerType,
+        photo: pPhoto,
+        price: 0,
+        viaRtm: false,
+        updatedAt: ts
+      });
+
+      playBeep("warn");
+      showToast(`❌ UNSOLD: ${stage.playerName}`, "err");
+      speakFeedback(`${stage.playerName} unsold`);
+      stage = { playerName: "", role: "BAT", playerType: "CAPPED", photo: "", currentBid: 0, leadingTeamId: "", rtmMode: false, rtmTeamId: "", goingCount: 0, history: [] };
+      renderStage();
+    }
+
+    function undoLastBid() {
+      if (!stage.history.length) return showToast("Undo karne ke liye kuch nahi hai.");
+      const prev = stage.history.pop();
+      stage.currentBid = prev.bid;
+      stage.leadingTeamId = prev.teamId;
+      stage.rtmMode = prev.rtmMode;
+      stage.rtmTeamId = prev.rtmTeamId;
+      stage.goingCount = 0;
+      renderStage();
+      syncOnBlockToFirebase();
+      showToast("↩️ Last bid undo ho gayi!");
+    }
+
+    async function resetStage() {
+      stage = { playerName: "", role: "BAT", playerType: "CAPPED", photo: "", currentBid: 0, leadingTeamId: "", rtmMode: false, rtmTeamId: "", goingCount: 0, history: [] };
+      renderStage();
+      await db.ref("liveBanner").set({ mode: "STANDBY", updatedAt: Date.now() });
+      showToast("Banner Reset to Standby");
+    }
+
+    // ==================== SMART VOICE PARSER ====================
+    function normalizeNumberWords(text) {
+      let s = " " + text.toLowerCase().replace(/[,₹]/g, " ") + " ";
+      // Special Hindi fractions
+      s = s.replace(/\b(dedh|dead|derh)\b/g, " 1.5 ");
+      s = s.replace(/\b(dhai|dhaai|adai)\b/g, " 2.5 ");
+      s = s.replace(/\b(saade|sade|sadhe)\s+(\w+)/g, (_, __, w) => {
+        const m = { ek:1, one:1, do:2, two:2, teen:3, three:3, char:4, four:4, paanch:5, panch:5, five:5, chhe:6, che:6, six:6, saat:7, sat:7, seven:7, aath:8, ath:8, eight:8, nau:9, nine:9, das:10, ten:10, gyarah:11, eleven:11, barah:12, twelve:12, terah:13, thirteen:13, chaudah:14, fourteen:14, pandrah:15, pandra:15, fifteen:15 };
+        return m[w] ? " " + (m[w] + 0.5) + " " : " " + w + " ";
+      });
+      const words = {
+        zero:0, ek:1, one:1, do:2, two:2, teen:3, three:3, char:4, chaar:4, four:4,
+        paanch:5, panch:5, five:5, chhe:6, che:6, six:6, saat:7, sat:7, seven:7,
+        aath:8, ath:8, eight:8, nau:9, nine:9, das:10, ten:10, gyarah:11, eleven:11,
+        barah:12, twelve:12, terah:13, thirteen:13, chaudah:14, fourteen:14,
+        pandrah:15, pandra:15, fifteen:15, solah:16, sixteen:16, satrah:17, seventeen:17,
+        atharah:18, eighteen:18, unnis:19, nineteen:19, bees:20, twenty:20,
+        pachis:25, pachees:25, tees:30, thirty:30, chalis:40, forty:40,
+        pachas:50, fifty:50, saath:60, sixty:60, sattar:70, seventy:70,
+        assi:80, eighty:80, nabbe:90, ninety:90, sau:100, hundred:100
+      };
+      // Handle "point" e.g. "5 point 5"
+      s = s.replace(/\bpoint\b/g, ".");
+      for (const [w, val] of Object.entries(words)) {
+        s = s.replace(new RegExp("\\b" + w + "\\b", "g"), String(val));
+      }
+      s = s.replace(/(\d+)\s*\.\s*(\d+)/g, "$1.$2");
+      return s.replace(/\s+/g, " ").trim();
+    }
+
+    function extractAmount(rawText) {
+      const s = normalizeNumberWords(rawText);
+      const isCrUnit = /cr|crore/i.test(settings.currencySuffix || "Cr");
+
+      // Pattern 1: "X crore Y lakh"
+      const combo = s.match(/(\d+(?:\.\d+)?)\s*(?:cr|crore|crores|karod|karor)\s*(?:and|aur)?\s*(\d+(?:\.\d+)?)\s*(?:l|lac|lacs|lakh|lakhs)/i);
+      if (combo) {
+        const cr = parseFloat(combo[1]);
+        const lk = parseFloat(combo[2]);
+        return isCrUnit ? roundClean(cr + lk / 100) : roundClean(cr * 100 + lk);
+      }
+
+      // Pattern 2: "X crore"
+      const crMatch = s.match(/(\d+(?:\.\d+)?)\s*(?:cr|crore|crores|karod|karor)\b/i);
+      if (crMatch) {
+        const val = parseFloat(crMatch[1]);
+        return isCrUnit ? roundClean(val) : roundClean(val * 100);
+      }
+
+      // Pattern 3: "X lakh"
+      const lkMatch = s.match(/(\d+(?:\.\d+)?)\s*(?:l|lac|lacs|lakh|lakhs)\b/i);
+      if (lkMatch) {
+        const val = parseFloat(lkMatch[1]);
+        return isCrUnit ? roundClean(val / 100) : roundClean(val);
+      }
+
+      // Pattern 4: Plain number
+      const numMatch = s.match(/\b(\d+(?:\.\d+)?)\b/);
+      if (numMatch) {
+        let val = parseFloat(numMatch[1]);
+        // Smart guard: if suffix is Cr and auctioneer says "50" or "75" (likely 50 lakh = 0.5 Cr) when current bid < 5
+        if (isCrUnit && val >= 20 && val <= 95 && stage.currentBid < 5 && (val % 5 === 0)) {
+          val = val / 100;
+        }
+        return roundClean(val);
+      }
+      return null;
+    }
+
+    function findTeamInText(rawText) {
+      const clean = rawText.toLowerCase().replace(/[^a-z0-9\s]/g, " ");
+      const words = clean.split(/\s+/).filter(Boolean);
+      const teams = Object.values(teamsObj);
+      let best = null;
+      let bestScore = 0;
+
+      for (const t of teams) {
+        const name = (t.name || "").toLowerCase().replace(/[^a-z0-9\s]/g, " ").trim();
+        const short = (t.short || "").toLowerCase().replace(/[^a-z0-9]/g, "").trim();
+        let score = 0;
+
+        if (name && clean.includes(name)) score += 100;
+        if (short && words.includes(short)) score += 90;
+        // Also match spaced letters for short code e.g. "r c b" or "k s k"
+        if (short && short.length >= 2 && clean.includes(short.split("").join(" "))) score += 85;
+
+        // Match individual meaningful words of team name (ignore common words like "the")
+        const tWords = name.split(/\s+/).filter(w => w.length >= 3 && w !== "the" && w !== "team");
+        let matchedWords = 0;
+        for (const tw of tWords) {
+          if (words.includes(tw)) {
+            matchedWords++;
+            score += 35;
+          } else if (words.some(w => w.length >= 4 && (tw.startsWith(w) || w.startsWith(tw)))) {
+            matchedWords++;
+            score += 22;
+          }
+        }
+        if (score > bestScore) {
+          bestScore = score;
+          best = t;
+        }
+      }
+      return bestScore >= 22 ? best : null;
+    }
+
+    function processVoiceCommand(raw) {
+      const text = String(raw || "").trim();
+      if (!text) return;
+      document.getElementById("lastActionText").textContent = `Heard: "${text}"`;
+      const low = text.toLowerCase().trim();
+
+      // 1. Undo / Reset
+      if (/\b(undo|wapas|vapas|piche|back)\b/i.test(low)) {
+        undoLastBid();
+        return;
+      }
+      if (/\b(standby|reset banner|clear stage|clear screen)\b/i.test(low)) {
+        resetStage();
+        return;
+      }
+
+      // 2. Unsold
+      if (/\b(unsold|no bid|pass player|skip player)\b/i.test(low)) {
+        markUnsold();
+        return;
+      }
+
+      // 3. Going Once / Twice
+      if (/\b(going twice|do baar|second call)\b/i.test(low)) {
+        announceGoing(2);
+        return;
+      }
+      if (/\b(going once|ek baar|first call)\b/i.test(low)) {
+        announceGoing(1);
+        return;
+      }
+
+      // 4. RTM Cancel / Pass
+      if (/\b(cancel rtm|rtm cancel|rtm pass|no rtm)\b/i.test(low)) {
+        if (stage.rtmMode) {
+          undoLastBid();
+          showToast("RTM Cancelled");
+        }
+        return;
+      }
+
+      // 5. RTM SOLD / Confirm
+      if (/\b(rtm sold|sold rtm|rtm done|rtm confirm|confirm rtm|match done|retained via rtm)\b/i.test(low)) {
+        const team = findTeamInText(low);
+        const amt = extractAmount(low);
+        if (team) stage.rtmTeamId = team.id;
+        if (amt) stage.currentBid = amt;
+        stage.rtmMode = true;
+        finalizeSale(true);
+        return;
+      }
+
+      // 6. RTM Trigger
+      if (/\b(rtm|right to match|r t m)\b/i.test(low)) {
+        const team = findTeamInText(low);
+        const amt = extractAmount(low);
+        if (amt && amt > 0) stage.currentBid = amt;
+        activateRtm(team ? team.id : stage.leadingTeamId);
+        return;
+      }
+
+      // 7. SOLD
+      if (/\b(sold|bik gaya|hammer|final sold|done sold)\b/i.test(low)) {
+        const team = findTeamInText(low);
+        const amt = extractAmount(low);
+        if (team) stage.leadingTeamId = team.id;
+        if (amt && amt > 0) stage.currentBid = amt;
+        finalizeSale(false);
+        return;
+      }
+
+      // 7b. VOICE ROLE OVERRIDE (e.g. "role bowler", "role keeper")
+      const roleOnly = low.match(/^(?:role|change role|set role)\s+(batsman|batter|bat|bowler|bowl|all\s*rounder|allrounder|ar|wicket\s*keeper|keeper|wk)$/i);
+      if (roleOnly && stage.playerName) {
+        const rw = roleOnly[1].toLowerCase();
+        stage.role = /bowl/.test(rw) ? "BOWL" : /all|ar/.test(rw) ? "AR" : /keep|wk/.test(rw) ? "WK" : "BAT";
+        renderStage();
+        syncOnBlockToFirebase();
+        showToast("Role updated: " + stage.role);
+        return;
+      }
+
+      // 7c. PICK FROM DUPLICATE CANDIDATES (e.g. "option 1", "number 2" when picker is open)
+      const optMatch = low.match(/^(?:option|choice|select|pick)\s+(\d+)$/i);
+      if (optMatch && pendingCandidates.length) {
+        const idx = parseInt(optMatch[1], 10) - 1;
+        if (pendingCandidates[idx]) {
+          pickCandidate(idx);
+          return;
+        }
+      }
+
+      // 7d. DIRECT LOT NUMBER CALL (e.g. "number 45", "lot 45", "player number 12")
+      const lotMatch = low.match(/^(?:player\s+)?(?:lot|number|no)\s+(\d{1,3})$/i);
+      if (lotMatch) {
+        const lotId = parseInt(lotMatch[1], 10);
+        const res = searchCatalogByQuery("", lotId);
+        if (res.exact) {
+          startNewPlayer(res.exact.name, null, 0, null, res.exact);
+        } else {
+          showToast(`Lot #${lotId} list mein nahi mila!`, "err");
+        }
+        return;
+      }
+
+      function parseAndLaunchPlayer(rawPhrase) {
+        let explicitRole = null;
+        if (/\b(bowler|bowl|pacer|spinner)\b/i.test(rawPhrase)) explicitRole = "BOWL";
+        else if (/\b(all\s*rounder|allrounder|ar)\b/i.test(rawPhrase)) explicitRole = "AR";
+        else if (/\b(wicket\s*keeper|keeper|wk)\b/i.test(rawPhrase)) explicitRole = "WK";
+        else if (/\b(batsman|batter|bat)\b/i.test(rawPhrase)) explicitRole = "BAT";
+
+        const explicitUncapped = /\b(uncapped|local|cartoon)\b/i.test(rawPhrase);
+        const explicitCapped = /\bcapped\b/i.test(rawPhrase);
+        const explicitType = explicitUncapped ? "UNCAPPED" : explicitCapped ? "CAPPED" : null;
+        const baseAmt = extractAmount(rawPhrase) || 0;
+
+        let cleanName = rawPhrase
+          .replace(/\b(base\s*price|base|price|crore|crores|cr|lakh|lakhs|lac|batsman|batter|bat|bowler|bowl|pacer|spinner|all\s*rounder|allrounder|wicket\s*keeper|keeper|wk|uncapped|capped|local|cartoon|rupees|rs)\b/gi, " ")
+          .replace(/\b\d+(?:\.\d+)?\b/g, " ")
+          .replace(/[^a-zA-Z\s.-]/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+
+        if (!cleanName || cleanName.length < 2) return false;
+
+        // Check 250-player catalog first
+        const cat = searchCatalogByQuery(cleanName, null);
+        if (cat.exact) {
+          startNewPlayer(cat.exact.name, explicitRole, baseAmt, explicitType, cat.exact);
+          return true;
+        }
+        if (cat.matches.length > 1) {
+          openCandidatePicker(cat.matches, cleanName);
+          return true;
+        }
+
+        startNewPlayer(cleanName, explicitRole, baseAmt, explicitType || "CAPPED", null);
+        return true;
+      }
+
+      // 8. EXPLICIT NEW PLAYER / ON THE BLOCK
+      const playerTrigger = low.match(/^(?:next\s+player|new\s+player|player|on\s+the\s+block|block|call)\s+(.+)$/i);
+      if (playerTrigger && parseAndLaunchPlayer(playerTrigger[1])) {
+        return;
+      }
+
+      // 9. PLUS / INCREMENT BID
+      if (/\b(plus|raise|increase|badhao|up|add)\b/i.test(low)) {
+        const team = findTeamInText(low);
+        const delta = extractAmount(low) || bidStep;
+        if (team) {
+          placeBid(team.id, roundClean((stage.currentBid || 0) + delta));
+        } else {
+          raiseCurrentBid(delta);
+        }
+        return;
+      }
+
+      // 10. TEAM + AMOUNT (or TEAM ONLY -> auto increment)
+      const matchedTeam = findTeamInText(low);
+      const amt = extractAmount(low);
+
+      if (matchedTeam) {
+        placeBid(matchedTeam.id, amt);
+        return;
+      }
+
+      // 11. PURE AMOUNT ONLY (no player name words, just number/price)
+      const strippedWords = low
+        .replace(/\b(crore|crores|cr|lakh|lakhs|lac|rupees|rs|point|dedh|dhai|saade|sade|ek|do|teen|char|paanch|panch|chhe|saat|aath|nau|das|one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|forty|fifty|hundred|base|bid|price)\b/gi, " ")
+        .replace(/[\d.,₹\s]+/g, "")
+        .trim();
+
+      if (amt != null && amt > 0 && stage.playerName && strippedWords.length === 0) {
+        pushHistory();
+        stage.currentBid = amt;
+        stage.goingCount = 0;
+        renderStage();
+        syncOnBlockToFirebase();
+        playBeep("bid");
+        showToast(`💰 Bid Updated → ${fmtMoney(amt)}`);
+        return;
+      }
+
+      // 12. DIRECT PLAYER NAME (e.g. just say "Virat Kohli" or "Jasprit Bumrah 2 crore"!)
+      const alphaWords = low.replace(/[^a-z\s]/g, " ").trim().split(/\s+/).filter(Boolean);
+      if (alphaWords.length >= 1 && alphaWords.length <= 5 && parseAndLaunchPlayer(low)) {
+        return;
+      }
+
+      // Fallback hint
+      showToast(`Samajh nahi aaya: "${text}"`, "err");
+    }
+
+    function runManualCmd() {
+      const inp = document.getElementById("manualCmdInput");
+      const val = inp.value.trim();
+      if (!val) return;
+      processVoiceCommand(val);
+      inp.value = "";
+    }
+
+    // ==================== WEB SPEECH API ====================
+    function setupRecognition() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        document.getElementById("liveSpeechText").textContent = "❌ Is browser mein Voice Mic support nahi hai. Chrome browser use karo!";
+        return null;
+      }
+      const rec = new SR();
+      rec.lang = voiceLang;
+      rec.continuous = false; // Safer on Android Chrome; we cleanly auto-restart in onend
+      rec.interimResults = true;
+      rec.maxAlternatives = 1;
+
+      rec.onstart = () => {
+        isListening = true;
+        updateMicUI();
+        document.getElementById("liveSpeechText").textContent = "🎧 Sun raha hun... Bolo!";
+      };
+
+      rec.onresult = (event) => {
+        let interim = "";
+        let finalTxt = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const t = event.results[i][0].transcript;
+          if (event.results[i].isFinal) finalTxt += t;
+          else interim += t;
+        }
+        if (interim) {
+          document.getElementById("liveSpeechText").textContent = "🗣️ " + interim;
+        }
+        if (finalTxt.trim()) {
+          document.getElementById("liveSpeechText").textContent = "✅ " + finalTxt.trim();
+          processVoiceCommand(finalTxt.trim());
+        }
+      };
+
+      rec.onerror = (e) => {
+        if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+          manualStop = true;
+          isListening = false;
+          updateMicUI();
+          showToast("❌ Chrome Mic permission Allow karo!", "err");
+        }
+      };
+
+      rec.onend = () => {
+        isListening = false;
+        updateMicUI();
+        if (continuousMode && !manualStop) {
+          clearTimeout(window._recRestart);
+          window._recRestart = setTimeout(() => {
+            if (continuousMode && !manualStop && !isListening) {
+              try { rec.lang = voiceLang; rec.start(); } catch (err) {}
+            }
+          }, 320);
+        }
+      };
+
+      return rec;
+    }
+
+    function toggleMic() {
+      if (!recognition) recognition = setupRecognition();
+      if (!recognition) return;
+
+      if (isListening) {
+        manualStop = true;
+        try { recognition.stop(); } catch (e) {}
+        isListening = false;
+        updateMicUI();
+        document.getElementById("liveSpeechText").textContent = "Mic paused. Dobara bolne ke liye 🎙️ dabao.";
+      } else {
+        manualStop = false;
+        recognition.lang = voiceLang;
+        try {
+          recognition.start();
+        } catch (e) {
+          try { recognition.stop(); } catch (err) {}
+          setTimeout(() => { try { recognition.start(); } catch (err) {} }, 250);
+        }
+      }
+    }
+
+    function updateMicUI() {
+      const orb = document.getElementById("micOrb");
+      const box = document.getElementById("transcriptBox");
+      const stateBtn = document.getElementById("micStateBtn");
+      orb.classList.toggle("listening", isListening);
+      box.classList.toggle("listening", isListening);
+      orb.textContent = isListening ? "⏹️" : "🎙️";
+      stateBtn.textContent = isListening ? "Listening..." : "Tap to Speak";
+    }
+
+    function toggleContinuous() {
+      continuousMode = !continuousMode;
+      const b = document.getElementById("contBtn");
+      b.classList.toggle("on", continuousMode);
+      b.textContent = continuousMode ? "🔁 Auto ON" : "☝️ Single";
+      showToast(continuousMode ? "Auto-Listening ON (Hands-Free)" : "Single Command Mode");
+    }
+
+    function toggleLang() {
+      voiceLang = voiceLang === "en-IN" ? "hi-IN" : "en-IN";
+      document.getElementById("langBtn").textContent = voiceLang === "en-IN" ? "🇮🇳 EN-IN" : "🇮🇳 HI-IN";
+      showToast(voiceLang === "en-IN" ? "Language: Indian English / Hinglish" : "Language: Hindi");
+      if (isListening && recognition) {
+        try { recognition.stop(); } catch (e) {}
+      }
+    }
+
+    function toggleTts() {
+      ttsEnabled = !ttsEnabled;
+      const b = document.getElementById("ttsBtn");
+      b.classList.toggle("active", ttsEnabled);
+      b.textContent = ttsEnabled ? "🔊 Voice" : "🔇 Mute";
+      showToast(ttsEnabled ? "Voice Announcer ON (Earphones recommended)" : "Voice Announcer Muted");
+    }
+
+    function setStep(val, btn) {
+      bidStep = val;
+      document.querySelectorAll(".step-pill").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    // ==================== RENDER UI ====================
+    function renderStage() {
+      const card = document.getElementById("stageCard");
+      const badge = document.getElementById("stageBadge");
+      const img = document.getElementById("stageAvatarImg");
+      const avatarWrap = document.getElementById("stageAvatarWrap");
+      const nameEl = document.getElementById("stagePlayerName");
+      const roleTag = document.getElementById("stageRoleTag");
+      const typeTag = document.getElementById("stageTypeTag");
+      const rtmTag = document.getElementById("stageRtmTag");
+      const bidLbl = document.getElementById("bidLabel");
+      const bidVal = document.getElementById("stageBidVal");
+      const leaderPill = document.getElementById("leaderPill");
+      const leaderLogo = document.getElementById("leaderLogo");
+      const leaderName = document.getElementById("leaderName");
+      const leaderSub = document.getElementById("leaderSub");
+      const rtmBtn = document.getElementById("btnRtmSold");
+
+      card.classList.toggle("rtm-active", stage.rtmMode);
+
+      if (!stage.playerName) {
+        badge.className = "stage-badge";
+        badge.textContent = "🎙️ READY FOR NEXT PLAYER";
+        nameEl.textContent = 'Seedha Bolo: "Virat Kohli"';
+        roleTag.textContent = "VOICE";
+        typeTag.textContent = "STANDBY";
+        rtmTag.style.display = "none";
+        img.src = getCartoonAvatarUrl("MPAL", "BAT", "#f5b942");
+        avatarWrap.style.borderColor = "#f5b942";
+        bidLbl.textContent = "LIVE BID";
+        bidVal.textContent = fmtMoney(0);
+        leaderPill.style.display = "none";
+        rtmBtn.textContent = "🃏 RTM CARD";
+        document.getElementById("bidTrail").innerHTML = "";
+        renderTeamsGrid();
+        return;
+      }
+
+      const activeTeamId = stage.rtmMode ? stage.rtmTeamId : stage.leadingTeamId;
+      const team = teamsObj[activeTeamId];
+      const accent = stage.rtmMode ? "#c084fc" : (team ? team.color : "#38bdf8");
+
+      if (stage.rtmMode) {
+        badge.className = "stage-badge rtm";
+        badge.textContent = "⚡ RTM CARD ACTIVATED!";
+        bidLbl.textContent = "RTM MATCH BID";
+        rtmBtn.textContent = "🃏 CONFIRM RTM SOLD";
+      } else if (stage.goingCount === 2) {
+        badge.className = "stage-badge warn";
+        badge.textContent = "🔥 GOING TWICE! LAST CALL";
+        bidLbl.textContent = "CURRENT BID";
+        rtmBtn.textContent = "🃏 RTM CARD";
+      } else if (stage.goingCount === 1) {
+        badge.className = "stage-badge warn";
+        badge.textContent = "⚠️ GOING ONCE!";
+        bidLbl.textContent = "CURRENT BID";
+        rtmBtn.textContent = "🃏 RTM CARD";
+      } else {
+        badge.className = "stage-badge live";
+        badge.textContent = "🔥 LIVE BIDDING ON BLOCK";
+        bidLbl.textContent = stage.leadingTeamId ? "CURRENT BID" : "BASE PRICE";
+        rtmBtn.textContent = "🃏 RTM CARD";
+      }
+
+      nameEl.textContent = stage.playerName;
+      roleTag.textContent = stage.role + " ↻";
+      typeTag.textContent = stage.playerType;
+      rtmTag.style.display = stage.rtmMode ? "inline-block" : "none";
+
+      const fallback = getCartoonAvatarUrl(stage.playerName, stage.role, accent);
+      img.onerror = () => { img.onerror = null; img.src = fallback; };
+      img.src = ((stage.hasLocalPhoto || stage.playerType !== "UNCAPPED") && stage.photo) ? stage.photo : fallback;
+      avatarWrap.style.borderColor = accent;
+      card.style.setProperty("--stage-glow", stage.rtmMode ? "rgba(192, 132, 252, 0.34)" : "rgba(56, 189, 248, 0.24)");
+
+      bidVal.textContent = fmtMoney(stage.currentBid);
+
+      if (team) {
+        const st = getTeamStats(team);
+        leaderLogo.innerHTML = renderTeamBadgeHtml(team, 34);
+        leaderName.textContent = team.name + (stage.rtmMode ? " (RTM)" : "");
+        leaderSub.textContent = `Left: ${fmtMoney(st.remaining)} • RTM: ${st.rtmRemaining}/${st.rtmLimit}`;
+        leaderPill.style.display = "inline-flex";
+      } else {
+        leaderPill.style.display = "none";
+      }
+
+      // Render bid trail
+      const trailEl = document.getElementById("bidTrail");
+      const items = [...stage.history, { bid: stage.currentBid, teamId: activeTeamId, rtmMode: stage.rtmMode }]
+        .filter(x => x.teamId && teamsObj[x.teamId])
+        .slice(-6);
+      trailEl.innerHTML = items.map((x, idx) => {
+        const tm = teamsObj[x.teamId];
+        const isLast = idx === items.length - 1;
+        return `<span class="trail-chip ${isLast ? "latest" : ""}">${x.rtmMode ? "🃏 " : ""}${esc(tm.short || tm.name)} ${esc(fmtMoney(x.bid))}</span>`;
+      }).join("");
+
+      renderTeamsGrid();
+    }
+
+    function renderTeamsGrid() {
+      const grid = document.getElementById("teamsTapGrid");
+      const list = Object.values(teamsObj);
+      if (!list.length) {
+        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--muted);font-size:12px;padding:12px;">Admin panel mein Teams add karo pehle.</div>';
+        return;
+      }
+      const activeId = stage.rtmMode ? stage.rtmTeamId : stage.leadingTeamId;
+      grid.innerHTML = list.map(t => {
+        const st = getTeamStats(t);
+        const isLead = activeId === t.id;
+        const rtmBadge = st.rtmRemaining > 0
+          ? `<span class="rtm-mini ok">RTM ${st.rtmRemaining}</span>`
+          : `<span class="rtm-mini no">RTM 0</span>`;
+        return `
+          <button class="team-tap-btn ${isLead ? "leading" : ""}" onclick="placeBid('${esc(t.id)}')" oncontextmenu="event.preventDefault(); activateRtm('${esc(t.id)}');">
+            ${renderTeamBadgeHtml(t, 32)}
+            <div class="team-tap-meta">
+              <div class="team-tap-short">${esc(t.short || t.name)}</div>
+              <div class="team-tap-sub">
+                <span style="color:var(--gold);font-weight:700;">${esc(fmtMoney(st.remaining))}</span>
+                ${rtmBadge}
+              </div>
+            </div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    // Firebase Sync Listeners
+    db.ref(".info/connected").on("value", snap => {
+      const ok = Boolean(snap.val());
+      document.getElementById("connText").textContent = ok ? ("Firebase Live" + (playerCatalog.length ? " • " + playerCatalog.length + " Players" : " Connected")) : "Reconnecting...";
+      document.getElementById("connDot").style.background = ok ? "#10b981" : "#ef4444";
+    });
+
+    db.ref("settings").on("value", snap => {
+      if (snap.val()) settings = { ...settings, ...snap.val() };
+      document.getElementById("leagueTitle").textContent = "🎙️ " + (settings.leagueName || "MPAL 2027") + " Mic";
+      renderStage();
+    });
+
+    db.ref("teams").on("value", snap => {
+      teamsObj = snap.val() || {};
+      renderStage();
+    });
+
+    db.ref("players").on("value", snap => {
+      playersObj = snap.val() || {};
+      renderStage();
+    });
+
+    renderStage();
+  </script>
+</body>
+</html>
