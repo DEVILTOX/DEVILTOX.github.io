@@ -111,16 +111,6 @@
   },
   {
     "id": 12,
-    "name": "Travis Head",
-    "role": "BAT",
-    "type": "CAPPED",
-    "country": "AUS",
-    "team": "SRH",
-    "base": 2.0,
-    "slug": "travis-head"
-  },
-  {
-    "id": 13,
     "name": "David Miller",
     "role": "BAT",
     "type": "CAPPED",
@@ -130,47 +120,7 @@
     "slug": "david-miller"
   },
   {
-    "id": 14,
-    "name": "Faf du Plessis",
-    "role": "BAT",
-    "type": "CAPPED",
-    "country": "SA",
-    "team": "Pool",
-    "base": 2.0,
-    "slug": "faf-du-plessis"
-  },
-  {
-    "id": 15,
-    "name": "Jake Fraser-McGurk",
-    "role": "BAT",
-    "type": "CAPPED",
-    "country": "AUS",
-    "team": "Pool",
-    "base": 2.0,
-    "slug": "jake-fraser-mcgurk"
-  },
-  {
-    "id": 16,
-    "name": "Devon Conway",
-    "role": "BAT",
-    "type": "CAPPED",
-    "country": "NZ",
-    "team": "Pool",
-    "base": 2.0,
-    "slug": "devon-conway"
-  },
-  {
-    "id": 17,
-    "name": "Shimron Hetmyer",
-    "role": "BAT",
-    "type": "CAPPED",
-    "country": "WI",
-    "team": "RR",
-    "base": 1.5,
-    "slug": "shimron-hetmyer"
-  },
-  {
-    "id": 18,
+    "id": 13,
     "name": "Tristan Stubbs",
     "role": "BAT",
     "type": "CAPPED",
@@ -180,7 +130,7 @@
     "slug": "tristan-stubbs"
   },
   {
-    "id": 19,
+    "id": 14,
     "name": "Aiden Markram",
     "role": "BAT",
     "type": "CAPPED",
@@ -190,7 +140,7 @@
     "slug": "aiden-markram"
   },
   {
-    "id": 20,
+    "id": 15,
     "name": "Tim David",
     "role": "BAT",
     "type": "CAPPED",
@@ -200,7 +150,7 @@
     "slug": "tim-david"
   },
   {
-    "id": 21,
+    "id": 16,
     "name": "Rovman Powell",
     "role": "BAT",
     "type": "CAPPED",
@@ -210,7 +160,7 @@
     "slug": "rovman-powell"
   },
   {
-    "id": 22,
+    "id": 17,
     "name": "Sherfane Rutherford",
     "role": "BAT",
     "type": "CAPPED",
@@ -220,7 +170,7 @@
     "slug": "sherfane-rutherford"
   },
   {
-    "id": 23,
+    "id": 18,
     "name": "Dewald Brevis",
     "role": "BAT",
     "type": "CAPPED",
@@ -230,17 +180,7 @@
     "slug": "dewald-brevis"
   },
   {
-    "id": 24,
-    "name": "Ajinkya Rahane",
-    "role": "BAT",
-    "type": "CAPPED",
-    "country": "IND",
-    "team": "KKR",
-    "base": 1.5,
-    "slug": "ajinkya-rahane"
-  },
-  {
-    "id": 25,
+    "id": 19,
     "name": "Devdutt Padikkal",
     "role": "BAT",
     "type": "CAPPED",
@@ -250,7 +190,7 @@
     "slug": "devdutt-padikkal"
   },
   {
-    "id": 26,
+    "id": 20,
     "name": "Sarfaraz Khan",
     "role": "BAT",
     "type": "CAPPED",
@@ -260,47 +200,7 @@
     "slug": "sarfaraz-khan"
   },
   {
-    "id": 27,
-    "name": "Karun Nair",
-    "role": "BAT",
-    "type": "CAPPED",
-    "country": "IND",
-    "team": "DC",
-    "base": 1.0,
-    "slug": "karun-nair"
-  },
-  {
-    "id": 28,
-    "name": "Rahul Tripathi",
-    "role": "BAT",
-    "type": "CAPPED",
-    "country": "IND",
-    "team": "CSK",
-    "base": 1.0,
-    "slug": "rahul-tripathi"
-  },
-  {
-    "id": 29,
-    "name": "Nitish Rana",
-    "role": "BAT",
-    "type": "CAPPED",
-    "country": "IND",
-    "team": "RR",
-    "base": 1.0,
-    "slug": "nitish-rana"
-  },
-  {
-    "id": 30,
-    "name": "Mayank Agarwal",
-    "role": "BAT",
-    "type": "CAPPED",
-    "country": "IND",
-    "team": "Pool",
-    "base": 1.0,
-    "slug": "mayank-agarwal"
-  },
-  {
-    "id": 31,
+    "id": 21,
     "name": "Manish Pandey",
     "role": "BAT",
     "type": "CAPPED",
@@ -310,7 +210,7 @@
     "slug": "manish-pandey"
   },
   {
-    "id": 32,
+    "id": 22,
     "name": "Prithvi Shaw",
     "role": "BAT",
     "type": "CAPPED",
@@ -320,87 +220,7 @@
     "slug": "prithvi-shaw"
   },
   {
-    "id": 33,
-    "name": "Deepak Hooda",
-    "role": "BAT",
-    "type": "CAPPED",
-    "country": "IND",
-    "team": "Pool",
-    "base": 0.75,
-    "slug": "deepak-hooda"
-  },
-  {
-    "id": 34,
-    "name": "Kane Williamson",
-    "role": "BAT",
-    "type": "CAPPED",
-    "country": "NZ",
-    "team": "Pool",
-    "base": 2.0,
-    "slug": "kane-williamson"
-  },
-  {
-    "id": 35,
-    "name": "Steve Smith",
-    "role": "BAT",
-    "type": "CAPPED",
-    "country": "AUS",
-    "team": "Pool",
-    "base": 2.0,
-    "slug": "steve-smith"
-  },
-  {
-    "id": 36,
-    "name": "David Warner",
-    "role": "BAT",
-    "type": "CAPPED",
-    "country": "AUS",
-    "team": "Pool",
-    "base": 2.0,
-    "slug": "david-warner"
-  },
-  {
-    "id": 37,
-    "name": "Harry Brook",
-    "role": "BAT",
-    "type": "CAPPED",
-    "country": "ENG",
-    "team": "Pool",
-    "base": 2.0,
-    "slug": "harry-brook"
-  },
-  {
-    "id": 38,
-    "name": "Daryl Mitchell",
-    "role": "BAT",
-    "type": "CAPPED",
-    "country": "NZ",
-    "team": "Pool",
-    "base": 2.0,
-    "slug": "daryl-mitchell"
-  },
-  {
-    "id": 39,
-    "name": "Pathum Nissanka",
-    "role": "BAT",
-    "type": "CAPPED",
-    "country": "SL",
-    "team": "Pool",
-    "base": 1.0,
-    "slug": "pathum-nissanka"
-  },
-  {
-    "id": 40,
-    "name": "Sediqullah Atal",
-    "role": "BAT",
-    "type": "CAPPED",
-    "country": "AFG",
-    "team": "Pool",
-    "base": 0.75,
-    "slug": "sediqullah-atal"
-  },
-  {
-    "id": 41,
+    "id": 23,
     "name": "Vaibhav Sooryavanshi",
     "role": "BAT",
     "type": "UNCAPPED",
@@ -410,7 +230,7 @@
     "slug": "vaibhav-sooryavanshi"
   },
   {
-    "id": 42,
+    "id": 24,
     "name": "Angkrish Raghuvanshi",
     "role": "BAT",
     "type": "UNCAPPED",
@@ -420,7 +240,7 @@
     "slug": "angkrish-raghuvanshi"
   },
   {
-    "id": 43,
+    "id": 25,
     "name": "Priyansh Arya",
     "role": "BAT",
     "type": "UNCAPPED",
@@ -430,17 +250,7 @@
     "slug": "priyansh-arya"
   },
   {
-    "id": 44,
-    "name": "Nehal Wadhera",
-    "role": "BAT",
-    "type": "UNCAPPED",
-    "country": "IND",
-    "team": "PBKS",
-    "base": 0.5,
-    "slug": "nehal-wadhera"
-  },
-  {
-    "id": 45,
+    "id": 26,
     "name": "Shashank Singh",
     "role": "BAT",
     "type": "UNCAPPED",
@@ -450,7 +260,7 @@
     "slug": "shashank-singh"
   },
   {
-    "id": 46,
+    "id": 27,
     "name": "Ashutosh Sharma",
     "role": "BAT",
     "type": "UNCAPPED",
@@ -460,7 +270,7 @@
     "slug": "ashutosh-sharma"
   },
   {
-    "id": 47,
+    "id": 28,
     "name": "Sameer Rizvi",
     "role": "BAT",
     "type": "UNCAPPED",
@@ -470,7 +280,7 @@
     "slug": "sameer-rizvi"
   },
   {
-    "id": 48,
+    "id": 29,
     "name": "Ayush Badoni",
     "role": "BAT",
     "type": "UNCAPPED",
@@ -480,7 +290,7 @@
     "slug": "ayush-badoni"
   },
   {
-    "id": 49,
+    "id": 30,
     "name": "Abdul Samad",
     "role": "BAT",
     "type": "UNCAPPED",
@@ -490,17 +300,7 @@
     "slug": "abdul-samad"
   },
   {
-    "id": 50,
-    "name": "Abhinav Manohar",
-    "role": "BAT",
-    "type": "UNCAPPED",
-    "country": "IND",
-    "team": "Pool",
-    "base": 0.3,
-    "slug": "abhinav-manohar"
-  },
-  {
-    "id": 51,
+    "id": 31,
     "name": "Ayush Mhatre",
     "role": "BAT",
     "type": "UNCAPPED",
@@ -510,67 +310,7 @@
     "slug": "ayush-mhatre"
   },
   {
-    "id": 52,
-    "name": "Shaik Rasheed",
-    "role": "BAT",
-    "type": "UNCAPPED",
-    "country": "IND",
-    "team": "Pool",
-    "base": 0.3,
-    "slug": "shaik-rasheed"
-  },
-  {
-    "id": 53,
-    "name": "Andre Siddarth",
-    "role": "BAT",
-    "type": "UNCAPPED",
-    "country": "IND",
-    "team": "Pool",
-    "base": 0.3,
-    "slug": "andre-siddarth"
-  },
-  {
-    "id": 54,
-    "name": "Swastik Chikara",
-    "role": "BAT",
-    "type": "UNCAPPED",
-    "country": "IND",
-    "team": "Pool",
-    "base": 0.3,
-    "slug": "swastik-chikara"
-  },
-  {
-    "id": 55,
-    "name": "Atharva Taide",
-    "role": "BAT",
-    "type": "UNCAPPED",
-    "country": "IND",
-    "team": "Pool",
-    "base": 0.3,
-    "slug": "atharva-taide"
-  },
-  {
-    "id": 56,
-    "name": "Anmolpreet Singh",
-    "role": "BAT",
-    "type": "UNCAPPED",
-    "country": "IND",
-    "team": "Pool",
-    "base": 0.3,
-    "slug": "anmolpreet-singh"
-  },
-  {
-    "id": 57,
-    "name": "Yash Dhull",
-    "role": "BAT",
-    "type": "UNCAPPED",
-    "country": "IND",
-    "team": "Pool",
-    "base": 0.3,
-    "slug": "yash-dhull"
-  },
-  {
-    "id": 58,
+    "id": 32,
     "name": "Aniket Verma",
     "role": "BAT",
     "type": "UNCAPPED",
@@ -580,17 +320,7 @@
     "slug": "aniket-verma"
   },
   {
-    "id": 59,
-    "name": "Himmat Singh",
-    "role": "BAT",
-    "type": "UNCAPPED",
-    "country": "IND",
-    "team": "LSG",
-    "base": 0.3,
-    "slug": "himmat-singh"
-  },
-  {
-    "id": 60,
+    "id": 33,
     "name": "Akshat Raghuwanshi",
     "role": "BAT",
     "type": "UNCAPPED",
@@ -600,17 +330,7 @@
     "slug": "akshat-raghuwanshi"
   },
   {
-    "id": 61,
-    "name": "Danish Malewar",
-    "role": "BAT",
-    "type": "UNCAPPED",
-    "country": "IND",
-    "team": "MI",
-    "base": 0.3,
-    "slug": "danish-malewar"
-  },
-  {
-    "id": 62,
+    "id": 34,
     "name": "Sarthak Ranjan",
     "role": "BAT",
     "type": "UNCAPPED",
@@ -620,17 +340,7 @@
     "slug": "sarthak-ranjan"
   },
   {
-    "id": 63,
-    "name": "Vihaan Malhotra",
-    "role": "BAT",
-    "type": "UNCAPPED",
-    "country": "IND",
-    "team": "RCB",
-    "base": 0.3,
-    "slug": "vihaan-malhotra"
-  },
-  {
-    "id": 64,
+    "id": 35,
     "name": "Aman Rao Perala",
     "role": "BAT",
     "type": "UNCAPPED",
@@ -640,17 +350,7 @@
     "slug": "aman-rao-perala"
   },
   {
-    "id": 65,
-    "name": "Aman Hakim Khan",
-    "role": "BAT",
-    "type": "UNCAPPED",
-    "country": "IND",
-    "team": "CSK",
-    "base": 0.3,
-    "slug": "aman-hakim-khan"
-  },
-  {
-    "id": 66,
+    "id": 36,
     "name": "Rishabh Pant",
     "role": "WK",
     "type": "CAPPED",
@@ -660,7 +360,7 @@
     "slug": "rishabh-pant"
   },
   {
-    "id": 67,
+    "id": 37,
     "name": "KL Rahul",
     "role": "WK",
     "type": "CAPPED",
@@ -670,7 +370,7 @@
     "slug": "kl-rahul"
   },
   {
-    "id": 68,
+    "id": 38,
     "name": "Sanju Samson",
     "role": "WK",
     "type": "CAPPED",
@@ -680,7 +380,7 @@
     "slug": "sanju-samson"
   },
   {
-    "id": 69,
+    "id": 39,
     "name": "Ishan Kishan",
     "role": "WK",
     "type": "CAPPED",
@@ -690,17 +390,7 @@
     "slug": "ishan-kishan"
   },
   {
-    "id": 70,
-    "name": "MS Dhoni",
-    "role": "WK",
-    "type": "CAPPED",
-    "country": "IND",
-    "team": "CSK",
-    "base": 2.0,
-    "slug": "ms-dhoni"
-  },
-  {
-    "id": 71,
+    "id": 40,
     "name": "Jos Buttler",
     "role": "WK",
     "type": "CAPPED",
@@ -710,7 +400,7 @@
     "slug": "jos-buttler"
   },
   {
-    "id": 72,
+    "id": 41,
     "name": "Heinrich Klaasen",
     "role": "WK",
     "type": "CAPPED",
@@ -720,7 +410,7 @@
     "slug": "heinrich-klaasen"
   },
   {
-    "id": 73,
+    "id": 42,
     "name": "Nicholas Pooran",
     "role": "WK",
     "type": "CAPPED",
@@ -730,7 +420,7 @@
     "slug": "nicholas-pooran"
   },
   {
-    "id": 74,
+    "id": 43,
     "name": "Phil Salt",
     "role": "WK",
     "type": "CAPPED",
@@ -740,7 +430,7 @@
     "slug": "phil-salt"
   },
   {
-    "id": 75,
+    "id": 44,
     "name": "Quinton de Kock",
     "role": "WK",
     "type": "CAPPED",
@@ -750,7 +440,7 @@
     "slug": "quinton-de-kock"
   },
   {
-    "id": 76,
+    "id": 45,
     "name": "Dhruv Jurel",
     "role": "WK",
     "type": "CAPPED",
@@ -760,7 +450,7 @@
     "slug": "dhruv-jurel"
   },
   {
-    "id": 77,
+    "id": 46,
     "name": "Jitesh Sharma",
     "role": "WK",
     "type": "CAPPED",
@@ -770,7 +460,7 @@
     "slug": "jitesh-sharma"
   },
   {
-    "id": 78,
+    "id": 47,
     "name": "Ryan Rickelton",
     "role": "WK",
     "type": "CAPPED",
@@ -780,7 +470,7 @@
     "slug": "ryan-rickelton"
   },
   {
-    "id": 79,
+    "id": 48,
     "name": "Josh Inglis",
     "role": "WK",
     "type": "CAPPED",
@@ -790,7 +480,7 @@
     "slug": "josh-inglis"
   },
   {
-    "id": 80,
+    "id": 49,
     "name": "Finn Allen",
     "role": "WK",
     "type": "CAPPED",
@@ -800,37 +490,7 @@
     "slug": "finn-allen"
   },
   {
-    "id": 81,
-    "name": "Rahmanullah Gurbaz",
-    "role": "WK",
-    "type": "CAPPED",
-    "country": "AFG",
-    "team": "Pool",
-    "base": 1.5,
-    "slug": "rahmanullah-gurbaz"
-  },
-  {
-    "id": 82,
-    "name": "Jonny Bairstow",
-    "role": "WK",
-    "type": "CAPPED",
-    "country": "ENG",
-    "team": "Pool",
-    "base": 1.0,
-    "slug": "jonny-bairstow"
-  },
-  {
-    "id": 83,
-    "name": "Jamie Smith",
-    "role": "WK",
-    "type": "CAPPED",
-    "country": "ENG",
-    "team": "Pool",
-    "base": 2.0,
-    "slug": "jamie-smith"
-  },
-  {
-    "id": 84,
+    "id": 50,
     "name": "Tim Seifert",
     "role": "WK",
     "type": "CAPPED",
@@ -840,27 +500,7 @@
     "slug": "tim-seifert"
   },
   {
-    "id": 85,
-    "name": "Shai Hope",
-    "role": "WK",
-    "type": "CAPPED",
-    "country": "WI",
-    "team": "Pool",
-    "base": 1.0,
-    "slug": "shai-hope"
-  },
-  {
-    "id": 86,
-    "name": "KS Bharat",
-    "role": "WK",
-    "type": "CAPPED",
-    "country": "IND",
-    "team": "Pool",
-    "base": 0.75,
-    "slug": "ks-bharat"
-  },
-  {
-    "id": 87,
+    "id": 51,
     "name": "Prabhsimran Singh",
     "role": "WK",
     "type": "UNCAPPED",
@@ -870,17 +510,7 @@
     "slug": "prabhsimran-singh"
   },
   {
-    "id": 88,
-    "name": "Abishek Porel",
-    "role": "WK",
-    "type": "UNCAPPED",
-    "country": "IND",
-    "team": "DC",
-    "base": 0.5,
-    "slug": "abishek-porel"
-  },
-  {
-    "id": 89,
+    "id": 52,
     "name": "Kartik Sharma",
     "role": "WK",
     "type": "UNCAPPED",
@@ -890,7 +520,7 @@
     "slug": "kartik-sharma"
   },
   {
-    "id": 90,
+    "id": 53,
     "name": "Urvil Patel",
     "role": "WK",
     "type": "UNCAPPED",
@@ -900,17 +530,7 @@
     "slug": "urvil-patel"
   },
   {
-    "id": 91,
-    "name": "Robin Minz",
-    "role": "WK",
-    "type": "UNCAPPED",
-    "country": "IND",
-    "team": "MI",
-    "base": 0.3,
-    "slug": "robin-minz"
-  },
-  {
-    "id": 92,
+    "id": 54,
     "name": "Kumar Kushagra",
     "role": "WK",
     "type": "UNCAPPED",
@@ -920,7 +540,7 @@
     "slug": "kumar-kushagra"
   },
   {
-    "id": 93,
+    "id": 55,
     "name": "Anuj Rawat",
     "role": "WK",
     "type": "UNCAPPED",
@@ -930,7 +550,7 @@
     "slug": "anuj-rawat"
   },
   {
-    "id": 94,
+    "id": 56,
     "name": "Vishnu Vinod",
     "role": "WK",
     "type": "UNCAPPED",
@@ -940,27 +560,7 @@
     "slug": "vishnu-vinod"
   },
   {
-    "id": 95,
-    "name": "Aryan Juyal",
-    "role": "WK",
-    "type": "UNCAPPED",
-    "country": "IND",
-    "team": "Pool",
-    "base": 0.3,
-    "slug": "aryan-juyal"
-  },
-  {
-    "id": 96,
-    "name": "Tejasvi Singh",
-    "role": "WK",
-    "type": "UNCAPPED",
-    "country": "IND",
-    "team": "KKR",
-    "base": 0.3,
-    "slug": "tejasvi-singh"
-  },
-  {
-    "id": 97,
+    "id": 57,
     "name": "Salil Arora",
     "role": "WK",
     "type": "UNCAPPED",
@@ -970,17 +570,7 @@
     "slug": "salil-arora"
   },
   {
-    "id": 98,
-    "name": "Ravi Singh",
-    "role": "WK",
-    "type": "UNCAPPED",
-    "country": "IND",
-    "team": "RR",
-    "base": 0.3,
-    "slug": "ravi-singh"
-  },
-  {
-    "id": 99,
+    "id": 58,
     "name": "Mukul Choudhary",
     "role": "WK",
     "type": "UNCAPPED",
@@ -990,17 +580,7 @@
     "slug": "mukul-choudhary"
   },
   {
-    "id": 100,
-    "name": "Luvnith Sisodia",
-    "role": "WK",
-    "type": "UNCAPPED",
-    "country": "IND",
-    "team": "KKR",
-    "base": 0.3,
-    "slug": "luvnith-sisodia"
-  },
-  {
-    "id": 101,
+    "id": 59,
     "name": "Hardik Pandya",
     "role": "AR",
     "type": "CAPPED",
@@ -1010,7 +590,7 @@
     "slug": "hardik-pandya"
   },
   {
-    "id": 102,
+    "id": 60,
     "name": "Ravindra Jadeja",
     "role": "AR",
     "type": "CAPPED",
@@ -1020,7 +600,7 @@
     "slug": "ravindra-jadeja"
   },
   {
-    "id": 103,
+    "id": 61,
     "name": "Axar Patel",
     "role": "AR",
     "type": "CAPPED",
@@ -1030,7 +610,7 @@
     "slug": "axar-patel"
   },
   {
-    "id": 104,
+    "id": 62,
     "name": "Abhishek Sharma",
     "role": "AR",
     "type": "CAPPED",
@@ -1040,7 +620,7 @@
     "slug": "abhishek-sharma"
   },
   {
-    "id": 105,
+    "id": 63,
     "name": "Shivam Dube",
     "role": "AR",
     "type": "CAPPED",
@@ -1050,7 +630,7 @@
     "slug": "shivam-dube"
   },
   {
-    "id": 106,
+    "id": 64,
     "name": "Nitish Kumar Reddy",
     "role": "AR",
     "type": "CAPPED",
@@ -1060,7 +640,7 @@
     "slug": "nitish-kumar-reddy"
   },
   {
-    "id": 107,
+    "id": 65,
     "name": "Riyan Parag",
     "role": "AR",
     "type": "CAPPED",
@@ -1070,7 +650,7 @@
     "slug": "riyan-parag"
   },
   {
-    "id": 108,
+    "id": 66,
     "name": "Venkatesh Iyer",
     "role": "AR",
     "type": "CAPPED",
@@ -1080,7 +660,7 @@
     "slug": "venkatesh-iyer"
   },
   {
-    "id": 109,
+    "id": 67,
     "name": "Washington Sundar",
     "role": "AR",
     "type": "CAPPED",
@@ -1090,7 +670,7 @@
     "slug": "washington-sundar"
   },
   {
-    "id": 110,
+    "id": 68,
     "name": "Krunal Pandya",
     "role": "AR",
     "type": "CAPPED",
@@ -1100,7 +680,7 @@
     "slug": "krunal-pandya"
   },
   {
-    "id": 111,
+    "id": 69,
     "name": "Shardul Thakur",
     "role": "AR",
     "type": "CAPPED",
@@ -1110,7 +690,7 @@
     "slug": "shardul-thakur"
   },
   {
-    "id": 112,
+    "id": 70,
     "name": "Sunil Narine",
     "role": "AR",
     "type": "CAPPED",
@@ -1120,17 +700,7 @@
     "slug": "sunil-narine"
   },
   {
-    "id": 113,
-    "name": "Andre Russell",
-    "role": "AR",
-    "type": "CAPPED",
-    "country": "WI",
-    "team": "Pool",
-    "base": 2.0,
-    "slug": "andre-russell"
-  },
-  {
-    "id": 114,
+    "id": 71,
     "name": "Mitchell Marsh",
     "role": "AR",
     "type": "CAPPED",
@@ -1140,17 +710,7 @@
     "slug": "mitchell-marsh"
   },
   {
-    "id": 115,
-    "name": "Glenn Maxwell",
-    "role": "AR",
-    "type": "CAPPED",
-    "country": "AUS",
-    "team": "PBKS",
-    "base": 2.0,
-    "slug": "glenn-maxwell"
-  },
-  {
-    "id": 116,
+    "id": 72,
     "name": "Marcus Stoinis",
     "role": "AR",
     "type": "CAPPED",
@@ -1160,7 +720,7 @@
     "slug": "marcus-stoinis"
   },
   {
-    "id": 117,
+    "id": 73,
     "name": "Liam Livingstone",
     "role": "AR",
     "type": "CAPPED",
@@ -1170,7 +730,7 @@
     "slug": "liam-livingstone"
   },
   {
-    "id": 118,
+    "id": 74,
     "name": "Sam Curran",
     "role": "AR",
     "type": "CAPPED",
@@ -1180,17 +740,7 @@
     "slug": "sam-curran"
   },
   {
-    "id": 119,
-    "name": "Ben Stokes",
-    "role": "AR",
-    "type": "CAPPED",
-    "country": "ENG",
-    "team": "Pool",
-    "base": 2.0,
-    "slug": "ben-stokes"
-  },
-  {
-    "id": 120,
+    "id": 75,
     "name": "Cameron Green",
     "role": "AR",
     "type": "CAPPED",
@@ -1200,27 +750,7 @@
     "slug": "cameron-green"
   },
   {
-    "id": 121,
-    "name": "Marco Jansen",
-    "role": "AR",
-    "type": "CAPPED",
-    "country": "SA",
-    "team": "PBKS",
-    "base": 1.5,
-    "slug": "marco-jansen"
-  },
-  {
-    "id": 122,
-    "name": "Rachin Ravindra",
-    "role": "AR",
-    "type": "CAPPED",
-    "country": "NZ",
-    "team": "Pool",
-    "base": 1.5,
-    "slug": "rachin-ravindra"
-  },
-  {
-    "id": 123,
+    "id": 76,
     "name": "Mitchell Santner",
     "role": "AR",
     "type": "CAPPED",
@@ -1230,7 +760,7 @@
     "slug": "mitchell-santner"
   },
   {
-    "id": 124,
+    "id": 77,
     "name": "Will Jacks",
     "role": "AR",
     "type": "CAPPED",
@@ -1240,17 +770,7 @@
     "slug": "will-jacks"
   },
   {
-    "id": 125,
-    "name": "Jacob Bethell",
-    "role": "AR",
-    "type": "CAPPED",
-    "country": "ENG",
-    "team": "RCB",
-    "base": 1.5,
-    "slug": "jacob-bethell"
-  },
-  {
-    "id": 126,
+    "id": 78,
     "name": "Romario Shepherd",
     "role": "AR",
     "type": "CAPPED",
@@ -1260,7 +780,7 @@
     "slug": "romario-shepherd"
   },
   {
-    "id": 127,
+    "id": 79,
     "name": "Jason Holder",
     "role": "AR",
     "type": "CAPPED",
@@ -1270,7 +790,7 @@
     "slug": "jason-holder"
   },
   {
-    "id": 128,
+    "id": 80,
     "name": "Jamie Overton",
     "role": "AR",
     "type": "CAPPED",
@@ -1280,7 +800,7 @@
     "slug": "jamie-overton"
   },
   {
-    "id": 129,
+    "id": 81,
     "name": "Glenn Phillips",
     "role": "AR",
     "type": "CAPPED",
@@ -1290,7 +810,7 @@
     "slug": "glenn-phillips"
   },
   {
-    "id": 130,
+    "id": 82,
     "name": "Azmatullah Omarzai",
     "role": "AR",
     "type": "CAPPED",
@@ -1300,7 +820,7 @@
     "slug": "azmatullah-omarzai"
   },
   {
-    "id": 131,
+    "id": 83,
     "name": "Cooper Connolly",
     "role": "AR",
     "type": "CAPPED",
@@ -1310,7 +830,7 @@
     "slug": "cooper-connolly"
   },
   {
-    "id": 132,
+    "id": 84,
     "name": "Corbin Bosch",
     "role": "AR",
     "type": "CAPPED",
@@ -1320,27 +840,7 @@
     "slug": "corbin-bosch"
   },
   {
-    "id": 133,
-    "name": "Matthew Short",
-    "role": "AR",
-    "type": "CAPPED",
-    "country": "AUS",
-    "team": "CSK",
-    "base": 1.0,
-    "slug": "matthew-short"
-  },
-  {
-    "id": 134,
-    "name": "Kamindu Mendis",
-    "role": "AR",
-    "type": "CAPPED",
-    "country": "SL",
-    "team": "SRH",
-    "base": 1.0,
-    "slug": "kamindu-mendis"
-  },
-  {
-    "id": 135,
+    "id": 85,
     "name": "Dasun Shanaka",
     "role": "AR",
     "type": "CAPPED",
@@ -1350,7 +850,7 @@
     "slug": "dasun-shanaka"
   },
   {
-    "id": 136,
+    "id": 86,
     "name": "Donovan Ferreira",
     "role": "AR",
     "type": "CAPPED",
@@ -1360,37 +860,7 @@
     "slug": "donovan-ferreira"
   },
   {
-    "id": 137,
-    "name": "Wiaan Mulder",
-    "role": "AR",
-    "type": "CAPPED",
-    "country": "SA",
-    "team": "Pool",
-    "base": 1.0,
-    "slug": "wiaan-mulder"
-  },
-  {
-    "id": 138,
-    "name": "Moeen Ali",
-    "role": "AR",
-    "type": "CAPPED",
-    "country": "ENG",
-    "team": "Pool",
-    "base": 1.5,
-    "slug": "moeen-ali"
-  },
-  {
-    "id": 139,
-    "name": "Michael Bracewell",
-    "role": "AR",
-    "type": "CAPPED",
-    "country": "NZ",
-    "team": "Pool",
-    "base": 1.5,
-    "slug": "michael-bracewell"
-  },
-  {
-    "id": 140,
+    "id": 87,
     "name": "Jack Edwards",
     "role": "AR",
     "type": "CAPPED",
@@ -1400,17 +870,7 @@
     "slug": "jack-edwards"
   },
   {
-    "id": 141,
-    "name": "Zak Foulkes",
-    "role": "AR",
-    "type": "CAPPED",
-    "country": "NZ",
-    "team": "CSK",
-    "base": 0.75,
-    "slug": "zak-foulkes"
-  },
-  {
-    "id": 142,
+    "id": 88,
     "name": "Lhuan-dre Pretorius",
     "role": "AR",
     "type": "UNCAPPED",
@@ -1420,17 +880,7 @@
     "slug": "lhuan-dre-pretorius"
   },
   {
-    "id": 143,
-    "name": "Prashant Veer",
-    "role": "AR",
-    "type": "UNCAPPED",
-    "country": "IND",
-    "team": "CSK",
-    "base": 0.5,
-    "slug": "prashant-veer"
-  },
-  {
-    "id": 144,
+    "id": 89,
     "name": "Naman Dhir",
     "role": "AR",
     "type": "UNCAPPED",
@@ -1440,7 +890,7 @@
     "slug": "naman-dhir"
   },
   {
-    "id": 145,
+    "id": 90,
     "name": "Ramandeep Singh",
     "role": "AR",
     "type": "CAPPED",
@@ -1450,7 +900,7 @@
     "slug": "ramandeep-singh"
   },
   {
-    "id": 146,
+    "id": 91,
     "name": "Rahul Tewatia",
     "role": "AR",
     "type": "UNCAPPED",
@@ -1460,17 +910,7 @@
     "slug": "rahul-tewatia"
   },
   {
-    "id": 147,
-    "name": "Shahrukh Khan",
-    "role": "AR",
-    "type": "UNCAPPED",
-    "country": "IND",
-    "team": "GT",
-    "base": 0.5,
-    "slug": "shahrukh-khan"
-  },
-  {
-    "id": 148,
+    "id": 92,
     "name": "Shahbaz Ahmed",
     "role": "AR",
     "type": "CAPPED",
@@ -1480,7 +920,7 @@
     "slug": "shahbaz-ahmed"
   },
   {
-    "id": 149,
+    "id": 93,
     "name": "Harpreet Brar",
     "role": "AR",
     "type": "UNCAPPED",
@@ -1490,7 +930,7 @@
     "slug": "harpreet-brar"
   },
   {
-    "id": 150,
+    "id": 94,
     "name": "Vipraj Nigam",
     "role": "AR",
     "type": "UNCAPPED",
@@ -1500,7 +940,7 @@
     "slug": "vipraj-nigam"
   },
   {
-    "id": 151,
+    "id": 95,
     "name": "Anshul Kamboj",
     "role": "AR",
     "type": "UNCAPPED",
@@ -1510,7 +950,7 @@
     "slug": "anshul-kamboj"
   },
   {
-    "id": 152,
+    "id": 96,
     "name": "Shreyas Gopal",
     "role": "AR",
     "type": "UNCAPPED",
@@ -1520,37 +960,7 @@
     "slug": "shreyas-gopal"
   },
   {
-    "id": 153,
-    "name": "Mahipal Lomror",
-    "role": "AR",
-    "type": "UNCAPPED",
-    "country": "IND",
-    "team": "Pool",
-    "base": 0.5,
-    "slug": "mahipal-lomror"
-  },
-  {
-    "id": 154,
-    "name": "Vijay Shankar",
-    "role": "AR",
-    "type": "CAPPED",
-    "country": "IND",
-    "team": "Pool",
-    "base": 0.5,
-    "slug": "vijay-shankar"
-  },
-  {
-    "id": 155,
-    "name": "Swapnil Singh",
-    "role": "AR",
-    "type": "UNCAPPED",
-    "country": "IND",
-    "team": "RCB",
-    "base": 0.3,
-    "slug": "swapnil-singh"
-  },
-  {
-    "id": 156,
+    "id": 97,
     "name": "Nishant Sindhu",
     "role": "AR",
     "type": "UNCAPPED",
@@ -1560,7 +970,7 @@
     "slug": "nishant-sindhu"
   },
   {
-    "id": 157,
+    "id": 98,
     "name": "Arshad Khan",
     "role": "AR",
     "type": "UNCAPPED",
@@ -1570,7 +980,7 @@
     "slug": "arshad-khan"
   },
   {
-    "id": 158,
+    "id": 99,
     "name": "Musheer Khan",
     "role": "AR",
     "type": "UNCAPPED",
@@ -1580,7 +990,7 @@
     "slug": "musheer-khan"
   },
   {
-    "id": 159,
+    "id": 100,
     "name": "Suryansh Shedge",
     "role": "AR",
     "type": "UNCAPPED",
@@ -1590,7 +1000,7 @@
     "slug": "suryansh-shedge"
   },
   {
-    "id": 160,
+    "id": 101,
     "name": "Raj Angad Bawa",
     "role": "AR",
     "type": "UNCAPPED",
@@ -1600,17 +1010,7 @@
     "slug": "raj-angad-bawa"
   },
   {
-    "id": 161,
-    "name": "Atharva Ankolekar",
-    "role": "AR",
-    "type": "UNCAPPED",
-    "country": "IND",
-    "team": "MI",
-    "base": 0.3,
-    "slug": "atharva-ankolekar"
-  },
-  {
-    "id": 162,
+    "id": 102,
     "name": "Anukul Roy",
     "role": "AR",
     "type": "UNCAPPED",
@@ -1620,7 +1020,7 @@
     "slug": "anukul-roy"
   },
   {
-    "id": 163,
+    "id": 103,
     "name": "Shivang Kumar",
     "role": "AR",
     "type": "UNCAPPED",
@@ -1630,7 +1030,7 @@
     "slug": "shivang-kumar"
   },
   {
-    "id": 164,
+    "id": 104,
     "name": "Kanishk Chouhan",
     "role": "AR",
     "type": "UNCAPPED",
@@ -1640,17 +1040,7 @@
     "slug": "kanishk-chouhan"
   },
   {
-    "id": 165,
-    "name": "Tanush Kotian",
-    "role": "AR",
-    "type": "UNCAPPED",
-    "country": "IND",
-    "team": "Pool",
-    "base": 0.3,
-    "slug": "tanush-kotian"
-  },
-  {
-    "id": 166,
+    "id": 105,
     "name": "Jasprit Bumrah",
     "role": "BOWL",
     "type": "CAPPED",
@@ -1660,7 +1050,7 @@
     "slug": "jasprit-bumrah"
   },
   {
-    "id": 167,
+    "id": 106,
     "name": "Arshdeep Singh",
     "role": "BOWL",
     "type": "CAPPED",
@@ -1670,7 +1060,7 @@
     "slug": "arshdeep-singh"
   },
   {
-    "id": 168,
+    "id": 107,
     "name": "Mohammed Shami",
     "role": "BOWL",
     "type": "CAPPED",
@@ -1680,7 +1070,7 @@
     "slug": "mohammed-shami"
   },
   {
-    "id": 169,
+    "id": 108,
     "name": "Mohammed Siraj",
     "role": "BOWL",
     "type": "CAPPED",
@@ -1690,7 +1080,7 @@
     "slug": "mohammed-siraj"
   },
   {
-    "id": 170,
+    "id": 109,
     "name": "Kuldeep Yadav",
     "role": "BOWL",
     "type": "CAPPED",
@@ -1700,7 +1090,7 @@
     "slug": "kuldeep-yadav"
   },
   {
-    "id": 171,
+    "id": 110,
     "name": "Yuzvendra Chahal",
     "role": "BOWL",
     "type": "CAPPED",
@@ -1710,7 +1100,7 @@
     "slug": "yuzvendra-chahal"
   },
   {
-    "id": 172,
+    "id": 111,
     "name": "Varun Chakravarthy",
     "role": "BOWL",
     "type": "CAPPED",
@@ -1720,7 +1110,7 @@
     "slug": "varun-chakravarthy"
   },
   {
-    "id": 173,
+    "id": 112,
     "name": "Bhuvneshwar Kumar",
     "role": "BOWL",
     "type": "CAPPED",
@@ -1730,7 +1120,7 @@
     "slug": "bhuvneshwar-kumar"
   },
   {
-    "id": 174,
+    "id": 113,
     "name": "Prasidh Krishna",
     "role": "BOWL",
     "type": "CAPPED",
@@ -1740,7 +1130,7 @@
     "slug": "prasidh-krishna"
   },
   {
-    "id": 175,
+    "id": 114,
     "name": "Harshit Rana",
     "role": "BOWL",
     "type": "CAPPED",
@@ -1750,7 +1140,7 @@
     "slug": "harshit-rana"
   },
   {
-    "id": 176,
+    "id": 115,
     "name": "Mayank Yadav",
     "role": "BOWL",
     "type": "CAPPED",
@@ -1760,7 +1150,7 @@
     "slug": "mayank-yadav"
   },
   {
-    "id": 177,
+    "id": 116,
     "name": "Ravi Bishnoi",
     "role": "BOWL",
     "type": "CAPPED",
@@ -1770,7 +1160,7 @@
     "slug": "ravi-bishnoi"
   },
   {
-    "id": 178,
+    "id": 117,
     "name": "T Natarajan",
     "role": "BOWL",
     "type": "CAPPED",
@@ -1780,7 +1170,7 @@
     "slug": "t-natarajan"
   },
   {
-    "id": 179,
+    "id": 118,
     "name": "Harshal Patel",
     "role": "BOWL",
     "type": "CAPPED",
@@ -1790,7 +1180,7 @@
     "slug": "harshal-patel"
   },
   {
-    "id": 180,
+    "id": 119,
     "name": "Khaleel Ahmed",
     "role": "BOWL",
     "type": "CAPPED",
@@ -1800,27 +1190,7 @@
     "slug": "khaleel-ahmed"
   },
   {
-    "id": 181,
-    "name": "Avesh Khan",
-    "role": "BOWL",
-    "type": "CAPPED",
-    "country": "IND",
-    "team": "LSG",
-    "base": 1.5,
-    "slug": "avesh-khan"
-  },
-  {
-    "id": 182,
-    "name": "Deepak Chahar",
-    "role": "BOWL",
-    "type": "CAPPED",
-    "country": "IND",
-    "team": "MI",
-    "base": 1.5,
-    "slug": "deepak-chahar"
-  },
-  {
-    "id": 183,
+    "id": 120,
     "name": "Mukesh Kumar",
     "role": "BOWL",
     "type": "CAPPED",
@@ -1830,7 +1200,7 @@
     "slug": "mukesh-kumar"
   },
   {
-    "id": 184,
+    "id": 121,
     "name": "Sandeep Sharma",
     "role": "BOWL",
     "type": "CAPPED",
@@ -1840,7 +1210,7 @@
     "slug": "sandeep-sharma"
   },
   {
-    "id": 185,
+    "id": 122,
     "name": "Rahul Chahar",
     "role": "BOWL",
     "type": "CAPPED",
@@ -1850,67 +1220,7 @@
     "slug": "rahul-chahar"
   },
   {
-    "id": 186,
-    "name": "Akash Deep",
-    "role": "BOWL",
-    "type": "CAPPED",
-    "country": "IND",
-    "team": "Pool",
-    "base": 1.0,
-    "slug": "akash-deep"
-  },
-  {
-    "id": 187,
-    "name": "Tushar Deshpande",
-    "role": "BOWL",
-    "type": "CAPPED",
-    "country": "IND",
-    "team": "RR",
-    "base": 1.0,
-    "slug": "tushar-deshpande"
-  },
-  {
-    "id": 188,
-    "name": "Shivam Mavi",
-    "role": "BOWL",
-    "type": "CAPPED",
-    "country": "IND",
-    "team": "SRH",
-    "base": 0.75,
-    "slug": "shivam-mavi"
-  },
-  {
-    "id": 189,
-    "name": "Umran Malik",
-    "role": "BOWL",
-    "type": "CAPPED",
-    "country": "IND",
-    "team": "KKR",
-    "base": 0.75,
-    "slug": "umran-malik"
-  },
-  {
-    "id": 190,
-    "name": "Jaydev Unadkat",
-    "role": "BOWL",
-    "type": "CAPPED",
-    "country": "IND",
-    "team": "SRH",
-    "base": 1.0,
-    "slug": "jaydev-unadkat"
-  },
-  {
-    "id": 191,
-    "name": "Ishant Sharma",
-    "role": "BOWL",
-    "type": "CAPPED",
-    "country": "IND",
-    "team": "GT",
-    "base": 0.75,
-    "slug": "ishant-sharma"
-  },
-  {
-    "id": 192,
+    "id": 123,
     "name": "Sai Kishore",
     "role": "BOWL",
     "type": "CAPPED",
@@ -1920,7 +1230,7 @@
     "slug": "sai-kishore"
   },
   {
-    "id": 193,
+    "id": 124,
     "name": "Pat Cummins",
     "role": "BOWL",
     "type": "CAPPED",
@@ -1930,17 +1240,7 @@
     "slug": "pat-cummins"
   },
   {
-    "id": 194,
-    "name": "Mitchell Starc",
-    "role": "BOWL",
-    "type": "CAPPED",
-    "country": "AUS",
-    "team": "DC",
-    "base": 2.0,
-    "slug": "mitchell-starc"
-  },
-  {
-    "id": 195,
+    "id": 125,
     "name": "Josh Hazlewood",
     "role": "BOWL",
     "type": "CAPPED",
@@ -1950,7 +1250,7 @@
     "slug": "josh-hazlewood"
   },
   {
-    "id": 196,
+    "id": 126,
     "name": "Kagiso Rabada",
     "role": "BOWL",
     "type": "CAPPED",
@@ -1960,7 +1260,7 @@
     "slug": "kagiso-rabada"
   },
   {
-    "id": 197,
+    "id": 127,
     "name": "Rashid Khan",
     "role": "BOWL",
     "type": "CAPPED",
@@ -1970,17 +1270,7 @@
     "slug": "rashid-khan"
   },
   {
-    "id": 198,
-    "name": "Trent Boult",
-    "role": "BOWL",
-    "type": "CAPPED",
-    "country": "NZ",
-    "team": "MI",
-    "base": 2.0,
-    "slug": "trent-boult"
-  },
-  {
-    "id": 199,
+    "id": 128,
     "name": "Jofra Archer",
     "role": "BOWL",
     "type": "CAPPED",
@@ -1990,7 +1280,7 @@
     "slug": "jofra-archer"
   },
   {
-    "id": 200,
+    "id": 129,
     "name": "Noor Ahmad",
     "role": "BOWL",
     "type": "CAPPED",
@@ -2000,37 +1290,7 @@
     "slug": "noor-ahmad"
   },
   {
-    "id": 201,
-    "name": "Matheesha Pathirana",
-    "role": "BOWL",
-    "type": "CAPPED",
-    "country": "SL",
-    "team": "Pool",
-    "base": 2.0,
-    "slug": "matheesha-pathirana"
-  },
-  {
-    "id": 202,
-    "name": "Anrich Nortje",
-    "role": "BOWL",
-    "type": "CAPPED",
-    "country": "SA",
-    "team": "Pool",
-    "base": 2.0,
-    "slug": "anrich-nortje"
-  },
-  {
-    "id": 203,
-    "name": "Lockie Ferguson",
-    "role": "BOWL",
-    "type": "CAPPED",
-    "country": "NZ",
-    "team": "PBKS",
-    "base": 2.0,
-    "slug": "lockie-ferguson"
-  },
-  {
-    "id": 204,
+    "id": 130,
     "name": "Nathan Ellis",
     "role": "BOWL",
     "type": "CAPPED",
@@ -2040,17 +1300,7 @@
     "slug": "nathan-ellis"
   },
   {
-    "id": 205,
-    "name": "Matt Henry",
-    "role": "BOWL",
-    "type": "CAPPED",
-    "country": "NZ",
-    "team": "CSK",
-    "base": 1.5,
-    "slug": "matt-henry"
-  },
-  {
-    "id": 206,
+    "id": 131,
     "name": "Akeal Hosein",
     "role": "BOWL",
     "type": "CAPPED",
@@ -2060,7 +1310,7 @@
     "slug": "akeal-hosein"
   },
   {
-    "id": 207,
+    "id": 132,
     "name": "Lungi Ngidi",
     "role": "BOWL",
     "type": "CAPPED",
@@ -2070,17 +1320,7 @@
     "slug": "lungi-ngidi"
   },
   {
-    "id": 208,
-    "name": "Dushmantha Chameera",
-    "role": "BOWL",
-    "type": "CAPPED",
-    "country": "SL",
-    "team": "DC",
-    "base": 1.0,
-    "slug": "dushmantha-chameera"
-  },
-  {
-    "id": 209,
+    "id": 133,
     "name": "Nuwan Thushara",
     "role": "BOWL",
     "type": "CAPPED",
@@ -2090,7 +1330,7 @@
     "slug": "nuwan-thushara"
   },
   {
-    "id": 210,
+    "id": 134,
     "name": "Jacob Duffy",
     "role": "BOWL",
     "type": "CAPPED",
@@ -2100,7 +1340,7 @@
     "slug": "jacob-duffy"
   },
   {
-    "id": 211,
+    "id": 135,
     "name": "Xavier Bartlett",
     "role": "BOWL",
     "type": "CAPPED",
@@ -2110,7 +1350,7 @@
     "slug": "xavier-bartlett"
   },
   {
-    "id": 212,
+    "id": 136,
     "name": "Ben Dwarshuis",
     "role": "BOWL",
     "type": "CAPPED",
@@ -2120,7 +1360,7 @@
     "slug": "ben-dwarshuis"
   },
   {
-    "id": 213,
+    "id": 137,
     "name": "Eshan Malinga",
     "role": "BOWL",
     "type": "CAPPED",
@@ -2130,107 +1370,7 @@
     "slug": "eshan-malinga"
   },
   {
-    "id": 214,
-    "name": "Allah Ghazanfar",
-    "role": "BOWL",
-    "type": "CAPPED",
-    "country": "AFG",
-    "team": "MI",
-    "base": 1.0,
-    "slug": "allah-ghazanfar"
-  },
-  {
-    "id": 215,
-    "name": "Spencer Johnson",
-    "role": "BOWL",
-    "type": "CAPPED",
-    "country": "AUS",
-    "team": "CSK",
-    "base": 1.5,
-    "slug": "spencer-johnson"
-  },
-  {
-    "id": 216,
-    "name": "Gerald Coetzee",
-    "role": "BOWL",
-    "type": "CAPPED",
-    "country": "SA",
-    "team": "Pool",
-    "base": 1.5,
-    "slug": "gerald-coetzee"
-  },
-  {
-    "id": 217,
-    "name": "Maheesh Theekshana",
-    "role": "BOWL",
-    "type": "CAPPED",
-    "country": "SL",
-    "team": "Pool",
-    "base": 1.5,
-    "slug": "maheesh-theekshana"
-  },
-  {
-    "id": 218,
-    "name": "Mujeeb Ur Rahman",
-    "role": "BOWL",
-    "type": "CAPPED",
-    "country": "AFG",
-    "team": "Pool",
-    "base": 1.5,
-    "slug": "mujeeb-ur-rahman"
-  },
-  {
-    "id": 219,
-    "name": "Adam Zampa",
-    "role": "BOWL",
-    "type": "CAPPED",
-    "country": "AUS",
-    "team": "Pool",
-    "base": 1.5,
-    "slug": "adam-zampa"
-  },
-  {
-    "id": 220,
-    "name": "Fazalhaq Farooqui",
-    "role": "BOWL",
-    "type": "CAPPED",
-    "country": "AFG",
-    "team": "Pool",
-    "base": 1.0,
-    "slug": "fazalhaq-farooqui"
-  },
-  {
-    "id": 221,
-    "name": "Alzarri Joseph",
-    "role": "BOWL",
-    "type": "CAPPED",
-    "country": "WI",
-    "team": "Pool",
-    "base": 1.5,
-    "slug": "alzarri-joseph"
-  },
-  {
-    "id": 222,
-    "name": "Blessing Muzarabani",
-    "role": "BOWL",
-    "type": "CAPPED",
-    "country": "ZIM",
-    "team": "Pool",
-    "base": 1.0,
-    "slug": "blessing-muzarabani"
-  },
-  {
-    "id": 223,
-    "name": "Kwena Maphaka",
-    "role": "BOWL",
-    "type": "CAPPED",
-    "country": "SA",
-    "team": "RR",
-    "base": 0.75,
-    "slug": "kwena-maphaka"
-  },
-  {
-    "id": 224,
+    "id": 138,
     "name": "Nandre Burger",
     "role": "BOWL",
     "type": "CAPPED",
@@ -2240,7 +1380,7 @@
     "slug": "nandre-burger"
   },
   {
-    "id": 225,
+    "id": 139,
     "name": "Yash Dayal",
     "role": "BOWL",
     "type": "UNCAPPED",
@@ -2250,7 +1390,7 @@
     "slug": "yash-dayal"
   },
   {
-    "id": 226,
+    "id": 140,
     "name": "Vaibhav Arora",
     "role": "BOWL",
     "type": "UNCAPPED",
@@ -2260,7 +1400,7 @@
     "slug": "vaibhav-arora"
   },
   {
-    "id": 227,
+    "id": 141,
     "name": "Mohsin Khan",
     "role": "BOWL",
     "type": "UNCAPPED",
@@ -2270,7 +1410,7 @@
     "slug": "mohsin-khan"
   },
   {
-    "id": 228,
+    "id": 142,
     "name": "Rasikh Salam",
     "role": "BOWL",
     "type": "UNCAPPED",
@@ -2280,7 +1420,7 @@
     "slug": "rasikh-salam"
   },
   {
-    "id": 229,
+    "id": 143,
     "name": "Suyash Sharma",
     "role": "BOWL",
     "type": "UNCAPPED",
@@ -2290,7 +1430,7 @@
     "slug": "suyash-sharma"
   },
   {
-    "id": 230,
+    "id": 144,
     "name": "Yash Thakur",
     "role": "BOWL",
     "type": "UNCAPPED",
@@ -2300,7 +1440,7 @@
     "slug": "yash-thakur"
   },
   {
-    "id": 231,
+    "id": 145,
     "name": "Vyshak Vijaykumar",
     "role": "BOWL",
     "type": "UNCAPPED",
@@ -2310,7 +1450,7 @@
     "slug": "vyshak-vijaykumar"
   },
   {
-    "id": 232,
+    "id": 146,
     "name": "Auqib Dar",
     "role": "BOWL",
     "type": "UNCAPPED",
@@ -2320,17 +1460,7 @@
     "slug": "auqib-dar"
   },
   {
-    "id": 233,
-    "name": "Mangesh Yadav",
-    "role": "BOWL",
-    "type": "UNCAPPED",
-    "country": "IND",
-    "team": "RCB",
-    "base": 0.5,
-    "slug": "mangesh-yadav"
-  },
-  {
-    "id": 234,
+    "id": 147,
     "name": "Ashwani Kumar",
     "role": "BOWL",
     "type": "UNCAPPED",
@@ -2340,7 +1470,7 @@
     "slug": "ashwani-kumar"
   },
   {
-    "id": 235,
+    "id": 148,
     "name": "Kartik Tyagi",
     "role": "BOWL",
     "type": "UNCAPPED",
@@ -2350,7 +1480,7 @@
     "slug": "kartik-tyagi"
   },
   {
-    "id": 236,
+    "id": 149,
     "name": "Prince Yadav",
     "role": "BOWL",
     "type": "UNCAPPED",
@@ -2360,7 +1490,7 @@
     "slug": "prince-yadav"
   },
   {
-    "id": 237,
+    "id": 150,
     "name": "Digvesh Rathi",
     "role": "BOWL",
     "type": "UNCAPPED",
@@ -2370,7 +1500,7 @@
     "slug": "digvesh-rathi"
   },
   {
-    "id": 238,
+    "id": 151,
     "name": "Gurjapneet Singh",
     "role": "BOWL",
     "type": "UNCAPPED",
@@ -2380,7 +1510,7 @@
     "slug": "gurjapneet-singh"
   },
   {
-    "id": 239,
+    "id": 152,
     "name": "Mukesh Choudhary",
     "role": "BOWL",
     "type": "UNCAPPED",
@@ -2390,17 +1520,7 @@
     "slug": "mukesh-choudhary"
   },
   {
-    "id": 240,
-    "name": "Naman Tiwari",
-    "role": "BOWL",
-    "type": "UNCAPPED",
-    "country": "IND",
-    "team": "LSG",
-    "base": 0.3,
-    "slug": "naman-tiwari"
-  },
-  {
-    "id": 241,
+    "id": 153,
     "name": "Ashok Sharma",
     "role": "BOWL",
     "type": "UNCAPPED",
@@ -2410,17 +1530,7 @@
     "slug": "ashok-sharma"
   },
   {
-    "id": 242,
-    "name": "Prithviraj Yarra",
-    "role": "BOWL",
-    "type": "UNCAPPED",
-    "country": "IND",
-    "team": "GT",
-    "base": 0.3,
-    "slug": "prithviraj-yarra"
-  },
-  {
-    "id": 243,
+    "id": 154,
     "name": "Manav Suthar",
     "role": "BOWL",
     "type": "UNCAPPED",
@@ -2430,17 +1540,7 @@
     "slug": "manav-suthar"
   },
   {
-    "id": 244,
-    "name": "Akash Madhwal",
-    "role": "BOWL",
-    "type": "UNCAPPED",
-    "country": "IND",
-    "team": "Pool",
-    "base": 0.3,
-    "slug": "akash-madhwal"
-  },
-  {
-    "id": 245,
+    "id": 155,
     "name": "Zeeshan Ansari",
     "role": "BOWL",
     "type": "UNCAPPED",
@@ -2450,7 +1550,7 @@
     "slug": "zeeshan-ansari"
   },
   {
-    "id": 246,
+    "id": 156,
     "name": "Praful Hinge",
     "role": "BOWL",
     "type": "UNCAPPED",
@@ -2460,7 +1560,7 @@
     "slug": "praful-hinge"
   },
   {
-    "id": 247,
+    "id": 157,
     "name": "Sakib Hussain",
     "role": "BOWL",
     "type": "UNCAPPED",
@@ -2470,17 +1570,7 @@
     "slug": "sakib-hussain"
   },
   {
-    "id": 248,
-    "name": "Sahil Parakh",
-    "role": "BOWL",
-    "type": "UNCAPPED",
-    "country": "IND",
-    "team": "DC",
-    "base": 0.3,
-    "slug": "sahil-parakh"
-  },
-  {
-    "id": 249,
+    "id": 158,
     "name": "Vicky Ostwal",
     "role": "BOWL",
     "type": "UNCAPPED",
@@ -2490,7 +1580,7 @@
     "slug": "vicky-ostwal"
   },
   {
-    "id": 250,
+    "id": 159,
     "name": "Akash Singh",
     "role": "BOWL",
     "type": "UNCAPPED",
@@ -2500,7 +1590,7 @@
     "slug": "akash-singh"
   },
   {
-    "id": 251,
+    "id": 160,
     "name": "Harnoor Singh",
     "role": "BAT",
     "type": "UNCAPPED",
@@ -2510,7 +1600,7 @@
     "slug": "harnoor-singh"
   },
   {
-    "id": 252,
+    "id": 161,
     "name": "Jayant Yadav",
     "role": "AR",
     "type": "CAPPED",
@@ -2520,7 +1610,7 @@
     "slug": "jayant-yadav"
   },
   {
-    "id": 253,
+    "id": 162,
     "name": "Tom Banton",
     "role": "WK",
     "type": "CAPPED",
@@ -2530,7 +1620,7 @@
     "slug": "tom-banton"
   },
   {
-    "id": 254,
+    "id": 163,
     "name": "Prashant Solanki",
     "role": "BOWL",
     "type": "UNCAPPED",
@@ -2540,7 +1630,7 @@
     "slug": "prashant-solanki"
   },
   {
-    "id": 255,
+    "id": 164,
     "name": "Saurabh Dubey",
     "role": "BOWL",
     "type": "UNCAPPED",
@@ -2550,7 +1640,7 @@
     "slug": "saurabh-dubey"
   },
   {
-    "id": 256,
+    "id": 165,
     "name": "Arjun Tendulkar",
     "role": "AR",
     "type": "UNCAPPED",
@@ -2560,7 +1650,7 @@
     "slug": "arjun-tendulkar"
   },
   {
-    "id": 257,
+    "id": 166,
     "name": "Arshin Kulkarni",
     "role": "AR",
     "type": "UNCAPPED",
@@ -2570,7 +1660,7 @@
     "slug": "arshin-kulkarni"
   },
   {
-    "id": 258,
+    "id": 167,
     "name": "Raghu Sharma",
     "role": "BOWL",
     "type": "UNCAPPED",
@@ -2580,7 +1670,7 @@
     "slug": "raghu-sharma"
   },
   {
-    "id": 259,
+    "id": 168,
     "name": "Gurnoor Brar",
     "role": "BOWL",
     "type": "UNCAPPED",
@@ -2590,7 +1680,7 @@
     "slug": "gurnoor-brar"
   },
   {
-    "id": 260,
+    "id": 169,
     "name": "Abhinandan Singh",
     "role": "BOWL",
     "type": "UNCAPPED",
@@ -2600,7 +1690,7 @@
     "slug": "abhinandan-singh"
   },
   {
-    "id": 261,
+    "id": 170,
     "name": "Jordan Cox",
     "role": "WK",
     "type": "CAPPED",
@@ -2610,7 +1700,7 @@
     "slug": "jordan-cox"
   },
   {
-    "id": 262,
+    "id": 171,
     "name": "Brijesh Sharma",
     "role": "BOWL",
     "type": "UNCAPPED",
@@ -2620,7 +1710,7 @@
     "slug": "brijesh-sharma"
   },
   {
-    "id": 263,
+    "id": 172,
     "name": "Manimaran Siddharth",
     "role": "BOWL",
     "type": "UNCAPPED",
@@ -2630,7 +1720,7 @@
     "slug": "manimaran-siddharth"
   },
   {
-    "id": 264,
+    "id": 173,
     "name": "Shubham Dubey",
     "role": "BAT",
     "type": "UNCAPPED",
@@ -2640,7 +1730,7 @@
     "slug": "shubham-dubey"
   },
   {
-    "id": 265,
+    "id": 174,
     "name": "Sushant Mishra",
     "role": "BOWL",
     "type": "UNCAPPED",
@@ -2650,7 +1740,7 @@
     "slug": "sushant-mishra"
   },
   {
-    "id": 266,
+    "id": 175,
     "name": "Yash Raj Punja",
     "role": "BOWL",
     "type": "UNCAPPED",
@@ -2660,7 +1750,7 @@
     "slug": "yash-raj-punja"
   },
   {
-    "id": 267,
+    "id": 176,
     "name": "Brydon Carse",
     "role": "AR",
     "type": "CAPPED",
@@ -2670,7 +1760,7 @@
     "slug": "brydon-carse"
   },
   {
-    "id": 268,
+    "id": 177,
     "name": "Harsh Dubey",
     "role": "AR",
     "type": "UNCAPPED",
@@ -2680,7 +1770,7 @@
     "slug": "harsh-dubey"
   },
   {
-    "id": 269,
+    "id": 178,
     "name": "Krains Fuletra",
     "role": "BOWL",
     "type": "UNCAPPED",
@@ -2690,7 +1780,7 @@
     "slug": "krains-fuletra"
   },
   {
-    "id": 270,
+    "id": 179,
     "name": "Smaran Ravichandran",
     "role": "BAT",
     "type": "UNCAPPED",
@@ -2700,7 +1790,7 @@
     "slug": "smaran-ravichandran"
   },
   {
-    "id": 271,
+    "id": 180,
     "name": "Ramakrishna Ghosh",
     "role": "AR",
     "type": "UNCAPPED",
@@ -2710,7 +1800,7 @@
     "slug": "ramakrishna-ghosh"
   },
   {
-    "id": 272,
+    "id": 181,
     "name": "Kyle Jamieson",
     "role": "BOWL",
     "type": "CAPPED",
@@ -2720,7 +1810,7 @@
     "slug": "kyle-jamieson"
   },
   {
-    "id": 273,
+    "id": 182,
     "name": "Madhav Tiwari",
     "role": "AR",
     "type": "UNCAPPED",
@@ -2730,7 +1820,7 @@
     "slug": "madhav-tiwari"
   },
   {
-    "id": 274,
+    "id": 183,
     "name": "Tripurana Vijay",
     "role": "AR",
     "type": "UNCAPPED",

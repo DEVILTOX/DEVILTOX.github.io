@@ -520,8 +520,8 @@
         <a href="./admin.html" class="chip-btn">Full Admin ↗</a>
       </div>
       <div class="guide-list">
-        <div class="guide-item"><span class="guide-cmd">"Virat Kohli" / "Number 45"</span><span>250-pool se exact photo + role + base</span></div>
-        <div class="guide-item"><span class="guide-cmd">"Jaiswal" / "Sharma"</span><span>Same surname ho toh Picker khulega</span></div>
+        <div class="guide-item"><span class="guide-cmd">"Player 1" / "Virat Kohli"</span><span>Sirf list se exact photo + role + base</span></div>
+        <div class="guide-item"><span class="guide-cmd">Thoda alag bolo ("Koli" / "Sharma")</span><span>List se milte hue naam samne dikhayega</span></div>
         <div class="guide-item"><span class="guide-cmd">"[Team Name] 5.5 crore"</span><span>Direct team bid set karega</span></div>
         <div class="guide-item"><span class="guide-cmd">Sirf "[Team Name]" bolo</span><span>Auto +Step badha kar bid laga dega</span></div>
         <div class="guide-item"><span class="guide-cmd">"Plus 50 lakh" / "Badhao"</span><span>Current bid ko aage badhayega</span></div>
@@ -790,7 +790,7 @@
       return null;
     }
 
-    // 250-Player Catalog (loaded from ./players.json)
+    // 274-Player Catalog (loaded strictly from ./players.json — NO Wikipedia)
     let playerCatalog = [];
     let pendingCandidates = [];
 
@@ -800,7 +800,7 @@
         if (Array.isArray(list)) {
           playerCatalog = list;
           const sub = document.getElementById("connText");
-          if (sub && sub.textContent.includes("Connected")) {
+          if (sub && sub.textContent.includes("Firebase")) {
             sub.textContent = `Firebase Live • ${playerCatalog.length} Players Ready`;
           }
         }
@@ -826,10 +826,7 @@
       });
     }
 
-    // 3-Layer Photo System:
-    // Layer 1: ./photos/{slug|id}.{jpg|png|webp} (user's own photos)
-    // Layer 2: Wikipedia auto-photo (for CAPPED players)
-    // Layer 3: Automatic role-based Cartoon Avatar (fallback)
+    // Strict Local Photo System (ONLY ./photos/ folder -> Cartoon Avatar fallback, NO Wikipedia)
     async function resolvePlayerMedia(rawName, roleWasExplicit = false, catalogItem = null) {
       const slug = (catalogItem && catalogItem.slug) || slugifyName(rawName);
       const lotId = catalogItem && catalogItem.id;
@@ -850,55 +847,11 @@
 
       const localFound = await probeLocalPhoto(localCandidates);
       if (localFound && stage.playerName.toLowerCase() === rawName.toLowerCase()) {
-        // User provided a real photo in ./photos/ -> always display it!
         stage.photo = localFound;
         stage.hasLocalPhoto = true;
         renderStage();
         syncOnBlockToFirebase();
-        return;
       }
-
-      if (stage.playerType === "UNCAPPED") return;
-
-      async function queryWiki(term) {
-        const url = "https://en.wikipedia.org/w/api.php?action=query&origin=*&format=json&generator=search&gsrlimit=4&prop=pageimages|extracts&piprop=thumbnail&pithumbsize=320&exintro=1&explaintext=1&exsentences=2&gsrsearch=" + encodeURIComponent(term);
-        const res = await fetch(url);
-        const data = await res.json();
-        const pages = data && data.query && data.query.pages ? Object.values(data.query.pages) : [];
-        pages.sort((a, b) => (a.index || 99) - (b.index || 99));
-        for (const p of pages) {
-          if (p.thumbnail && p.thumbnail.source) {
-            return { img: p.thumbnail.source, extract: p.extract || "", title: p.title || "" };
-          }
-        }
-        if (pages[0]) return { img: null, extract: pages[0].extract || "", title: pages[0].title || "" };
-        return null;
-      }
-      try {
-        let info = await queryWiki(rawName + " cricketer");
-        if (!info || !info.img) {
-          const info2 = await queryWiki(rawName);
-          if (info2 && info2.img) info = info2;
-        }
-        if (info && stage.playerName.toLowerCase() === rawName.toLowerCase()) {
-          let changed = false;
-          if (info.img) {
-            stage.photo = info.img;
-            changed = true;
-          }
-          if (!roleWasExplicit && info.extract) {
-            const wikiRole = guessRoleFromText(info.extract);
-            if (wikiRole && wikiRole !== stage.role) {
-              stage.role = wikiRole;
-              changed = true;
-            }
-          }
-          if (changed) {
-            renderStage();
-            syncOnBlockToFirebase();
-          }
-        }
-      } catch (e) {}
     }
 
     function openCandidatePicker(matches, queryLabel) {
@@ -906,19 +859,19 @@
       const box = document.getElementById("candidatePickerBox");
       const title = document.getElementById("pickerTitle");
       const list = document.getElementById("candidatePickerList");
-      title.textContent = `🎯 "${queryLabel}" se ${matches.length} players mile — Tap ya bolo "Option 1 / 2"`;
+      title.textContent = `🎯 "${queryLabel}" se milte hue ${pendingCandidates.length} players — Tap ya bolo "Option 1 / 2"`;
       list.innerHTML = pendingCandidates.map((p, idx) => `
         <button class="pick-card" onclick="pickCandidate(${idx})">
           <span class="pick-num">#${idx + 1}</span>
           <div>
             <div style="font-size:13px;font-weight:700;">${esc(p.name)}</div>
-            <div style="font-size:10px;color:var(--muted);">Lot ${p.id} • ${esc(p.role)} • ${esc(fmtMoney(p.base))}</div>
+            <div style="font-size:10px;color:var(--muted);">Lot ${p.id} • ${esc(p.team || "")} • ${esc(p.role)} • ${esc(fmtMoney(p.base))}</div>
           </div>
         </button>
       `).join("");
       box.classList.add("show");
       playBeep("warn");
-      showToast(`🎯 ${matches.length} matching players — sahi wala select karo!`);
+      showToast(`🎯 "${queryLabel}" se milte hue players — sahi wala select karo!`);
     }
 
     function closeCandidatePicker() {
@@ -931,6 +884,114 @@
       if (!p) return;
       closeCandidatePicker();
       startNewPlayer(p.name, p.role, p.base, p.type, p);
+    }
+
+    // Phonetic normalizer for Indian/cricket names (e.g. "koli"->"kohli", "bumra"->"bumrah", "jaswal"->"jaiswal")
+    function phoneticNorm(str) {
+      return String(str || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, " ")
+        .replace(/ph/g, "f")
+        .replace(/bh/g, "b")
+        .replace(/dh/g, "d")
+        .replace(/th/g, "t")
+        .replace(/kh/g, "k")
+        .replace(/gh/g, "g")
+        .replace(/sh/g, "s")
+        .replace(/ch/g, "c")
+        .replace(/zh/g, "z")
+        .replace(/h\b/g, "")
+        .replace(/([a-z])h([aeiou])/g, "$1$2")
+        .replace(/w/g, "v")
+        .replace(/q/g, "k")
+        .replace(/c(?=[aou])/g, "k")
+        .replace(/ee|ea|ie|ei/g, "i")
+        .replace(/oo|ou/g, "u")
+        .replace(/ai|ay|ey/g, "e")
+        .replace(/([a-z])\1+/g, "$1")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function levenshtein(a, b) {
+      if (a === b) return 0;
+      const m = a.length, n = b.length;
+      if (!m) return n;
+      if (!n) return m;
+      const dp = Array.from({ length: m + 1 }, (_, i) => i);
+      for (let j = 1; j <= n; j++) {
+        let prev = dp[0];
+        dp[0] = j;
+        for (let i = 1; i <= m; i++) {
+          const temp = dp[i];
+          dp[i] = a[i - 1] === b[j - 1] ? prev : 1 + Math.min(prev, dp[i], dp[i - 1]);
+          prev = temp;
+        }
+      }
+      return dp[m];
+    }
+
+    function stringSim(a, b) {
+      if (!a || !b) return 0;
+      if (a === b) return 100;
+      const maxLen = Math.max(a.length, b.length);
+      if (!maxLen) return 0;
+      const dist = levenshtein(a, b);
+      return Math.max(0, Math.round((1 - dist / maxLen) * 100));
+    }
+
+    function scorePlayerMatch(query, player) {
+      const qRaw = query.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+      const pRaw = player.name.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+      if (!qRaw || !pRaw) return 0;
+
+      if (qRaw === pRaw) return 100;
+
+      const qPhon = phoneticNorm(qRaw);
+      const pPhon = phoneticNorm(pRaw);
+      if (qPhon && qPhon === pPhon) return 96;
+
+      const qWords = qRaw.split(" ").filter(w => w.length >= 2);
+      const pWords = pRaw.split(" ").filter(w => w.length >= 2);
+      const qPhonWords = qPhon.split(" ").filter(w => w.length >= 2);
+      const pPhonWords = pPhon.split(" ").filter(w => w.length >= 2);
+
+      // Exact word match (e.g. "kohli" in "virat kohli", "rohit" in "rohit sharma")
+      for (const qw of qWords) {
+        if (qw.length >= 3 && pWords.includes(qw)) {
+          return qWords.length === 1 ? 90 : 93;
+        }
+      }
+
+      // Phonetic exact word match (e.g. "koli" -> "kohli", "bumra" -> "bumrah", "jaswal" -> "jaiswal")
+      for (const qpw of qPhonWords) {
+        if (qpw.length >= 3 && pPhonWords.includes(qpw)) {
+          return qPhonWords.length === 1 ? 87 : 90;
+        }
+      }
+
+      // Substring / prefix match
+      if (qRaw.length >= 4 && pRaw.includes(qRaw)) return 82;
+      if (qPhon.length >= 4 && pPhon.includes(qPhon)) return 79;
+
+      // Token-level fuzzy similarity
+      let bestWordSim = 0;
+      for (let i = 0; i < qWords.length; i++) {
+        const qw = qWords[i];
+        const qpw = qPhonWords[i] || qw;
+        if (qw.length < 3) continue;
+        for (let j = 0; j < pWords.length; j++) {
+          const pw = pWords[j];
+          const ppw = pPhonWords[j] || pw;
+          const s1 = stringSim(qw, pw);
+          const s2 = stringSim(qpw, ppw);
+          const s = Math.max(s1, s2);
+          if (s > bestWordSim) bestWordSim = s;
+        }
+      }
+
+      const fullSim = Math.max(stringSim(qRaw, pRaw), stringSim(qPhon, pPhon));
+      return Math.max(bestWordSim, fullSim);
     }
 
     function searchCatalogByQuery(cleanName, explicitLotId = null) {
@@ -947,24 +1008,38 @@
       }
 
       const q = cleanName.toLowerCase().trim();
-      // 1. Exact full name match
-      const exactFull = playerCatalog.find(p => p.name.toLowerCase() === q);
-      if (exactFull) return { exact: exactFull, matches: [exactFull] };
+      if (!q) return { exact: null, matches: [] };
 
-      // 2. Partial / surname / token match (prefer unsold/available players first)
-      const qWords = q.split(/\s+/).filter(w => w.length >= 3);
-      let hits = playerCatalog.filter(p => {
-        const pn = p.name.toLowerCase();
-        if (pn.includes(q)) return true;
-        return qWords.length > 0 && qWords.every(w => pn.includes(w));
-      });
+      // Score all players in players.json
+      const scored = playerCatalog
+        .map(p => ({
+          player: p,
+          score: scorePlayerMatch(q, p),
+          isSold: soldSet.has(p.name.toLowerCase().trim())
+        }))
+        .filter(x => x.score >= 58)
+        .sort((a, b) => {
+          if (b.score !== a.score) return b.score - a.score;
+          if (a.isSold !== b.isSold) return a.isSold ? 1 : -1;
+          return a.player.id - b.player.id;
+        });
 
-      const availHits = hits.filter(p => !soldSet.has(p.name.toLowerCase()));
-      if (availHits.length) hits = availHits;
+      if (!scored.length) return { exact: null, matches: [] };
 
-      if (hits.length === 1) return { exact: hits[0], matches: hits };
-      if (hits.length > 1) return { exact: null, matches: hits };
-      return { exact: null, matches: [] };
+      // Prefer unsold players if top scores are tied/very close
+      const topScore = scored[0].score;
+      const topGroup = scored.filter(x => topScore - x.score <= 8);
+      const availTop = topGroup.filter(x => !x.isSold);
+      const effectiveTop = availTop.length ? availTop : topGroup;
+
+      // Single clear winner (high confidence & noticeably ahead of #2)
+      if (effectiveTop.length === 1 && topScore >= 76) {
+        return { exact: effectiveTop[0].player, matches: [effectiveTop[0].player] };
+      }
+
+      // Multiple similar / close matches -> show picker list to user!
+      const candidates = (availTop.length >= 2 ? availTop : scored).slice(0, 8).map(x => x.player);
+      return { exact: null, matches: candidates };
     }
 
     function cycleRole() {
@@ -987,7 +1062,7 @@
         playerName: stage.playerName,
         role: stage.role,
         playerType: stage.playerType,
-        photo: (stage.hasLocalPhoto || stage.playerType === "CAPPED") ? stage.photo : "",
+        photo: stage.hasLocalPhoto ? stage.photo : "",
         teamId: t ? t.id : "",
         teamName: t ? t.name : "",
         teamColor: t ? (t.color || "#f5b942") : "#38bdf8",
@@ -1010,17 +1085,21 @@
     }
 
     function startNewPlayer(name, role = null, basePrice = 0, playerType = null, catalogItem = null) {
-      const cleanName = (catalogItem && catalogItem.name) || name.trim().replace(/\b\w/g, c => c.toUpperCase());
-      if (!cleanName) return;
+      // Strictly require a valid catalogItem from players.json
+      if (!catalogItem) {
+        showToast(`❌ "${name}" player list mein nahi hai!`, "err");
+        return;
+      }
+      const cleanName = catalogItem.name;
       closeCandidatePicker();
-      const roleWasExplicit = Boolean(role || (catalogItem && catalogItem.role));
-      const detectedRole = role || (catalogItem && catalogItem.role) || detectKnownRole(cleanName) || "BAT";
-      const detectedType = playerType || (catalogItem && catalogItem.type) || "CAPPED";
-      const finalBase = (basePrice && basePrice > 0) ? basePrice : (catalogItem && catalogItem.base ? catalogItem.base : 0);
+      const roleWasExplicit = Boolean(role || catalogItem.role);
+      const detectedRole = role || catalogItem.role || "BAT";
+      const detectedType = playerType || catalogItem.type || "CAPPED";
+      const finalBase = (basePrice && basePrice > 0) ? basePrice : (catalogItem.base ? catalogItem.base : 0);
 
       stage = {
         playerName: cleanName,
-        lotId: catalogItem ? catalogItem.id : null,
+        lotId: catalogItem.id,
         role: detectedRole,
         playerType: detectedType,
         photo: "",
@@ -1036,14 +1115,13 @@
       syncOnBlockToFirebase();
       resolvePlayerMedia(cleanName, roleWasExplicit, catalogItem);
       playBeep("bid");
-      const lotTxt = catalogItem ? `#${catalogItem.id} ` : "";
-      showToast(`🔥 ${lotTxt}${cleanName} (${detectedRole})${finalBase ? " • " + fmtMoney(finalBase) : ""}`);
+      showToast(`🔥 #${catalogItem.id} ${cleanName} (${detectedRole})${finalBase ? " • " + fmtMoney(finalBase) : ""}`);
       speakFeedback(`${cleanName}`);
     }
 
     function placeBid(teamId, explicitAmount = null) {
       if (!stage.playerName) {
-        showToast("Pehle player bolo: 'Player [Naam]'", "err");
+        showToast("Pehle player bolo: 'Player 1' ya 'Virat Kohli'", "err");
         return;
       }
       const team = teamsObj[teamId];
@@ -1058,7 +1136,6 @@
         newBid = roundClean(explicitAmount);
       } else {
         if (!stage.leadingTeamId && stage.currentBid > 0) {
-          // First bidder takes the base price
           newBid = roundClean(stage.currentBid);
         } else {
           newBid = roundClean((stage.currentBid || 0) + bidStep);
@@ -1178,7 +1255,7 @@
 
       const ref = db.ref("players").push();
       const ts = Date.now();
-      const pPhoto = (stage.hasLocalPhoto || stage.playerType === "CAPPED") ? stage.photo : "";
+      const pPhoto = stage.hasLocalPhoto ? stage.photo : "";
 
       await ref.set({
         id: ref.key,
@@ -1226,8 +1303,7 @@
         );
       }
 
-      // Clear local stage for next player (keep liveBanner as SOLD for viewers!)
-      stage = { playerName: "", role: "BAT", playerType: "CAPPED", photo: "", currentBid: 0, leadingTeamId: "", rtmMode: false, rtmTeamId: "", goingCount: 0, history: [] };
+      stage = { playerName: "", role: "BAT", playerType: "CAPPED", photo: "", hasLocalPhoto: false, currentBid: 0, leadingTeamId: "", rtmMode: false, rtmTeamId: "", goingCount: 0, history: [] };
       renderStage();
     }
 
@@ -1235,7 +1311,7 @@
       if (!stage.playerName) return showToast("Koi player active nahi hai!", "err");
       const ref = db.ref("players").push();
       const ts = Date.now();
-      const pPhoto = (stage.hasLocalPhoto || stage.playerType === "CAPPED") ? stage.photo : "";
+      const pPhoto = stage.hasLocalPhoto ? stage.photo : "";
 
       await ref.set({
         id: ref.key,
@@ -1264,7 +1340,7 @@
       playBeep("warn");
       showToast(`❌ UNSOLD: ${stage.playerName}`, "err");
       speakFeedback(`${stage.playerName} unsold`);
-      stage = { playerName: "", role: "BAT", playerType: "CAPPED", photo: "", currentBid: 0, leadingTeamId: "", rtmMode: false, rtmTeamId: "", goingCount: 0, history: [] };
+      stage = { playerName: "", role: "BAT", playerType: "CAPPED", photo: "", hasLocalPhoto: false, currentBid: 0, leadingTeamId: "", rtmMode: false, rtmTeamId: "", goingCount: 0, history: [] };
       renderStage();
     }
 
@@ -1282,7 +1358,8 @@
     }
 
     async function resetStage() {
-      stage = { playerName: "", role: "BAT", playerType: "CAPPED", photo: "", currentBid: 0, leadingTeamId: "", rtmMode: false, rtmTeamId: "", goingCount: 0, history: [] };
+      closeCandidatePicker();
+      stage = { playerName: "", role: "BAT", playerType: "CAPPED", photo: "", hasLocalPhoto: false, currentBid: 0, leadingTeamId: "", rtmMode: false, rtmTeamId: "", goingCount: 0, history: [] };
       renderStage();
       await db.ref("liveBanner").set({ mode: "STANDBY", updatedAt: Date.now() });
       showToast("Banner Reset to Standby");
@@ -1309,7 +1386,6 @@
         pachas:50, fifty:50, saath:60, sixty:60, sattar:70, seventy:70,
         assi:80, eighty:80, nabbe:90, ninety:90, sau:100, hundred:100
       };
-      // Handle "point" e.g. "5 point 5"
       s = s.replace(/\bpoint\b/g, ".");
       for (const [w, val] of Object.entries(words)) {
         s = s.replace(new RegExp("\\b" + w + "\\b", "g"), String(val));
@@ -1322,7 +1398,6 @@
       const s = normalizeNumberWords(rawText);
       const isCrUnit = /cr|crore/i.test(settings.currencySuffix || "Cr");
 
-      // Pattern 1: "X crore Y lakh"
       const combo = s.match(/(\d+(?:\.\d+)?)\s*(?:cr|crore|crores|karod|karor)\s*(?:and|aur)?\s*(\d+(?:\.\d+)?)\s*(?:l|lac|lacs|lakh|lakhs)/i);
       if (combo) {
         const cr = parseFloat(combo[1]);
@@ -1330,25 +1405,21 @@
         return isCrUnit ? roundClean(cr + lk / 100) : roundClean(cr * 100 + lk);
       }
 
-      // Pattern 2: "X crore"
       const crMatch = s.match(/(\d+(?:\.\d+)?)\s*(?:cr|crore|crores|karod|karor)\b/i);
       if (crMatch) {
         const val = parseFloat(crMatch[1]);
         return isCrUnit ? roundClean(val) : roundClean(val * 100);
       }
 
-      // Pattern 3: "X lakh"
       const lkMatch = s.match(/(\d+(?:\.\d+)?)\s*(?:l|lac|lacs|lakh|lakhs)\b/i);
       if (lkMatch) {
         const val = parseFloat(lkMatch[1]);
         return isCrUnit ? roundClean(val / 100) : roundClean(val);
       }
 
-      // Pattern 4: Plain number
       const numMatch = s.match(/\b(\d+(?:\.\d+)?)\b/);
       if (numMatch) {
         let val = parseFloat(numMatch[1]);
-        // Smart guard: if suffix is Cr and auctioneer says "50" or "75" (likely 50 lakh = 0.5 Cr) when current bid < 5
         if (isCrUnit && val >= 20 && val <= 95 && stage.currentBid < 5 && (val % 5 === 0)) {
           val = val / 100;
         }
@@ -1371,18 +1442,13 @@
 
         if (name && clean.includes(name)) score += 100;
         if (short && words.includes(short)) score += 90;
-        // Also match spaced letters for short code e.g. "r c b" or "k s k"
         if (short && short.length >= 2 && clean.includes(short.split("").join(" "))) score += 85;
 
-        // Match individual meaningful words of team name (ignore common words like "the")
         const tWords = name.split(/\s+/).filter(w => w.length >= 3 && w !== "the" && w !== "team");
-        let matchedWords = 0;
         for (const tw of tWords) {
           if (words.includes(tw)) {
-            matchedWords++;
             score += 35;
           } else if (words.some(w => w.length >= 4 && (tw.startsWith(w) || w.startsWith(tw)))) {
-            matchedWords++;
             score += 22;
           }
         }
@@ -1399,6 +1465,7 @@
       if (!text) return;
       document.getElementById("lastActionText").textContent = `Heard: "${text}"`;
       const low = text.toLowerCase().trim();
+      const normText = normalizeNumberWords(low);
 
       // 1. Undo / Reset
       if (/\b(undo|wapas|vapas|piche|back)\b/i.test(low)) {
@@ -1476,8 +1543,8 @@
         return;
       }
 
-      // 7c. PICK FROM DUPLICATE CANDIDATES (e.g. "option 1", "number 2" when picker is open)
-      const optMatch = low.match(/^(?:option|choice|select|pick)\s+(\d+)$/i);
+      // 7c. PICK FROM CANDIDATE LIST (e.g. "option 1", "choice 2", "pick 1")
+      const optMatch = normText.match(/^(?:option|choice|select|pick)\s+(\d+)$/i);
       if (optMatch && pendingCandidates.length) {
         const idx = parseInt(optMatch[1], 10) - 1;
         if (pendingCandidates[idx]) {
@@ -1486,15 +1553,15 @@
         }
       }
 
-      // 7d. DIRECT LOT NUMBER CALL (e.g. "number 45", "lot 45", "player number 12")
-      const lotMatch = low.match(/^(?:player\s+)?(?:lot|number|no)\s+(\d{1,3})$/i);
+      // 7d. DIRECT LOT NUMBER CALL (e.g. "player 1", "player 2", "number 45", "lot 12", "player one")
+      const lotMatch = normText.match(/^(?:next\s+|new\s+)?(?:player|palyer|lot|number|no)\s+(?:number\s+|no\s+)?(\d{1,3})\b/i);
       if (lotMatch) {
         const lotId = parseInt(lotMatch[1], 10);
         const res = searchCatalogByQuery("", lotId);
         if (res.exact) {
           startNewPlayer(res.exact.name, null, 0, null, res.exact);
         } else {
-          showToast(`Lot #${lotId} list mein nahi mila!`, "err");
+          showToast(`❌ Player #${lotId} list mein nahi hai!`, "err");
         }
         return;
       }
@@ -1520,23 +1587,23 @@
 
         if (!cleanName || cleanName.length < 2) return false;
 
-        // Check 250-player catalog first
+        // STRICT WHITELIST: Search ONLY inside players.json (no random/unlisted names!)
         const cat = searchCatalogByQuery(cleanName, null);
         if (cat.exact) {
           startNewPlayer(cat.exact.name, explicitRole, baseAmt, explicitType, cat.exact);
           return true;
         }
-        if (cat.matches.length > 1) {
+        if (cat.matches.length > 0) {
           openCandidatePicker(cat.matches, cleanName);
           return true;
         }
 
-        startNewPlayer(cleanName, explicitRole, baseAmt, explicitType || "CAPPED", null);
+        showToast(`❌ "${cleanName}" player list mein nahi mila!`, "err");
         return true;
       }
 
       // 8. EXPLICIT NEW PLAYER / ON THE BLOCK
-      const playerTrigger = low.match(/^(?:next\s+player|new\s+player|player|on\s+the\s+block|block|call)\s+(.+)$/i);
+      const playerTrigger = low.match(/^(?:next\s+player|new\s+player|player|palyer|on\s+the\s+block|block|call)\s+(.+)$/i);
       if (playerTrigger && parseAndLaunchPlayer(playerTrigger[1])) {
         return;
       }
@@ -1562,7 +1629,7 @@
         return;
       }
 
-      // 11. PURE AMOUNT ONLY (no player name words, just number/price)
+      // 11. PURE AMOUNT ONLY (when a player is already on stage)
       const strippedWords = low
         .replace(/\b(crore|crores|cr|lakh|lakhs|lac|rupees|rs|point|dedh|dhai|saade|sade|ek|do|teen|char|paanch|panch|chhe|saat|aath|nau|das|one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|forty|fifty|hundred|base|bid|price)\b/gi, " ")
         .replace(/[\d.,₹\s]+/g, "")
@@ -1579,14 +1646,13 @@
         return;
       }
 
-      // 12. DIRECT PLAYER NAME (e.g. just say "Virat Kohli" or "Jasprit Bumrah 2 crore"!)
+      // 12. DIRECT PLAYER NAME (fuzzy matched strictly against players.json!)
       const alphaWords = low.replace(/[^a-z\s]/g, " ").trim().split(/\s+/).filter(Boolean);
       if (alphaWords.length >= 1 && alphaWords.length <= 5 && parseAndLaunchPlayer(low)) {
         return;
       }
 
-      // Fallback hint
-      showToast(`Samajh nahi aaya: "${text}"`, "err");
+      showToast(`List mein nahi mila: "${text}"`, "err");
     }
 
     function runManualCmd() {
@@ -1852,7 +1918,7 @@
 
       const fallback = getCartoonAvatarUrl(stage.playerName, stage.role, accent);
       img.onerror = () => { img.onerror = null; img.src = fallback; };
-      img.src = ((stage.hasLocalPhoto || stage.playerType !== "UNCAPPED") && stage.photo) ? stage.photo : fallback;
+      img.src = (stage.hasLocalPhoto && stage.photo) ? stage.photo : fallback;
       avatarWrap.style.borderColor = accent;
       card.style.setProperty("--stage-glow", stage.rtmMode ? "rgba(192, 132, 252, 0.34)" : "rgba(56, 189, 248, 0.24)");
 
