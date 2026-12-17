@@ -790,15 +790,21 @@
       return null;
     }
 
-    // 274-Player Catalog (loaded strictly from ./players.json — NO Wikipedia)
+    // 249-Player Catalog (loaded strictly from ./players.json — NO Wikipedia)
     let playerCatalog = [];
     let pendingCandidates = [];
 
-    fetch("./players.json")
+    fetch("./players.json?v=249")
       .then(r => r.json())
       .then(list => {
         if (Array.isArray(list)) {
-          playerCatalog = list;
+          playerCatalog = list.map(p => ({
+            ...p,
+            id: Number(p.id != null ? p.id : p.srNo),
+            base: Number(p.base != null ? p.base : p.basePriceCr || 0),
+            type: String(p.type || p.notes || "CAPPED").toUpperCase(),
+            slug: p.slug || slugifyName(p.name)
+          }));
           const sub = document.getElementById("connText");
           if (sub && sub.textContent.includes("Firebase")) {
             sub.textContent = `Firebase Live • ${playerCatalog.length} Players Ready`;
@@ -1911,7 +1917,7 @@
         rtmBtn.textContent = "🃏 RTM CARD";
       }
 
-      nameEl.textContent = stage.playerName;
+      nameEl.textContent = stage.lotId ? `#${stage.lotId} ${stage.playerName}` : stage.playerName;
       roleTag.textContent = stage.role + " ↻";
       typeTag.textContent = stage.playerType;
       rtmTag.style.display = stage.rtmMode ? "inline-block" : "none";
