@@ -1435,27 +1435,49 @@
     }
 
     function findTeamInText(rawText) {
-      const clean = rawText.toLowerCase().replace(/[^a-z0-9\s]/g, " ");
+      const clean = rawText.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
       const words = clean.split(/\s+/).filter(Boolean);
+      const cleanPhon = phoneticNorm(clean);
+      const phonWords = cleanPhon.split(/\s+/).filter(Boolean);
       const teams = Object.values(teamsObj);
       let best = null;
       let bestScore = 0;
 
       for (const t of teams) {
-        const name = (t.name || "").toLowerCase().replace(/[^a-z0-9\s]/g, " ").trim();
+        const name = (t.name || "").toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
         const short = (t.short || "").toLowerCase().replace(/[^a-z0-9]/g, "").trim();
+        const namePhon = phoneticNorm(name);
         let score = 0;
 
         if (name && clean.includes(name)) score += 100;
-        if (short && words.includes(short)) score += 90;
-        if (short && short.length >= 2 && clean.includes(short.split("").join(" "))) score += 85;
+        if (short && words.includes(short)) score += 95;
+        if (short && short.length >= 2 && clean.includes(short.split("").join(" "))) score += 90;
+        if (namePhon && cleanPhon.includes(namePhon)) score += 85;
 
         const tWords = name.split(/\s+/).filter(w => w.length >= 3 && w !== "the" && w !== "team");
-        for (const tw of tWords) {
+        const tPhonWords = namePhon.split(/\s+/).filter(w => w.length >= 3 && w !== "the" && w !== "team");
+
+        for (let i = 0; i < tWords.length; i++) {
+          const tw = tWords[i];
+          const tpw = tPhonWords[i] || phoneticNorm(tw);
           if (words.includes(tw)) {
+            score += 40;
+          } else if (tpw && phonWords.includes(tpw)) {
             score += 35;
-          } else if (words.some(w => w.length >= 4 && (tw.startsWith(w) || w.startsWith(tw)))) {
-            score += 22;
+          } else if (words.some(w => w.length >= 3 && (tw.startsWith(w) || w.startsWith(tw)))) {
+            score += 24;
+          } else {
+            // Fuzzy word similarity for misheard team names
+            let maxWordSim = 0;
+            for (let j = 0; j < words.length; j++) {
+              const w = words[j];
+              const pw = phonWords[j] || phoneticNorm(w);
+              if (w.length < 3) continue;
+              const sim = Math.max(stringSim(w, tw), stringSim(pw, tpw));
+              if (sim > maxWordSim) maxWordSim = sim;
+            }
+            if (maxWordSim >= 72) score += 28;
+            else if (maxWordSim >= 62) score += 18;
           }
         }
         if (score > bestScore) {
@@ -1463,7 +1485,7 @@
           best = t;
         }
       }
-      return bestScore >= 22 ? best : null;
+      return bestScore >= 18 ? best : null;
     }
 
     function processVoiceCommand(raw) {
@@ -1652,7 +1674,11 @@
         return;
       }
 
-      // 12. DIRECT PLAYER NAME (fuzzy matched strictly against players.json!)
+      // 12. DIRECT PLAYER NAME (LOCKED while a player is active on stage so team names never switch player!)
+      if (stage.playerName) {
+        showToast(`🔒 ${stage.playerName} active hai — team nahi mili: "${text}"`, "err");
+        return;
+      }
       const alphaWords = low.replace(/[^a-z\s]/g, " ").trim().split(/\s+/).filter(Boolean);
       if (alphaWords.length >= 1 && alphaWords.length <= 5 && parseAndLaunchPlayer(low)) {
         return;
