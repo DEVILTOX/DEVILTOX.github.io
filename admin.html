@@ -820,10 +820,18 @@
     let playerCatalog = [];
     let autoPhotoToken = 0;
 
-    fetch("./players.json")
+    fetch("./players.json?v=249")
       .then(r => r.json())
       .then(list => {
-        if (Array.isArray(list)) playerCatalog = list;
+        if (Array.isArray(list)) {
+          playerCatalog = list.map(p => ({
+            ...p,
+            id: Number(p.id != null ? p.id : p.srNo),
+            base: Number(p.base != null ? p.base : p.basePriceCr || 0),
+            type: String(p.type || p.notes || "CAPPED").toUpperCase(),
+            slug: p.slug || slugifyName(p.name)
+          }));
+        }
       })
       .catch(() => {});
 
