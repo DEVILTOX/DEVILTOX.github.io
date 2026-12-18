@@ -325,28 +325,12 @@
           <button class="btn btn-muted btn-sm" onclick="setStandby()">Reset Banner</button>
         </div>
 
-        <div class="row-2">
-          <div class="form-group suggest-wrap">
-            <label>Player Name / Lot No</label>
-            <input type="text" id="pName" autocomplete="off" placeholder="Naam ya Lot No likho (e.g. Virat ya 45)" oninput="onPlayerNameInput()" onfocus="onPlayerNameInput()" />
-            <div class="suggest-dropdown" id="pSuggestBox"></div>
-          </div>
-          <div class="form-group">
-            <label>Category / Role</label>
-            <select id="pRole" onchange="updatePlayerPreview()">
-              <option value="BAT">BAT (Batsman)</option>
-              <option value="BOWL">BOWL (Bowler)</option>
-              <option value="AR">AR (All-Rounder)</option>
-              <option value="WK">WK (Wicketkeeper)</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Capped vs Uncapped Switch -->
-        <label>Player Type</label>
-        <div class="type-toggle">
-          <button type="button" class="type-btn active-capped" id="btnTypeCapped" onclick="setPlayerType('CAPPED')">⭐ Famous / Capped</button>
-          <button type="button" class="type-btn" id="btnTypeUncapped" onclick="setPlayerType('UNCAPPED')">🎨 Uncapped (Cartoon)</button>
+        <div class="form-group suggest-wrap">
+          <label>Player Name / Lot No (Select karte hi live screen par aa jayega!)</label>
+          <input type="text" id="pName" autocomplete="off" placeholder="Naam ya Lot No likho (e.g. Virat ya 96)" oninput="onPlayerNameInput()" onfocus="onPlayerNameInput()" />
+          <div class="suggest-dropdown" id="pSuggestBox"></div>
+          <input type="hidden" id="pRole" value="BAT" />
+          <div id="autoPlayerInfo" style="margin-top:6px;font-size:12px;color:#cbd5e1;display:none;"></div>
         </div>
 
         <!-- Player Photo Box -->
@@ -731,24 +715,11 @@
 
     function setPlayerType(type) {
       currentPlayerType = type;
-      const bCap = document.getElementById("btnTypeCapped");
-      const bUncap = document.getElementById("btnTypeUncapped");
-      const urlInput = document.getElementById("pPhotoUrl");
-      const btns = document.getElementById("cappedPhotoBtns");
       const hint = document.getElementById("pPhotoHint");
-
-      if (type === "UNCAPPED") {
-        bCap.className = "type-btn";
-        bUncap.className = "type-btn active-uncapped";
-        urlInput.style.display = "none";
-        btns.style.display = "none";
-        hint.innerHTML = "🎨 <strong>Uncapped Mode ON:</strong> Automatic cartoon cricketer avatar dikhega (role ke hisaab se).";
-      } else {
-        bCap.className = "type-btn active-capped";
-        bUncap.className = "type-btn";
-        urlInput.style.display = "block";
-        btns.style.display = "flex";
-        hint.innerHTML = "Player ka naam likhte hi <strong>photos/</strong> folder se real photo apne aap aa jayegi!";
+      if (hint) {
+        hint.innerHTML = type === "UNCAPPED"
+          ? "🎨 <strong>Uncapped (Auto):</strong> List ke hisab se cartoon avatar dikhega."
+          : "Player select karte hi <strong>photos/</strong> folder se real photo apne aap aa jayegi!";
       }
       updatePlayerPreview();
     }
@@ -798,6 +769,7 @@
 
     function clearPlayerPhoto() {
       document.getElementById("pPhotoUrl").value = "";
+      updateAutoInfoBadge(null);
       updatePlayerPreview();
       showToast("🎨 Cartoon Avatar selected");
     }
@@ -895,16 +867,29 @@
       }
     }
 
-    function applyCatalogPlayer(p) {
+    function updateAutoInfoBadge(p) {
+      const box = document.getElementById("autoPlayerInfo");
+      if (!box) return;
+      if (!p) {
+        box.style.display = "none";
+        box.innerHTML = "";
+        return;
+      }
+      box.style.display = "block";
+      box.innerHTML = `✅ Auto-set: <strong>#${p.id} ${esc(p.name)}</strong> • ${esc(p.role || "BAT")} • ${esc(p.type || "CAPPED")} • Base: <strong style="color:var(--gold);">${esc(fmtMoney(p.base || 0))}</strong>`;
+    }
+
+    async function applyCatalogPlayer(p) {
       if (!p) return;
       document.getElementById("pName").value = p.name;
       document.getElementById("pRole").value = p.role || "BAT";
-      if (p.base != null && !document.getElementById("pPrice").value) {
-        document.getElementById("pPrice").value = p.base;
-      }
+      document.getElementById("pPrice").value = p.base != null ? p.base : "";
       setPlayerType(p.type === "UNCAPPED" ? "UNCAPPED" : "CAPPED");
+      updateAutoInfoBadge(p);
       closeSuggestBox();
-      autoResolveLocalPhoto(p.name, p);
+      await autoResolveLocalPhoto(p.name, p);
+      // Automatically show player on everyone's live screen immediately!
+      await putOnBlock();
     }
 
     function selectCatalogSuggestion(idx) {
@@ -1209,6 +1194,7 @@
       document.getElementById("pName").value = "";
       document.getElementById("pPrice").value = "";
       document.getElementById("pPhotoUrl").value = "";
+      updateAutoInfoBadge(null);
       updatePlayerPreview();
 
       if (shouldNotify) {
@@ -1266,6 +1252,7 @@
       document.getElementById("pName").value = "";
       document.getElementById("pPrice").value = "";
       document.getElementById("pPhotoUrl").value = "";
+      updateAutoInfoBadge(null);
       updatePlayerPreview();
       showToast("❌ Marked UNSOLD!");
     }
