@@ -384,15 +384,7 @@
 </head>
 <body>
 
-  <!-- Admin PIN Lock -->
-  <div class="lock-screen" id="lockScreen">
-    <div class="lock-card">
-      <h2>🎙️ MPAL Voice Mic</h2>
-      <p>Auctioneer PIN daalo aur sirf bol kar live auction chalao.</p>
-      <input type="password" inputmode="numeric" id="pinInput" class="pin-input" placeholder="PIN (2027)" onkeydown="if(event.key==='Enter') checkPin()" />
-      <button class="btn btn-gold" style="width:100%;" onclick="checkPin()">Unlock Voice Studio</button>
-    </div>
-  </div>
+
 
   <div class="toast" id="toast"></div>
 
@@ -573,7 +565,13 @@
       history: [] // stack for undo: { bid, teamId, rtmMode, rtmTeamId }
     };
 
-    let bidStep = 0.5;
+    function getAutoBidStep(currentBid) {
+      const cur = Number(currentBid || 0);
+      if (cur < 1) return 0.05;
+      if (cur < 2) return 0.1;
+      if (cur < 10) return 0.2;
+      return 0.25;
+    }
     let voiceLang = "en-IN";
     let continuousMode = true;
     let ttsEnabled = false;
@@ -686,21 +684,7 @@
       return { list, spent, budget, remaining, rtmLimit, rtmUsed, rtmRemaining };
     }
 
-    // PIN Lock (shares session with admin.html)
-    if (sessionStorage.getItem("mpal_admin_ok") === "1") {
-      document.getElementById("lockScreen").style.display = "none";
-    }
-    function checkPin() {
-      const entered = document.getElementById("pinInput").value.trim();
-      const actual = String(settings.adminPin || "2027");
-      if (entered === actual) {
-        sessionStorage.setItem("mpal_admin_ok", "1");
-        document.getElementById("lockScreen").style.display = "none";
-        showToast("🎙️ Voice Studio Unlocked!");
-      } else {
-        showToast("❌ Galat PIN!", "err");
-      }
-    }
+
 
     // OneSignal Push (exact same logic as admin.html)
     async function sendPushNotification(title, message, iconUrl) {
@@ -1155,7 +1139,7 @@
         if (!stage.leadingTeamId && stage.currentBid > 0) {
           newBid = roundClean(stage.currentBid);
         } else {
-          newBid = roundClean((stage.currentBid || 0) + bidStep);
+          newBid = roundClean((stage.currentBid || 0) + getAutoBidStep(stage.currentBid));
         }
       }
 
@@ -1183,7 +1167,8 @@
 
     function raiseCurrentBid(delta) {
       if (!stage.playerName) return showToast("Pehle player set karo!", "err");
-      const newBid = roundClean((stage.currentBid || 0) + (delta || bidStep));
+      const step = delta != null ? delta : getAutoBidStep(stage.currentBid);
+      const newBid = roundClean((stage.currentBid || 0) + step);
       if (stage.leadingTeamId && teamsObj[stage.leadingTeamId]) {
         const st = getTeamStats(teamsObj[stage.leadingTeamId]);
         if (newBid > st.remaining) {
@@ -1674,7 +1659,7 @@
       // 9. PLUS / INCREMENT BID
       if (/\b(plus|raise|increase|badhao|up|add)\b/i.test(low)) {
         const team = findTeamInText(low);
-        const delta = extractAmount(low) || bidStep;
+        const delta = extractAmount(low) || getAutoBidStep(stage.currentBid);
         if (team) {
           placeBid(team.id, roundClean((stage.currentBid || 0) + delta));
         } else {
