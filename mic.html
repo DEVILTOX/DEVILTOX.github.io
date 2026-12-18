@@ -489,15 +489,7 @@
         <button class="btn btn-gold" style="padding:10px 14px;" onclick="runManualCmd()">Go</button>
       </div>
 
-      <!-- Auto Increment Step -->
-      <div class="step-pills">
-        <span style="font-size:11px;color:var(--muted);font-weight:700;">Auto +Step:</span>
-        <button class="step-pill" onclick="setStep(0.25, this)">+0.25</button>
-        <button class="step-pill active" onclick="setStep(0.5, this)">+0.5</button>
-        <button class="step-pill" onclick="setStep(1, this)">+1</button>
-        <button class="step-pill" onclick="setStep(2, this)">+2</button>
-        <button class="step-pill" onclick="setStep(5, this)">+5</button>
-      </div>
+
 
       <!-- Teams Quick Tap (Also shows Purse & RTM 1/1) -->
       <div class="teams-tap-grid" id="teamsTapGrid">
@@ -1000,24 +992,36 @@
       return Math.max(bestWordSim, fullSim);
     }
 
+    function isPlayerAlreadySold(name) {
+      const target = String(name || "").toLowerCase().trim();
+      if (!target) return false;
+      return Object.values(playersObj).some(
+        x => x && x.status === "SOLD" && String(x.name || "").toLowerCase().trim() === target
+      );
+    }
+
     function searchCatalogByQuery(cleanName, explicitLotId = null) {
-      if (!playerCatalog.length) return { exact: null, matches: [] };
+      if (!playerCatalog.length) return { exact: null, matches: [], alreadySold: null };
       const soldSet = new Set(
         Object.values(playersObj)
-          .filter(x => x.status === "SOLD")
+          .filter(x => x && x.status === "SOLD")
           .map(x => String(x.name || "").toLowerCase().trim())
       );
 
       if (explicitLotId != null) {
         const byId = playerCatalog.find(p => p.id === explicitLotId);
-        return byId ? { exact: byId, matches: [byId] } : { exact: null, matches: [] };
+        if (!byId) return { exact: null, matches: [], alreadySold: null };
+        if (soldSet.has(byId.name.toLowerCase().trim())) {
+          return { exact: null, matches: [], alreadySold: byId };
+        }
+        return { exact: byId, matches: [byId], alreadySold: null };
       }
 
       const q = cleanName.toLowerCase().trim();
-      if (!q) return { exact: null, matches: [] };
+      if (!q) return { exact: null, matches: [], alreadySold: null };
 
       // Score all players in players.json
-      const scored = playerCatalog
+      const allScored = playerCatalog
         .map(p => ({
           player: p,
           score: scorePlayerMatch(q, p),
@@ -1026,26 +1030,28 @@
         .filter(x => x.score >= 58)
         .sort((a, b) => {
           if (b.score !== a.score) return b.score - a.score;
-          if (a.isSold !== b.isSold) return a.isSold ? 1 : -1;
           return a.player.id - b.player.id;
         });
 
-      if (!scored.length) return { exact: null, matches: [] };
+      if (!allScored.length) return { exact: null, matches: [], alreadySold: null };
 
-      // Prefer unsold players if top scores are tied/very close
-      const topScore = scored[0].score;
-      const topGroup = scored.filter(x => topScore - x.score <= 8);
-      const availTop = topGroup.filter(x => !x.isSold);
-      const effectiveTop = availTop.length ? availTop : topGroup;
+      // Strictly exclude already SOLD players (only UNSOLD / remaining players allowed)
+      const availScored = allScored.filter(x => !x.isSold);
+      if (!availScored.length) {
+        return { exact: null, matches: [], alreadySold: allScored[0].player };
+      }
+
+      const topScore = availScored[0].score;
+      const topGroup = availScored.filter(x => topScore - x.score <= 8);
 
       // Single clear winner (high confidence & noticeably ahead of #2)
-      if (effectiveTop.length === 1 && topScore >= 76) {
-        return { exact: effectiveTop[0].player, matches: [effectiveTop[0].player] };
+      if (topGroup.length === 1 && topScore >= 76) {
+        return { exact: topGroup[0].player, matches: [topGroup[0].player], alreadySold: null };
       }
 
       // Multiple similar / close matches -> show picker list to user!
-      const candidates = (availTop.length >= 2 ? availTop : scored).slice(0, 8).map(x => x.player);
-      return { exact: null, matches: candidates };
+      const candidates = availScored.slice(0, 8).map(x => x.player);
+      return { exact: null, matches: candidates, alreadySold: null };
     }
 
     function cycleRole() {
@@ -1097,6 +1103,11 @@
         return;
       }
       const cleanName = catalogItem.name;
+      if (isPlayerAlreadySold(cleanName)) {
+        playBeep("warn");
+        showToast(`⛔ ${cleanName} pehle hi SOLD ho chuka hai!`, "err");
+        return;
+      }
       closeCandidatePicker();
       const roleWasExplicit = Boolean(role || catalogItem.role);
       const detectedRole = role || catalogItem.role || "BAT";
@@ -1259,6 +1270,14 @@
         return showToast(`❌ Purse kam hai! Left: ${fmtMoney(st.remaining)}`, "err");
       }
 
+      // Remove any previous UNSOLD record for this player (accelerated / re-auction round)
+      const prevUnsoldKeys = Object.entries(playersObj)
+        .filter(([, p]) => p && p.status === "UNSOLD" && String(p.name || "").toLowerCase().trim() === stage.playerName.toLowerCase().trim())
+        .map(([k]) => k);
+      for (const k of prevUnsoldKeys) {
+        await db.ref("players/" + k).remove();
+      }
+
       const ref = db.ref("players").push();
       const ts = Date.now();
       const pPhoto = stage.hasLocalPhoto ? stage.photo : "";
@@ -1315,6 +1334,14 @@
 
     async function markUnsold() {
       if (!stage.playerName) return showToast("Koi player active nahi hai!", "err");
+      // Remove any previous UNSOLD record for this player (accelerated / re-auction round)
+      const prevUnsoldKeys = Object.entries(playersObj)
+        .filter(([, p]) => p && p.status === "UNSOLD" && String(p.name || "").toLowerCase().trim() === stage.playerName.toLowerCase().trim())
+        .map(([k]) => k);
+      for (const k of prevUnsoldKeys) {
+        await db.ref("players/" + k).remove();
+      }
+
       const ref = db.ref("players").push();
       const ts = Date.now();
       const pPhoto = stage.hasLocalPhoto ? stage.photo : "";
@@ -1588,6 +1615,9 @@
         const res = searchCatalogByQuery("", lotId);
         if (res.exact) {
           startNewPlayer(res.exact.name, null, 0, null, res.exact);
+        } else if (res.alreadySold) {
+          playBeep("warn");
+          showToast(`⛔ #${res.alreadySold.id} ${res.alreadySold.name} pehle hi SOLD ho chuka hai!`, "err");
         } else {
           showToast(`❌ Player #${lotId} list mein nahi hai!`, "err");
         }
@@ -1623,6 +1653,11 @@
         }
         if (cat.matches.length > 0) {
           openCandidatePicker(cat.matches, cleanName);
+          return true;
+        }
+        if (cat.alreadySold) {
+          playBeep("warn");
+          showToast(`⛔ ${cat.alreadySold.name} pehle hi SOLD ho chuka hai!`, "err");
           return true;
         }
 

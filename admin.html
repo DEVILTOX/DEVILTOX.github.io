@@ -879,8 +879,21 @@
       box.innerHTML = `✅ Auto-set: <strong>#${p.id} ${esc(p.name)}</strong> • ${esc(p.role || "BAT")} • ${esc(p.type || "CAPPED")} • Base: <strong style="color:var(--gold);">${esc(fmtMoney(p.base || 0))}</strong>`;
     }
 
+    function isPlayerAlreadySold(name) {
+      const target = String(name || "").toLowerCase().trim();
+      if (!target) return false;
+      return Object.values(playersObj).some(
+        x => x && x.status === "SOLD" && String(x.name || "").toLowerCase().trim() === target
+      );
+    }
+
     async function applyCatalogPlayer(p) {
       if (!p) return;
+      if (isPlayerAlreadySold(p.name)) {
+        showToast(`⛔ ${p.name} pehle hi SOLD ho chuka hai!`);
+        closeSuggestBox();
+        return;
+      }
       document.getElementById("pName").value = p.name;
       document.getElementById("pRole").value = p.role || "BAT";
       document.getElementById("pPrice").value = p.base != null ? p.base : "";
@@ -922,6 +935,11 @@
         const lotId = parseInt(low, 10);
         const byId = playerCatalog.find(p => p.id === lotId);
         if (byId) {
+          if (isPlayerAlreadySold(byId.name)) {
+            box.innerHTML = `<div class="suggest-item" style="color:#fca5a5;cursor:not-allowed;"><span>⛔ <strong>${esc(byId.name)}</strong> pehle hi SOLD ho chuka hai</span><span class="suggest-lot">SOLD</span></div>`;
+            box.classList.add("show");
+            return;
+          }
           window._adminSuggestList = [byId];
           box.innerHTML = `
             <div class="suggest-item" onclick="selectCatalogSuggestion(0)">
@@ -933,8 +951,8 @@
         }
       }
 
-      // Check exact name match in players.json
-      const exact = playerCatalog.find(p => p.name.toLowerCase() === low);
+      // Check exact name match in players.json (only if not already SOLD)
+      const exact = playerCatalog.find(p => p.name.toLowerCase() === low && !isPlayerAlreadySold(p.name));
       if (exact) {
         document.getElementById("pRole").value = exact.role || "BAT";
         if (exact.type === "UNCAPPED" && currentPlayerType !== "UNCAPPED") {
@@ -947,10 +965,10 @@
         return;
       }
 
-      // Show matching suggestions from players.json
+      // Show matching suggestions from players.json (strictly exclude SOLD players)
       if (playerCatalog.length && low.length >= 2) {
         const hits = playerCatalog
-          .filter(p => p.name.toLowerCase().includes(low))
+          .filter(p => !isPlayerAlreadySold(p.name) && p.name.toLowerCase().includes(low))
           .slice(0, 7);
         if (hits.length) {
           window._adminSuggestList = hits;
@@ -1081,6 +1099,7 @@
       const base = Number(document.getElementById("pPrice").value || 0);
       const photo = currentPlayerType === "CAPPED" ? document.getElementById("pPhotoUrl").value.trim() : "";
       if (!name) return showToast("Player ka naam likho pehle!");
+      if (isPlayerAlreadySold(name)) return showToast(`⛔ ${name} pehle hi SOLD ho chuka hai!`);
 
       await db.ref("liveBanner").set({
         mode: "ON_BLOCK",
@@ -1146,6 +1165,7 @@
       const shouldNotify = document.getElementById("sendPushCheck").checked;
 
       if (!name) return showToast("Player ka naam daalo!");
+      if (isPlayerAlreadySold(name)) return showToast(`⛔ ${name} pehle hi SOLD ho chuka hai!`);
       if (!teamId || !teamsObj[teamId]) return showToast("Buying Team select karo!");
       if (isNaN(price) || price <= 0) return showToast("Sahi Bid Amount daalo!");
 
@@ -1157,6 +1177,14 @@
       }
       if (price > st.remaining) {
         return showToast(`❌ Purse kam hai! ${team.short || team.name} ke paas sirf ${fmtMoney(st.remaining)} bacha hai.`);
+      }
+
+      // Remove any previous UNSOLD record for this player (accelerated / re-auction round)
+      const prevUnsoldKeys = Object.entries(playersObj)
+        .filter(([, p]) => p && p.status === "UNSOLD" && String(p.name || "").toLowerCase().trim() === name.toLowerCase().trim())
+        .map(([k]) => k);
+      for (const k of prevUnsoldKeys) {
+        await db.ref("players/" + k).remove();
       }
 
       const ref = db.ref("players").push();
