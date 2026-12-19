@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MPAL 2027 • Voice Auctioneer (Mic)</title>
+  <title>MPAL 2027 • Quick Tap Auctioneer</title>
   <meta name="theme-color" content="#070b14" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <link rel="icon" type="image/png" href="./icon-192.png?v=2" />
@@ -42,7 +42,7 @@
       background-attachment: fixed;
       color: var(--text);
       min-height: 100vh;
-      padding-bottom: 132px;
+      padding-bottom: 28px;
       overflow-x: hidden;
     }
 
@@ -411,14 +411,13 @@
     <div class="brand-left">
       <span class="brand-dot" id="connDot"></span>
       <div>
-        <h1 id="leagueTitle">🎙️ MPAL Voice Mic</h1>
+        <h1 id="leagueTitle">⚡ MPAL Tap Control</h1>
         <div class="top-sub" id="connText">Connecting Firebase...</div>
       </div>
     </div>
     <div class="top-links">
-      <button class="chip-btn" id="langBtn" onclick="toggleLang()" title="Switch Voice Language">🇮🇳 EN-IN</button>
-      <button class="chip-btn" id="ttsBtn" onclick="toggleTts()" title="Voice Reply">🔇 Mute</button>
-      <a class="chip-btn" href="./photo-mapper.html" title="Map 250 Photos">📸 Photos</a>
+      <a class="chip-btn" href="./admin.html" title="Full Admin">⚙️ Admin</a>
+      <a class="chip-btn" href="./cast.html" target="_blank" title="Cast Screen">📺 Cast</a>
       <a class="chip-btn gold" href="./index.html" target="_blank">Live ↗</a>
     </div>
   </header>
@@ -427,7 +426,7 @@
     <!-- LIVE VOICE STAGE -->
     <section class="stage-card" id="stageCard">
       <div class="stage-top-row">
-        <span class="stage-badge" id="stageBadge">🎙️ READY FOR VOICE</span>
+        <span class="stage-badge" id="stageBadge">⚡ READY FOR AUCTION</span>
         <div style="display:flex;gap:6px;">
           <button class="chip-btn" onclick="undoLastBid()" title="Undo Last Bid">↩ Undo</button>
           <button class="chip-btn" onclick="resetStage()" title="Clear Stage">Reset</button>
@@ -439,7 +438,7 @@
           <img id="stageAvatarImg" src="" alt="Player" />
         </div>
         <div class="stage-info">
-          <div class="stage-name" id="stagePlayerName">Seedha Bolo: "Virat Kohli"</div>
+          <div class="stage-name" id="stagePlayerName">Lot No ya Naam likho (e.g. 98)</div>
           <div class="stage-tags" id="stageTags">
             <span class="tag" id="stageRoleTag" onclick="cycleRole()" title="Tap to change role" style="cursor:pointer;">BAT ↻</span>
             <span class="tag" id="stageTypeTag">CAPPED</span>
@@ -474,21 +473,12 @@
       <div class="picker-list" id="candidatePickerList"></div>
     </div>
 
-    <!-- LIVE SPEECH TRANSCRIPT -->
-    <div class="transcript-box" id="transcriptBox">
-      <div class="wave-bars" aria-hidden="true">
-        <span></span><span></span><span></span><span></span>
-      </div>
-      <div class="transcript-text">
-        <div id="liveSpeechText">Niche 🎙️ Mic dabao aur seedha bolo — e.g. "Virat Kohli" ya "Bumrah 2 crore"</div>
-        <small id="lastActionText">Last command: none</small>
-      </div>
-    </div>
+
 
     <!-- QUICK CONTROLS & MANUAL FALLBACK -->
     <div class="card">
       <div class="card-head">
-        <span class="card-title">⚡ Quick Voice / Tap Controls</span>
+        <span class="card-title">⚡ Quick Tap Controls</span>
         <label style="display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);cursor:pointer;">
           <input type="checkbox" id="pushCheck" checked style="accent-color:var(--gold);" /> Push Alert
         </label>
@@ -517,31 +507,10 @@
       </div>
     </div>
 
-    <!-- VOICE COMMANDS CHEAT SHEET -->
-    <div class="card">
-      <div class="card-head" style="margin-bottom:8px;">
-        <span class="card-title">🗣️ Kya Bolna Hai (Voice Commands)</span>
-        <a href="./admin.html" class="chip-btn">Full Admin ↗</a>
-      </div>
-      <div class="guide-list">
-        <div class="guide-item"><span class="guide-cmd">"Player 1" / "Virat Kohli"</span><span>Sirf list se exact photo + role + base</span></div>
-        <div class="guide-item"><span class="guide-cmd">Thoda alag bolo ("Koli" / "Sharma")</span><span>List se milte hue naam samne dikhayega</span></div>
-        <div class="guide-item"><span class="guide-cmd">"[Team Name] 5.5 crore"</span><span>Direct team bid set karega</span></div>
-        <div class="guide-item"><span class="guide-cmd">Sirf "[Team Name]" bolo</span><span>Auto +Step badha kar bid laga dega</span></div>
-        <div class="guide-item"><span class="guide-cmd">"Plus 50 lakh" / "Badhao"</span><span>Current bid ko aage badhayega</span></div>
-        <div class="guide-item"><span class="guide-cmd">"Going once" / "Going twice"</span><span>Final call warning flash karega</span></div>
-        <div class="guide-item"><span class="guide-cmd">"RTM [Team]" → "RTM Sold"</span><span>RTM Banner &amp; 1-limit RTM Sale</span></div>
-        <div class="guide-item"><span class="guide-cmd">"Sold" / "Unsold" / "Undo"</span><span>Instant Firebase + OneSignal Push</span></div>
-      </div>
-    </div>
+
   </main>
 
-  <!-- STICKY MIC DOCK -->
-  <div class="mic-dock">
-    <button class="dock-side-btn on" id="contBtn" onclick="toggleContinuous()">🔁 Auto ON</button>
-    <button class="mic-orb" id="micOrb" onclick="toggleMic()" aria-label="Start Voice Mic">🎙️</button>
-    <button class="dock-side-btn" id="micStateBtn" onclick="toggleMic()">Tap to Speak</button>
-  </div>
+
 
   <script>
     const firebaseConfig = {
@@ -828,16 +797,25 @@
       });
     }
 
-    // Strict Local Photo System (ONLY ./photos/ folder -> Cartoon Avatar fallback, NO Wikipedia)
+    // Strict Local Photo System (Exact match with admin.html so real photos always show on Stage, Live App & Cast/TV)
+    let resolvePhotoToken = 0;
     async function resolvePlayerMedia(rawName, roleWasExplicit = false, catalogItem = null) {
-      const slug = (catalogItem && catalogItem.slug) || slugifyName(rawName);
+      const token = ++resolvePhotoToken;
+      const clean = String(rawName || "").trim();
+      if (!clean) return;
+
+      const slug = (catalogItem && catalogItem.slug) || slugifyName(clean);
       const lotId = catalogItem && catalogItem.id;
-      const localCandidates = [
+      const localCandidates = [];
+      if (catalogItem && catalogItem.photo && String(catalogItem.photo).trim()) {
+        localCandidates.push(String(catalogItem.photo).trim());
+      }
+      localCandidates.push(
         `./photos/${slug}.jpg`,
         `./photos/${slug}.jpeg`,
         `./photos/${slug}.png`,
         `./photos/${slug}.webp`
-      ];
+      );
       if (lotId) {
         localCandidates.push(
           `./photos/${lotId}.jpg`,
@@ -848,9 +826,13 @@
       }
 
       const localFound = await probeLocalPhoto(localCandidates);
-      if (localFound && stage.playerName.toLowerCase() === rawName.toLowerCase()) {
+      if (token !== resolvePhotoToken) return;
+      if (localFound && stage.playerName.toLowerCase().trim() === clean.toLowerCase()) {
         stage.photo = localFound;
         stage.hasLocalPhoto = true;
+        // Important: set playerType to CAPPED when a real local photo exists, just like admin.html,
+        // so index.html / cast.html / tv.html display the real photo instead of cartoon avatar!
+        stage.playerType = "CAPPED";
         renderStage();
         syncOnBlockToFirebase();
       }
@@ -1530,7 +1512,7 @@
     function processVoiceCommand(raw) {
       const text = String(raw || "").trim();
       if (!text) return;
-      document.getElementById("lastActionText").textContent = `Heard: "${text}"`;
+      const la = document.getElementById("lastActionText"); if (la) la.textContent = `Cmd: "${text}"`;
       const low = text.toLowerCase().trim();
       const normText = normalizeNumberWords(low);
 
@@ -2038,8 +2020,8 @@
 
       if (!stage.playerName) {
         badge.className = "stage-badge";
-        badge.textContent = "🎙️ READY FOR NEXT PLAYER";
-        nameEl.textContent = 'Seedha Bolo: "Virat Kohli"';
+        badge.textContent = "⚡ READY FOR NEXT PLAYER";
+        nameEl.textContent = 'Lot No ya Naam likho (e.g. 98)';
         roleTag.textContent = "VOICE";
         typeTag.textContent = "STANDBY";
         rtmTag.style.display = "none";
@@ -2160,7 +2142,7 @@
 
     db.ref("settings").on("value", snap => {
       if (snap.val()) settings = { ...settings, ...snap.val() };
-      document.getElementById("leagueTitle").textContent = "🎙️ " + (settings.leagueName || "MPAL 2027") + " Mic";
+      document.getElementById("leagueTitle").textContent = "⚡ " + (settings.leagueName || "MPAL 2027") + " Control";
       renderStage();
     });
 
