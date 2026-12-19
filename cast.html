@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MPAL 2027 • Cast Screen</title>
+  <meta name="theme-color" content="#04070f" />
+  <link rel="icon" type="image/png" href="./icon-192.png?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800;900&family=Rajdhani:wght@700;800&display=swap" rel="stylesheet" />
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <style>
+    :root {
+      --bg: #04070f;
+      --gold: #f5b942;
+      --gold-bright: #fde047;
+      --green: #10b981;
+      --red: #ef4444;
+      --blue: #38bdf8;
+      --purple: #a855f7;
+      --text: #ffffff;
+      --muted: #cbd5e1;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100vw; height: 100vh; overflow: hidden;
+      font-family: 'Outfit', system-ui, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 80% 55% at 50% 0%, var(--stage-glow, rgba(245, 185, 66, 0.24)), transparent 70%),
+        radial-gradient(circle at 15% 85%, rgba(56, 189, 248, 0.14), transparent 50%),
+        radial-gradient(circle at 85% 85%, rgba(168, 85, 247, 0.14), transparent 50%);
+      color: var(--text);
+      user-select: none;
+      transition: background 0.35s ease;
+    }
+
+    body.mode-rtm { --stage-glow: rgba(192, 132, 252, 0.42); }
+    body.mode-sold { --stage-glow: rgba(16, 185, 129, 0.38); }
+    body.mode-unsold { --stage-glow: rgba(239, 68, 68, 0.32); }
+
+    #confettiCanvas {
+      position: fixed; inset: 0; pointer-events: none; z-index: 100;
+    }
+
+    /* Subtle corner controls (auto-dim so cast stays clean) */
+    .corner-ctrls {
+      position: fixed; top: 14px; right: 16px; z-index: 50;
+      display: flex; gap: 8px; opacity: 0.45; transition: opacity 0.2s;
+    }
+    .corner-ctrls:hover, .corner-ctrls:active { opacity: 1; }
+    .mini-btn {
+      background: rgba(15, 23, 42, 0.85); border: 1.5px solid rgba(255,255,255,0.2);
+      color: #fff; padding: 7px 12px; border-radius: 10px;
+      font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+
+    /* Fullscreen Centered Stage */
+    .cast-stage {
+      width: 100vw; height: 100vh;
+      padding: 4vh 5vw;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+      gap: 3vh;
+    }
+
+    /* Status Pill */
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 8px 28px; border-radius: 999px;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: clamp(18px, 2.4vw, 30px); font-weight: 800; letter-spacing: 2.5px;
+      text-transform: uppercase;
+      background: rgba(56, 189, 248, 0.22); color: #7dd3fc;
+      border: 2px solid #38bdf8;
+    }
+    .status-pill.standby { background: rgba(245, 185, 66, 0.18); color: var(--gold-bright); border-color: var(--gold); }
+    .status-pill.rtm { background: linear-gradient(90deg, #7e22ce, #c026d3, #d97706); color: #fff; border-color: #fde047; animation: pulse 1s infinite; }
+    .status-pill.sold { background: linear-gradient(90deg, #059669, #10b981); color: #fff; border-color: #6ee7b7; }
+    .status-pill.unsold { background: rgba(239, 68, 68, 0.28); color: #fecaca; border-color: #ef4444; }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+
+    /* Active Player Center Layout */
+    .active-wrap {
+      display: none;
+      width: 100%; max-width: 1100px;
+      flex-direction: column; align-items: center; gap: 3.2vh;
+    }
+    .active-wrap.show { display: flex; }
+
+    .hero-row {
+      display: flex; align-items: center; justify-content: center;
+      gap: clamp(22px, 4vw, 56px); width: 100%;
+    }
+
+    .avatar-ring {
+      position: relative;
+      width: clamp(150px, 24vw, 290px);
+      height: clamp(150px, 24vw, 290px);
+      border-radius: 50%; padding: 7px;
+      background: linear-gradient(135deg, var(--gold-bright), var(--ring-accent, #38bdf8));
+      box-shadow: 0 18px 55px rgba(0, 0, 0, 0.75);
+      flex-shrink: 0;
+    }
+    .avatar-ring img {
+      width: 100%; height: 100%; border-radius: 50%;
+      object-fit: cover; object-position: top center;
+      background: #0d1528; display: block;
+    }
+
+    .stamp-overlay {
+      display: none; position: absolute; inset: -12px;
+      align-items: center; justify-content: center; pointer-events: none;
+    }
+    .stamp-overlay.show { display: flex; animation: stampDrop 0.32s cubic-bezier(0.2, 1.3, 0.4, 1); }
+    @keyframes stampDrop { from { transform: scale(2) rotate(-18deg); opacity: 0; } to { transform: scale(1) rotate(-12deg); opacity: 1; } }
+    .stamp-tag {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: clamp(30px, 3.8vw, 52px); font-weight: 800;
+      letter-spacing: 3px; padding: 6px 24px; border-radius: 14px;
+      transform: rotate(-12deg); box-shadow: 0 12px 30px rgba(0,0,0,0.8);
+    }
+    .stamp-tag.sold { background: #10b981; color: #fff; border: 3px solid #a7f3d0; }
+    .stamp-tag.rtm { background: linear-gradient(135deg, #7e22ce, #d97706); color: #fff; border: 3px solid #fde047; }
+    .stamp-tag.unsold { background: #dc2626; color: #fff; border: 3px solid #fecaca; }
+
+    .hero-info {
+      text-align: left; min-width: 0;
+      display: flex; flex-direction: column; gap: 1.6vh;
+    }
+    .player-name {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: clamp(44px, 6.2vw, 88px); font-weight: 800; line-height: 1;
+      color: #ffffff; text-shadow: 0 6px 24px rgba(0, 0, 0, 0.65);
+      word-break: break-word;
+    }
+    .price-val {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: clamp(54px, 7.5vw, 108px); font-weight: 800; line-height: 0.95;
+      color: var(--gold-bright);
+      text-shadow: 0 6px 28px rgba(245, 185, 66, 0.45);
+    }
+    .price-val.pop { animation: bidPop 0.3s ease; }
+    @keyframes bidPop { 0% { transform: scale(1); } 45% { transform: scale(1.12); } 100% { transform: scale(1); } }
+
+    /* Big Team Pill */
+    .team-banner {
+      display: inline-flex; align-items: center; justify-content: center; gap: 18px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 3px solid var(--team-accent, var(--gold));
+      padding: 12px 34px 12px 16px; border-radius: 999px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65);
+      max-width: 92vw;
+    }
+    .team-logo-wrap {
+      border-radius: 50%; border: 2.5px solid var(--gold);
+      background: #11192c; overflow: hidden; display: grid; place-items: center;
+      flex-shrink: 0; font-family: 'Rajdhani', sans-serif; font-weight: 800;
+    }
+    .team-logo-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .team-logo-wrap span { width: 100%; height: 100%; display: grid; place-items: center; }
+
+    .team-text-wrap { text-align: left; min-width: 0; }
+    .team-lbl {
+      font-size: clamp(11px, 1.1vw, 15px); color: var(--muted);
+      font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase;
+    }
+    .team-name {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: clamp(28px, 3.6vw, 52px); font-weight: 800; line-height: 1.05;
+      color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    /* Standby View */
+    .standby-wrap {
+      display: flex; flex-direction: column; align-items: center; gap: 16px;
+    }
+    .standby-wrap.hide { display: none; }
+    .standby-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: clamp(46px, 7vw, 96px); font-weight: 800; letter-spacing: 2px;
+      color: var(--gold-bright); line-height: 1;
+    }
+    .standby-sub {
+      font-size: clamp(16px, 2vw, 26px); color: var(--muted); font-weight: 700; letter-spacing: 1.5px;
+    }
+
+    /* Portrait Mobile Fallback */
+    @media (orientation: portrait) {
+      .hero-row { flex-direction: column; text-align: center; }
+      .hero-info { text-align: center; align-items: center; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="corner-ctrls">
+    <button class="mini-btn" id="soundBtn" onclick="toggleSound()">🔊</button>
+    <button class="mini-btn" onclick="toggleFullscreen()">⛶</button>
+  </div>
+
+  <main class="cast-stage">
+    <div class="status-pill standby" id="statusPill">⚡ LIVE AUCTION</div>
+
+    <!-- ACTIVE PLAYER -->
+    <div class="active-wrap" id="activeWrap">
+      <div class="hero-row">
+        <div class="avatar-ring" id="avatarRing">
+          <img id="heroPhoto" src="" alt="Player" />
+          <div class="stamp-overlay" id="stampOverlay">
+            <span class="stamp-tag sold" id="stampTag">SOLD!</span>
+          </div>
+        </div>
+        <div class="hero-info">
+          <div class="player-name" id="heroName">Player Name</div>
+          <div class="price-val" id="priceVal">₹ 0 Cr</div>
+        </div>
+      </div>
+
+      <div class="team-banner" id="teamBanner" style="display:none;">
+        <span id="teamLogo"></span>
+        <div class="team-text-wrap">
+          <div class="team-lbl" id="teamLbl">CURRENT BIDDER</div>
+          <div class="team-name" id="teamName">Team Name</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STANDBY -->
+    <div class="standby-wrap" id="standbyWrap">
+      <div class="standby-title" id="standbyTitle">MPAL 2027</div>
+      <div class="standby-sub">WAITING FOR NEXT PLAYER...</div>
+    </div>
+  </main>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDVRLQsnVKUWG7C_usEljZiUGuGHnVlRE8",
+      authDomain: "mpal-769ee.firebaseapp.com",
+      databaseURL: "https://mpal-769ee-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "mpal-769ee",
+      storageBucket: "mpal-769ee.firebasestorage.app",
+      messagingSenderId: "291925978263",
+      appId: "1:291925978263:web:e1fd60bed70359c722cdd2"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    let settings = { leagueName: "MPAL 2027", currencyPrefix: "₹", currencySuffix: "Cr" };
+    let teamsObj = {};
+    let liveBanner = { mode: "STANDBY" };
+    let soundOn = true;
+    let lastBannerKey = "";
+    let lastBidPrice = null;
+
+    // Keep mobile screen awake while casting
+    async function requestWakeLock() {
+      try {
+        if ("wakeLock" in navigator && navigator.wakeLock) {
+          await navigator.wakeLock.request("screen");
+        }
+      } catch (e) {}
+    }
+    document.addEventListener("visibilitychange", function() {
+      if (document.visibilityState === "visible") requestWakeLock();
+    });
+    requestWakeLock();
+
+    function esc(str) {
+      return String(str || "").replace(/[&<>"']/g, function(m) {
+        return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[m];
+      });
+    }
+    function fmtMoney(val) {
+      const n = Number(val || 0);
+      const clean = Number.isInteger(n) ? n : Number(n.toFixed(2));
+      const p = settings.currencyPrefix || "";
+      const s = settings.currencySuffix ? " " + settings.currencySuffix : "";
+      return p + clean + s;
+    }
+
+    function toggleSound() {
+      soundOn = !soundOn;
+      document.getElementById("soundBtn").textContent = soundOn ? "🔊" : "🔇";
+    }
+    function toggleFullscreen() {
+      try {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+        else document.exitFullscreen?.();
+      } catch (e) {}
+    }
+
+    function playChime(type) {
+      if (!soundOn) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        const ctx = new AC();
+        const now = ctx.currentTime;
+        const seq = type === "sold" ? [523.25, 659.25, 783.99, 1046.5]
+          : type === "rtm" ? [587.33, 783.99, 987.77, 1174.66]
+          : type === "unsold" ? [330, 261.63] : [660];
+        seq.forEach(function(freq, i) {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type === "rtm" ? "sine" : "triangle";
+          osc.frequency.setValueAtTime(freq, now + i * 0.08);
+          gain.gain.setValueAtTime(0.2, now + i * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.32);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now + i * 0.08); osc.stop(now + i * 0.08 + 0.32);
+        });
+      } catch (e) {}
+    }
+
+    let confettiAnim = null;
+    function launchConfetti(isRtm) {
+      const canvas = document.getElementById("confettiCanvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = isRtm ? ["#c084fc", "#f5b942", "#fde047", "#fff"] : ["#10b981", "#f5b942", "#fde047", "#38bdf8", "#fff"];
+      const parts = Array.from({ length: 65 }, () => ({
+        x: Math.random() * canvas.width, y: -20 - Math.random() * 150,
+        w: 8 + Math.random() * 7, h: 10 + Math.random() * 8,
+        vx: (Math.random() - 0.5) * 4, vy: 4 + Math.random() * 5,
+        rot: Math.random() * 360, vrot: (Math.random() - 0.5) * 9,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+      cancelAnimationFrame(confettiAnim);
+      let f = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        parts.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.rot += p.vrot;
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+        });
+        if (++f < 135) confettiAnim = requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      draw();
+    }
+
+    function getCartoonAvatarUrl(name, accentColor) {
+      const jersey = accentColor && /^#[0-9a-f]{6}$/i.test(accentColor) ? accentColor : "#2563eb";
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#131e36"/><circle cx="50" cy="48" r="44" fill="none" stroke="rgba(245,185,66,0.25)" stroke-width="2"/><path d="M16 100 C18 76 32 71 50 71 C68 71 82 76 84 100 Z" fill="' + jersey + '"/><rect x="43" y="63" width="14" height="12" rx="5" fill="#e5a97c"/><rect x="33" y="33" width="34" height="35" rx="16" fill="#e5a97c"/><path d="M31 41 C30 24 44 21 50 24 C56 19 70 25 69 41 C63 34 37 34 31 41 Z" fill="#1e1b18"/><circle cx="43" cy="48" r="2.3" fill="#0f172a"/><circle cx="57" cy="48" r="2.3" fill="#0f172a"/><path d="M44 58 Q50 62 56 58" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/></svg>';
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    function renderTeamLogo(team, size) {
+      const color = (team && team.color) || "#f5b942";
+      const short = esc((team && team.short) || "TM");
+      const name = esc((team && team.name) || "Team");
+      const fs = Math.max(14, Math.round(size * 0.34));
+      if (team && team.logo && String(team.logo).trim()) {
+        return '<div class="team-logo-wrap" style="width:' + size + 'px;height:' + size + 'px;border-color:' + esc(color) + ';"><img src="' + esc(team.logo) + '" alt="' + name + '" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'grid\';" /><span style="display:none;background:' + esc(color) + '26;color:#fff;font-size:' + fs + 'px;">' + short + '</span></div>';
+      }
+      return '<div class="team-logo-wrap" style="width:' + size + 'px;height:' + size + 'px;border-color:' + esc(color) + ';background:' + esc(color) + '28;"><span style="color:#fff;font-size:' + fs + 'px;">' + short + '</span></div>';
+    }
+
+    function render() {
+      const b = liveBanner || { mode: "STANDBY" };
+      const mode = b.mode || "STANDBY";
+      const pill = document.getElementById("statusPill");
+      const activeWrap = document.getElementById("activeWrap");
+      const standbyWrap = document.getElementById("standbyWrap");
+      const stampOverlay = document.getElementById("stampOverlay");
+      const stampTag = document.getElementById("stampTag");
+
+      document.getElementById("standbyTitle").textContent = settings.leagueName || "MPAL 2027";
+      document.body.className = "";
+      stampOverlay.className = "stamp-overlay";
+
+      if (mode === "STANDBY" || !b.playerName) {
+        pill.className = "status-pill standby";
+        pill.textContent = "⚡ LIVE AUCTION";
+        activeWrap.classList.remove("show");
+        standbyWrap.classList.remove("hide");
+        return;
+      }
+
+      standbyWrap.classList.add("hide");
+      activeWrap.classList.add("show");
+
+      const team = teamsObj[b.teamId];
+      const accent = mode === "RTM_PENDING" ? "#c084fc" : (b.teamColor || (team && team.color) || "#38bdf8");
+      document.getElementById("avatarRing").style.setProperty("--ring-accent", accent);
+
+      const heroPhoto = document.getElementById("heroPhoto");
+      const fb = getCartoonAvatarUrl(b.playerName, accent);
+      heroPhoto.onerror = function() { heroPhoto.onerror = null; heroPhoto.src = fb; };
+      heroPhoto.src = (b.playerType !== "UNCAPPED" && b.photo) ? b.photo : fb;
+
+      document.getElementById("heroName").textContent = b.playerName;
+
+      const priceEl = document.getElementById("priceVal");
+      priceEl.textContent = mode === "UNSOLD" ? "UNSOLD" : fmtMoney(b.price || 0);
+      if (lastBidPrice !== null && lastBidPrice !== b.price && mode !== "UNSOLD") {
+        priceEl.classList.remove("pop");
+        void priceEl.offsetWidth;
+        priceEl.classList.add("pop");
+      }
+      lastBidPrice = b.price;
+
+      const teamBanner = document.getElementById("teamBanner");
+      const teamLbl = document.getElementById("teamLbl");
+      const teamName = document.getElementById("teamName");
+      const teamLogo = document.getElementById("teamLogo");
+
+      if (mode === "RTM_PENDING") {
+        document.body.classList.add("mode-rtm");
+        pill.className = "status-pill rtm";
+        pill.textContent = "⚡ RTM ACTIVATED!";
+        teamLbl.textContent = "RTM TEAM";
+      } else if (mode === "SOLD") {
+        document.body.classList.add("mode-sold");
+        pill.className = b.viaRtm ? "status-pill rtm" : "status-pill sold";
+        pill.textContent = b.viaRtm ? "🃏 SOLD VIA RTM!" : "🔨 SOLD!";
+        teamLbl.textContent = b.viaRtm ? "RETAINED BY (RTM)" : "SOLD TO";
+        stampTag.className = b.viaRtm ? "stamp-tag rtm" : "stamp-tag sold";
+        stampTag.textContent = b.viaRtm ? "RTM SOLD!" : "SOLD!";
+        stampOverlay.classList.add("show");
+      } else if (mode === "UNSOLD") {
+        document.body.classList.add("mode-unsold");
+        pill.className = "status-pill unsold";
+        pill.textContent = "❌ UNSOLD";
+        stampTag.className = "stamp-tag unsold";
+        stampTag.textContent = "UNSOLD";
+        stampOverlay.classList.add("show");
+      } else {
+        pill.className = "status-pill";
+        pill.textContent = "🔥 LIVE BIDDING";
+        teamLbl.textContent = "CURRENT BIDDER";
+      }
+
+      if (b.teamName && mode !== "UNSOLD") {
+        teamBanner.style.display = "inline-flex";
+        teamBanner.style.setProperty("--team-accent", accent);
+        teamName.textContent = b.teamName;
+        const logoObj = team || { name: b.teamName, short: b.teamName.slice(0, 3).toUpperCase(), color: accent, logo: b.teamLogo };
+        teamLogo.innerHTML = renderTeamLogo(logoObj, 62);
+      } else {
+        teamBanner.style.display = "none";
+      }
+
+      const key = mode + "|" + (b.playerName || "") + "|" + (b.teamId || "") + "|" + (b.price || 0) + "|" + (b.updatedAt || 0);
+      if (lastBannerKey && key !== lastBannerKey) {
+        if (mode === "SOLD") { playChime(b.viaRtm ? "rtm" : "sold"); launchConfetti(Boolean(b.viaRtm)); }
+        else if (mode === "RTM_PENDING") playChime("rtm");
+        else if (mode === "UNSOLD") playChime("unsold");
+        else if (mode === "ON_BLOCK") playChime("bid");
+      }
+      lastBannerKey = key;
+    }
+
+    db.ref("settings").on("value", snap => { if (snap.val()) settings = Object.assign({}, settings, snap.val()); render(); });
+    db.ref("teams").on("value", snap => { teamsObj = snap.val() || {}; render(); });
+    db.ref("liveBanner").on("value", snap => { liveBanner = snap.val() || { mode: "STANDBY" }; render(); });
+
+    render();
+  </script>
+</body>
+</html>
